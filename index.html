@@ -162,8 +162,16 @@
 <div class="top"><span onclick="show('p1')" style="cursor:pointer">←</span><b>Cambiar PIN</b><span></span></div>
 <div class="saludo"><h2 id="tituloCambiarPin">Crea tu PIN nuevo</h2><p id="textoCambiarPin">Por favor, actualiza tu PIN temporal, crea uno nuevo de 4 dígitos y por favor, no lo compartas con nadie.</p></div>
 <form onsubmit="event.preventDefault();guardarNuevoPin()">
-<label>PIN nuevo de 4 dígitos</label><input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
-<label>Repite tu PIN nuevo</label><input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required>
+<label>PIN nuevo de 4 dígitos</label>
+<div style="position:relative;max-width:430px;margin:0 auto">
+<input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
+<button type="button" onclick="verOjito('nuevoPin1', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+</div>
+<label>Repite tu PIN nuevo</label>
+<div style="position:relative;max-width:430px;margin:0 auto">
+<input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
+<button type="button" onclick="verOjito('nuevoPin2', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+</div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Por favor, evita usar 1234 ni 0000. Que no sea igual al temporal que te proporcionó tu administrador.</p>
 <button class="btn btn-yellow" type="submit">GUARDAR MI PIN NUEVO</button></form>
 <button class="btn btn-outline" onclick="show('p1')">Cancelar</button>
