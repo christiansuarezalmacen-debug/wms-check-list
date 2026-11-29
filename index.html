@@ -75,7 +75,11 @@
 <div class="saludo"><h2>Bienvenido de nuevo</h2><p>Por favor, inicia sesión para continuar</p></div>
 <form onsubmit="event.preventDefault();iniciarSesion()">
 <label>Correo</label><input id="loginCorreo" type="email" placeholder="tu@correo.com" required autocomplete="email">
-<label>Contraseña</label><input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password">
+<label>Contraseña</label>
+<div style="position:relative;max-width:430px;margin:0 auto">
+<input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:44px">
+<button type="button" onclick="verOjito('loginPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+</div>
 <button class="btn btn-yellow" type="submit">INICIAR SESIÓN</button></form>
 <div class="link">¿No tienes cuenta? <b onclick="show('p2-admin-registro')">Activar Suscripción</b></div>
 <div class="link">¿Olvidaste tu contraseña? <b onclick="show('p-olvido')">Recuperarla</b></div>
