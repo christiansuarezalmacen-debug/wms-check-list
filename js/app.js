@@ -1208,7 +1208,7 @@ function guardarFaseBitacora(fase){
   try{ guardarBorradorBitacora(); }catch(e){}
   // Fantasmita + bloqueado, ya no se puede mover
   box.classList.add('bloqueada');
-  alert('¡Listo! '+conf.nombre+' guardada. ✅\nEste bloque ya quedó bloqueado, ya no se puede modificar.');
+  alert('¡Listo! '+conf.nombre+' guardada. ✅ Guardado.');
 }
 
 // --- 6. Al limpiar, desbloquea todos los bloques de nuevo ---
