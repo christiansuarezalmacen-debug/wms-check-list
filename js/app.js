@@ -1222,13 +1222,11 @@ try{
     return r;
   };
 }catch(e){}
-// ===== OJITO PARA VER CONTRASEÑA / PIN =====
 function verOjito(id, btn){
   var inp = document.getElementById(id); if(!inp) return;
-  if(inp.type === 'password'){ inp.type = 'text'; if(btn) btn.textContent = '🙈'; }
-  else { inp.type = 'password'; if(btn) btn.textContent = '👁️'; }
+  if(inp.type === 'password'){ inp.type = 'text'; if(btn) btn.textContent = 'Ocultar'; }
+  else { inp.type = 'password'; if(btn) btn.textContent = 'Ver'; }
 }
-
 // ===== EMPRESA FLEXIBLE, USUARIO Y PIN TAL CUAL =====
 // Empresa: INTELCRIS = Intelcris = intelcris -> SI entra
 // Usuario: AXEL != axel, Lsuarez != lsuarez -> NO entra si lo escribe diferente
