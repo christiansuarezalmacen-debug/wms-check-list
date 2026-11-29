@@ -805,3 +805,291 @@ try{
 }catch(e){}
 try{document.getElementById('btnAdmin').addEventListener('click',function(){show('p2-admin')});}catch(e){}
 try{document.getElementById('pass1').addEventListener('input', validarPass);document.getElementById('pass2').addEventListener('input', validarPass);}catch(e){}
+// ============================================================
+// ===== BITACORA DE RUTA - AGREGADO AL FINAL, NO BORRA NADA =====
+// ============================================================
+var fotosBitacora = { salida: [], descarga: [], remisiones: [], final: [] };
+var destinoCamaraBitacora = null; // 'salida' | 'descarga' | 'remisiones' | 'final' | null
+var _aceptarFotoCamaraOriginal = null;
+
+function hoyBitacora(){
+  try{
+    var d = new Date();
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }catch(e){ return ''; }
+}
+function horaAhoraBitacora(){
+  try{
+    var d = new Date();
+    return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  }catch(e){ return ''; }
+}
+
+// --- Abrir Bitacora (lo usa el boton verde en p4) ---
+function abrirBitacora(){
+  try{
+    var f = document.getElementById('rFecha'); if(f && !f.value) f.value = hoyBitacora();
+    var op = document.getElementById('rOperador');
+    if(op){
+      var nombreOp = '';
+      try{ nombreOp = (operadorActual && operadorActual.nombre) || (window.operadorActual && window.operadorActual.nombre) || ''; }catch(e){}
+      if(!nombreOp){ try{ nombreOp = document.getElementById('dOperador') ? document.getElementById('dOperador').value : ''; }catch(e){} }
+      if(!nombreOp){ try{ nombreOp = localStorage.getItem('wms_operador_nombre') || ''; }catch(e){} }
+      op.value = nombreOp || '';
+    }
+  }catch(e){}
+  try{ show('p-bitacora'); }catch(e){ var p=document.getElementById('p-bitacora'); if(p) p.classList.remove('hidden'); }
+}
+
+// Compatibilidad: si algo llama abrirChecklist('bitacora'), que abra la Bitacora nueva
+try{
+  var _abrirChecklistOriginal = (typeof abrirChecklist === 'function') ? abrirChecklist : null;
+  if(_abrirChecklistOriginal){
+    abrirChecklist = function(tipo, desdeBorrador){
+      if(tipo === 'bitacora'){ abrirBitacora(); return; }
+      return _abrirChecklistOriginal(tipo, desdeBorrador);
+    };
+  }
+}catch(e){}
+
+// --- Marcar hora ---
+function marcarHoraBitacora(id){
+  var el = document.getElementById(id); if(!el) return;
+  el.value = horaAhoraBitacora();
+  try{ guardarBorradorBitacora(); }catch(e){}
+}
+
+// --- Buscar vehiculo por numero economico (Bitacora) ---
+function buscarVehiculoBitacoraPorNumero(){
+  var numEl = document.getElementById('rNumEconomico'); if(!numEl) return null;
+  var num = (numEl.value || '').trim();
+  var msgOk = document.getElementById('msgVehiculoBitacoraEncontrado');
+  var msgNo = document.getElementById('msgVehiculoBitacoraNoEncontrado');
+  if(msgOk) msgOk.style.display = 'none';
+  if(msgNo) msgNo.style.display = 'none';
+  if(!num){ try{ pintarCuadritoNumero(numEl,''); }catch(e){} return null; }
+  var lista = window.listaVehiculos || [];
+  var encontrado = lista.find(function(v){ return String(v.num || v.numero || '').trim() === num; });
+  if(encontrado){
+    try{
+      var placas = encontrado.placas || encontrado.placa || '';
+      var pEl = document.getElementById('rPlacas'); if(pEl && placas) pEl.value = placas;
+      var comb = encontrado.combustible || '';
+      var cEl = document.getElementById('rTipoCombustible');
+      if(cEl && comb){ try{ cEl.value = comb; }catch(e){} }
+      var km = encontrado.km || encontrado.kilometraje || '';
+      var kEl = document.getElementById('rKmSalida'); if(kEl && km && !kEl.value) kEl.value = km;
+    }catch(e){}
+    try{ pintarCuadritoNumero(numEl,'ok'); }catch(e){}
+    if(msgOk) msgOk.style.display = 'block';
+    return encontrado;
+  } else {
+    try{ pintarCuadritoNumero(numEl,'mal'); }catch(e){}
+    if(msgNo) msgNo.style.display = 'block';
+    return null;
+  }
+}
+
+// --- Fotos Bitacora: pintar miniaturas con X ---
+function pintarFotosBitacora(seccion){
+  var mapa = { salida:'rPreviewSalida', descarga:'rPreviewDescarga', remisiones:'rPreviewRemisiones', final:'rPreviewFinal' };
+  var box = document.getElementById(mapa[seccion]); if(!box) return;
+  box.innerHTML = '';
+  (fotosBitacora[seccion] || []).forEach(function(src, i){
+    var wrap = document.createElement('div');
+    wrap.style.cssText = 'position:relative;width:70px;height:70px;flex-shrink:0';
+    var img = document.createElement('img');
+    img.src = src;
+    img.style.cssText = 'width:70px;height:70px;object-fit:cover;border-radius:10px;border:1px solid #CBD5E1';
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.textContent = '❌';
+    btn.style.cssText = 'position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:none;background:#EF4444;color:#fff;font-size:12px;cursor:pointer';
+    btn.onclick = function(){ if(confirm('¿Deseas quitar esta foto?')){ fotosBitacora[seccion].splice(i,1); pintarFotosBitacora(seccion); guardarBorradorBitacora(); } };
+    wrap.appendChild(img); wrap.appendChild(btn); box.appendChild(wrap);
+  });
+}
+function agregarFotosBitacora(event, seccion){
+  try{
+    var files = Array.from((event.target && event.target.files) || []);
+    files.slice(0,10).forEach(function(f){
+      var r = new FileReader();
+      r.onload = function(){
+        if(fotosBitacora[seccion].length < 10){ fotosBitacora[seccion].push(r.result); pintarFotosBitacora(seccion); guardarBorradorBitacora(); }
+      };
+      r.readAsDataURL(f);
+    });
+    if(event.target) event.target.value = '';
+  }catch(e){}
+}
+
+// --- Camara Bitacora: reutiliza tu camara HD que ya tienes ---
+function abrirCamaraBitacora(seccion){
+  destinoCamaraBitacora = seccion;
+  try{
+    // Guardamos la funcion original la primera vez
+    if(!_aceptarFotoCamaraOriginal && typeof aceptarFotoCamara === 'function'){
+      _aceptarFotoCamaraOriginal = aceptarFotoCamara;
+    }
+    if(typeof abrirCamaraHD === 'function'){ abrirCamaraHD(); return; }
+  }catch(e){}
+  alert('No se pudo abrir la cámara, usa Galería por favor.');
+}
+// Interceptar: cuando acepta foto en camara, si viene de Bitacora, va a Bitacora
+document.addEventListener('click', function(e){
+  // No hacemos nada aqui, el puente se hace en cerrarCamaraHD abajo
+});
+// Puente al cerrar camara: mueve fotosCamaraAceptadas a la seccion de Bitacora
+try{
+  var _cerrarCamaraOriginal = (typeof cerrarCamaraHD === 'function') ? cerrarCamaraHD : null;
+  if(_cerrarCamaraOriginal){
+    cerrarCamaraHD = function(){
+      try{
+        if(destinoCamaraBitacora && typeof fotosCamaraAceptadas !== 'undefined' && fotosCamaraAceptadas.length){
+          var dest = destinoCamaraBitacora;
+          fotosCamaraAceptadas.forEach(function(src){
+            if(fotosBitacora[dest].length < 10) fotosBitacora[dest].push(src);
+          });
+          try{ fotosCamaraAceptadas = []; }catch(e){}
+          pintarFotosBitacora(dest);
+          guardarBorradorBitacora();
+        }
+      }catch(e){}
+      destinoCamaraBitacora = null;
+      return _cerrarCamaraOriginal();
+    };
+  }
+}catch(e){}
+
+// --- Borrador Bitacora (para que no se pierda si se cierra) ---
+function datosBitacoraActual(){
+  function val(id){ var el=document.getElementById(id); return el ? el.value : ''; }
+  return {
+    fecha: val('rFecha'), operador: val('rOperador'), turno: val('rTurno'),
+    numEconomico: val('rNumEconomico'), placas: val('rPlacas'),
+    kmSalida: val('rKmSalida'), tipoCombustible: val('rTipoCombustible'),
+    nivelSalida: val('rNivelCombustible'), cliente: val('rCliente'),
+    remisiones: val('rRemisiones'),
+    horaSalidaAlmacen: val('rHoraSalidaAlmacen'),
+    horaLlegadaCliente: val('rHoraLlegadaCliente'),
+    horaSalidaCliente: val('rHoraSalidaCliente'),
+    horaLlegadaAlmacen: val('rHoraLlegadaAlmacen'),
+    kmFinal: val('rKmFinal'), nivelFinal: val('rNivelFinal'),
+    comentarios: val('rComentarios'),
+    fotos: JSON.parse(JSON.stringify(fotosBitacora)),
+    guardadoEn: new Date().toISOString()
+  };
+}
+function guardarBorradorBitacora(){
+  try{ localStorage.setItem('wms_borrador_bitacora', JSON.stringify(datosBitacoraActual())); }catch(e){}
+}
+function cargarBorradorBitacora(){
+  try{
+    var b = JSON.parse(localStorage.getItem('wms_borrador_bitacora') || 'null'); if(!b) return;
+    function set(id,v){ var el=document.getElementById(id); if(el && v!==undefined) el.value=v; }
+    set('rFecha',b.fecha); set('rOperador',b.operador); set('rTurno',b.turno);
+    set('rNumEconomico',b.numEconomico); set('rPlacas',b.placas);
+    set('rKmSalida',b.kmSalida); set('rTipoCombustible',b.tipoCombustible);
+    set('rNivelCombustible',b.nivelSalida); set('rCliente',b.cliente);
+    set('rRemisiones',b.remisiones); set('rHoraSalidaAlmacen',b.horaSalidaAlmacen);
+    set('rHoraLlegadaCliente',b.horaLlegadaCliente); set('rHoraSalidaCliente',b.horaSalidaCliente);
+    set('rHoraLlegadaAlmacen',b.horaLlegadaAlmacen); set('rKmFinal',b.kmFinal);
+    set('rNivelFinal',b.nivelFinal); set('rComentarios',b.comentarios);
+    if(b.fotos){ fotosBitacora = b.fotos; }
+    ['salida','descarga','remisiones','final'].forEach(pintarFotosBitacora);
+  }catch(e){}
+}
+try{ cargarBorradorBitacora(); }catch(e){}
+
+// --- Guardar Ruta ---
+async function guardarBitacora(){
+  var d = datosBitacoraActual();
+  if(!d.numEconomico){ alert('Por favor, ingresa el Número económico. Ej. 05'); try{ document.getElementById('rNumEconomico').focus(); }catch(e){} return; }
+  if(!d.cliente){ alert('Por favor, escribe el Cliente que visitas.'); try{ document.getElementById('rCliente').focus(); }catch(e){} return; }
+  if(!d.fecha) d.fecha = hoyBitacora();
+  // 1) Guardar en Libro local (para que el admin lo vea aunque no haya tabla en Supabase)
+  try{
+    var libro = getLibro();
+    if(!libro.bitacora) libro.bitacora = [];
+    libro.bitacora.push(d);
+    setLibro(libro);
+  }catch(e){}
+  // 2) Intentar guardar en Supabase si existe la tabla bitacora_rutas
+  try{
+    if(supabaseClient){
+      var res = await supabaseClient.from('bitacora_rutas').insert([{
+        fecha: d.fecha, operador: d.operador, turno: d.turno,
+        num_economico: d.numEconomico, placas: d.placas,
+        km_salida: d.kmSalida, tipo_combustible: d.tipoCombustible,
+        nivel_salida: d.nivelSalida, cliente: d.cliente, remisiones: d.remisiones,
+        hora_salida_almacen: d.horaSalidaAlmacen, hora_llegada_cliente: d.horaLlegadaCliente,
+        hora_salida_cliente: d.horaSalidaCliente, hora_llegada_almacen: d.horaLlegadaAlmacen,
+        km_final: d.kmFinal, nivel_final: d.nivelFinal, comentarios: d.comentarios,
+        empresa_correo: (empresaActual && empresaActual.correo) || null,
+        fotos_count: (d.fotos.salida.length + d.fotos.descarga.length + d.fotos.remisiones.length + d.fotos.final.length)
+      }]);
+      if(res && res.error){
+        console.log('Bitacora Supabase no guardada (tabla no existe aun):', res.error.message);
+      }
+    }
+  }catch(e){ console.log('Bitacora Supabase error:', e); }
+  try{ localStorage.removeItem('wms_borrador_bitacora'); }catch(e){}
+  try{ renderLibroBitacora(); }catch(e){}
+  alert('¡Listo! Ruta guardada, campeón. ✅');
+  limpiarBitacora(true);
+}
+
+// --- Limpiar ---
+function limpiarBitacora(sinPreguntar){
+  if(!sinPreguntar && !confirm('¿Deseas limpiar todo y empezarlo de nuevo?')) return;
+  fotosBitacora = { salida: [], descarga: [], remisiones: [], final: [] };
+  ['salida','descarga','remisiones','final'].forEach(pintarFotosBitacora);
+  try{ localStorage.removeItem('wms_borrador_bitacora'); }catch(e){}
+  var nombreOp = '';
+  try{ nombreOp = document.getElementById('rOperador').value || ''; }catch(e){}
+  ['rNumEconomico','rPlacas','rKmSalida','rCliente','rRemisiones','rHoraSalidaAlmacen','rHoraLlegadaCliente','rHoraSalidaCliente','rHoraLlegadaAlmacen','rKmFinal','rComentarios'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.value='';
+  });
+  try{ document.getElementById('rFecha').value = hoyBitacora(); }catch(e){}
+  try{ document.getElementById('rOperador').value = nombreOp; }catch(e){}
+  try{ document.getElementById('rTurno').value = 'Matutino'; }catch(e){}
+  try{ document.getElementById('rNivelCombustible').value = ''; }catch(e){}
+  try{ document.getElementById('rNivelFinal').value = ''; }catch(e){}
+  var m1=document.getElementById('msgVehiculoBitacoraEncontrado'); if(m1) m1.style.display='none';
+  var m2=document.getElementById('msgVehiculoBitacoraNoEncontrado'); if(m2) m2.style.display='none';
+  if(!sinPreguntar) alert('¡Listo! Ya quedó limpio, puedes empezarlo de nuevo.');
+}
+
+// --- Libro para el Admin (p-consulta-bitacora) ---
+function renderLibroBitacora(){
+  var box = document.getElementById('libroBitacora'); if(!box) return;
+  var libro = {}; try{ libro = getLibro(); }catch(e){}
+  var lista = libro.bitacora || [];
+  if(!lista.length){
+    box.innerHTML = '<div class="card" style="text-align:center"><p>Aún no hay rutas guardadas.</p></div>';
+    return;
+  }
+  box.innerHTML = lista.slice().reverse().map(function(r){
+    var totalFotos = (r.fotos ? (r.fotos.salida.length + r.fotos.descarga.length + r.fotos.remisiones.length + r.fotos.final.length) : 0);
+    return '<div class="card" style="background:#fff;color:#000;text-align:left">'
+      + '<b>🗺️ ' + (r.fecha||'') + ' - ' + (r.cliente||'') + '</b><br>'
+      + '<span style="font-size:13px">Operador: ' + (r.operador||'') + ' | Turno: ' + (r.turno||'') + ' | Eco: ' + (r.numEconomico||'') + ' | Placas: ' + (r.placas||'') + '</span><br>'
+      + '<span style="font-size:13px">Salida Almacén: ' + (r.horaSalidaAlmacen||'--:--') + ' | Llegada Cliente: ' + (r.horaLlegadaCliente||'--:--') + ' | Salida Cliente: ' + (r.horaSalidaCliente||'--:--') + ' | Regreso: ' + (r.horaLlegadaAlmacen||'--:--') + '</span><br>'
+      + '<span style="font-size:13px">Km: ' + (r.kmSalida||'') + ' → ' + (r.kmFinal||'') + ' | Combustible: ' + (r.nivelSalida||'') + ' → ' + (r.nivelFinal||'') + '</span><br>'
+      + '<span style="font-size:13px">Remisiones: ' + (r.remisiones||'') + ' | Fotos: ' + totalFotos + '</span><br>'
+      + '<span style="font-size:13px">Comentarios: ' + (r.comentarios||'') + '</span>'
+      + '</div>';
+  }).join('');
+}
+// Si el admin abre Consultar Bitacora, pintar libro
+document.addEventListener('click', function(e){
+  try{
+    var t = e.target;
+    if(t && t.textContent && t.textContent.indexOf('Bitácora de Ruta') >= 0){
+      setTimeout(renderLibroBitacora, 200);
+    }
+  }catch(err){}
+});
+// Guardar borrador de bitacora cada que escribe
+document.addEventListener('input', function(e){
+  try{ if(e.target && e.target.id && e.target.id.indexOf('r') === 0) guardarBorradorBitacora(); }catch(err){}
+});
