@@ -36,24 +36,22 @@
   .contador-equipo { display: block; font-size: 16px; font-weight: 800; margin-top: 6px; opacity: .95; }
   .cuadrito-verde { display:none; background:#DCFCE7 !important; color:#166534 !important; border:2px solid #22C55E !important; border-radius:12px !important; padding:10px !important; font-size:13px !important; font-weight:800 !important; text-align:center !important; margin-top:10px !important; }
   .cuadrito-rojo { display:none; background:#FEE2E2 !important; color:#991B1B !important; border:2px solid #EF4444 !important; border-radius:12px !important; padding:10px !important; font-size:13px !important; font-weight:800 !important; text-align:center !important; margin-top:10px !important; }
-  /* ===== BOTONES CHECKLIST ANGOSTITOS - QUE NO SE MONTEN ===== */
   .fila-botones-checklist { display: flex !important; gap: 8px !important; margin-top: 16px !important; align-items: stretch !important; width: 100% !important; box-sizing: border-box !important; }
   .btn-accion-checklist { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 8px !important; margin: 0 !important; font-size: 13px !important; line-height: 1.2 !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; white-space: nowrap !important; }
   .btn-limpiar-checklist { flex: 0 0 auto !important; width: auto !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 12px !important; margin: 0 !important; background: #fff !important; color: #991B1B !important; border: 2px solid #EF4444 !important; border-radius: 12px !important; font-weight: 800 !important; font-size: 13px !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; white-space: nowrap !important; }
   .btn-regresar-checklist { width: 100% !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 8px !important; margin: 8px 0 0 0 !important; font-size: 13px !important; line-height: 1.2 !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }
-  /* ===== ACTIVAR SUSCRIPCION Y ALTA - TODO CENTRADO ===== */
   #p2-admin-registro, #p-alta-empleado { text-align:center !important; }
   #p2-admin-registro form, #p-alta-empleado form, #p2-admin-registro .precio { max-width:430px !important; margin-left:auto !important; margin-right:auto !important; text-align:center !important; }
   #p2-admin-registro label, #p-alta-empleado label { display:block !important; text-align:center !important; width:100% !important; margin-left:auto !important; margin-right:auto !important; }
   #p2-admin-registro input, #p-alta-empleado input, #p2-admin-registro select, #p-alta-empleado select { text-align:center !important; width:100% !important; max-width:430px !important; margin-left:auto !important; margin-right:auto !important; display:block !important; }
   #p2-admin-registro .req-list { text-align:center !important; list-style:none !important; padding:0 !important; margin:8px auto !important; max-width:430px !important; }
   #p2-admin-registro .check-terminos { justify-content:center !important; text-align:center !important; }
-  /* ===== BITACORA DE RUTA - MISMO ESTILO CHECKLIST ===== */
+  /* ===== BITACORA DE RUTA ===== */
   .fase-bitacora { background:#fff; color:#000; border-radius:16px; padding:14px; margin-top:12px; }
   .fase-bitacora b.titulo-fase { font-size:14px; display:block; text-align:center; }
   .fila-hora-bitacora { display:flex; gap:8px; margin-top:10px; align-items:stretch; }
-  .fila-hora-bitacora input { flex:1; background:#fff; color:#000; border:1px solid #CBD5E1; border-radius:12px; padding:10px; font-weight:800; text-align:center; }
-  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:12px; padding:8px 10px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; flex:0 0 auto; }
+  .fila-hora-bitacora input { flex:1; background:#fff; color:#000; border:1px solid #CBD5E1; border-radius:12px; padding:10px; font-weight:800; text-align:center; min-width:0; }
+  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:12px; padding:8px 6px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; flex:0 0 auto; width:110px !important; min-width:110px !important; max-width:110px !important; }
   .texto-fijar-hora { font-size:11px; color:#64748B; text-align:center; margin-top:4px; }
   .mini-fotos-bitacora { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
   .texto-foto-bitacora { font-size:12px; color:#334155; text-align:center; margin:8px 0; font-weight:600; }
@@ -62,8 +60,10 @@
   .fase-bitacora.bloqueada input, .fase-bitacora.bloqueada select, .fase-bitacora.bloqueada textarea, .fase-bitacora.bloqueada button { pointer-events:none; opacity:.75; }
   .fase-bitacora.bloqueada .etiqueta-guardado { display:block !important; }
   .etiqueta-guardado { display:none; text-align:center; background:#DCFCE7; color:#166534; border:1px solid #22C55E; border-radius:999px; padding:6px 10px; font-size:12px; font-weight:800; margin-top:10px; }
-  /* ===== CAPTURAR FOTO ALARGADO Y CENTRADO - SIN GALERIA ===== */
-  .btn-foto-mini { width:85% !important; max-width:320px !important; display:block !important; margin:10px auto !important; text-align:center !important; padding:12px 10px !important; font-size:15px !important; border-radius:10px !important; }
+  /* ===== CAPTURAR FOTO - MISMO TAMAÑO QUE GUARDAR SALIDA ===== */
+  .btn-foto-mini { width:100% !important; max-width:none !important; display:block !important; margin:10px auto 0 !important; text-align:center !important; padding:11px 8px !important; font-size:13px !important; font-weight:800 !important; border-radius:12px !important; border:none !important; cursor:pointer !important; box-sizing:border-box !important; }
+  /* ===== VER / OCULTAR CONTRASEÑA - EMPRESARIAL ===== */
+  .btn-ver-pass { position:absolute !important; right:8px !important; top:50% !important; transform:translateY(-50%) !important; background:none !important; border:none !important; color:#2563EB !important; font-size:12px !important; font-weight:800 !important; cursor:pointer !important; padding:6px 4px !important; letter-spacing:.3px !important; }
 </style>
 </head>
 <body>
@@ -79,8 +79,8 @@
 <label>Correo</label><input id="loginCorreo" type="email" placeholder="tu@correo.com" required autocomplete="email">
 <label>Contraseña</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:44px">
-<button type="button" onclick="verOjito('loginPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+<input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:62px">
+<button type="button" class="btn-ver-pass" onclick="verOjito('loginPass', this)">Ver</button>
 </div>
 <button class="btn btn-yellow" type="submit">INICIAR SESIÓN</button></form>
 <div class="link">¿No tienes cuenta? <b onclick="show('p2-admin-registro')">Activar Suscripción</b></div>
@@ -154,8 +154,8 @@
 <label>Tu usuario</label><input id="opUsuario" name="username" required autocomplete="username">
 <label>Tu PIN de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:44px">
-<button type="button" onclick="verOjito('opPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+<input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:62px">
+<button type="button" class="btn-ver-pass" onclick="verOjito('opPass', this)">Ver</button>
 </div>
 <button class="btn" type="submit">ENTRAR A CHAMBEAR</button></form>
 <div class="link">¿Olvidaste tu PIN? <b onclick="olvidoPinOperador()">Por favor, selecciona aquí para restablecerlo</b></div>
@@ -166,13 +166,13 @@
 <form onsubmit="event.preventDefault();guardarNuevoPin()">
 <label>PIN nuevo de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
-<button type="button" onclick="verOjito('nuevoPin1', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+<input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:62px">
+<button type="button" class="btn-ver-pass" onclick="verOjito('nuevoPin1', this)">Ver</button>
 </div>
 <label>Repite tu PIN nuevo</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
-<button type="button" onclick="verOjito('nuevoPin2', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+<input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:62px">
+<button type="button" class="btn-ver-pass" onclick="verOjito('nuevoPin2', this)">Ver</button>
 </div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Por favor, evita usar 1234 ni 0000. Que no sea igual al temporal que te proporcionó tu administrador.</p>
 <button class="btn btn-yellow" type="submit">GUARDAR MI PIN NUEVO</button></form>
@@ -228,8 +228,8 @@
 <p id="msgUsuarioOcupado" class="cuadrito-rojo">⚠️ No puedes tener dos usuarios con el mismo nombre<br>No puedes tener dos usuarios escritos igual</p>
 <label>PIN temporal de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="padding-right:44px">
-<button type="button" onclick="verOjito('empPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+<input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="padding-right:62px">
+<button type="button" class="btn-ver-pass" onclick="verOjito('empPass', this)">Ver</button>
 </div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Este es PIN temporal. Por favor, evita usar 1234 ni 0000. El usuario lo cambia por el suyo cuando entra la primera vez. Si se le olvida, por favor, selecciona Restablecer PIN en Ver Usuarios.</p>
 <label>Rol</label><input id="empRol">
@@ -518,6 +518,14 @@ function actualizarTipoCombustibleVehiculo(){
     boxComb.classList.remove('hidden');
     boxBat.classList.add('hidden');
   }
+}
+/* Ver / Ocultar - reemplaza ojito y chango, versión empresarial */
+function verOjito(id, btn){
+  const input = document.getElementById(id);
+  if(!input) return;
+  const mostrar = input.type === 'password';
+  input.type = mostrar ? 'text' : 'password';
+  if(btn) btn.textContent = mostrar ? 'Ocultar' : 'Ver';
 }
 </script>
 </body>
