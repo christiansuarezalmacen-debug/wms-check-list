@@ -216,7 +216,11 @@
 <label>Usuario para entrar</label><input id="empUsuario" onblur="verificarUsuarioDisponible()" oninput="ocultarMsgUsuario()" placeholder="Ej. Luis Suarez">
 <p id="msgUsuarioDisponible" class="cuadrito-verde">✅ Usuario disponible</p>
 <p id="msgUsuarioOcupado" class="cuadrito-rojo">⚠️ No puedes tener dos usuarios con el mismo nombre<br>No puedes tener dos usuarios escritos igual</p>
-<label>PIN temporal de 4 dígitos</label><input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+<label>PIN temporal de 4 dígitos</label>
+<div style="position:relative;max-width:430px;margin:0 auto">
+<input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="padding-right:44px">
+<button type="button" onclick="verOjito('empPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+</div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Este es PIN temporal. Por favor, evita usar 1234 ni 0000. El usuario lo cambia por el suyo cuando entra la primera vez. Si se le olvida, por favor, selecciona Restablecer PIN en Ver Usuarios.</p>
 <label>Rol</label><input id="empRol">
 <label>Teléfono</label><input id="empTel">
