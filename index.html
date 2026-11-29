@@ -373,7 +373,12 @@
 <div><label style="color:#000">Tipo de Combustible:</label><select id="rTipoCombustible" style="background:#fff;color:#000;border:1px solid #CBD5E1"><option>Gasolina</option><option>Diésel</option><option>Gas LP</option><option>Gas Natural</option><option>Eléctrico</option><option>Híbrido</option></select></div>
 <div><label style="color:#000">Nivel de Combustible Salida:</label><select id="rNivelCombustible" style="background:#fff;color:#000;border:1px solid #CBD5E1"><option value="">Selecciona...</option><option>1/8</option><option>1/4</option><option>3/8</option><option>1/2</option><option>5/8</option><option>3/4</option><option>7/8</option><option>Lleno</option></select></div>
 <div><label style="color:#000">Cliente que visitas:</label><input id="rCliente" placeholder="Ej. Cliente..." style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
-<div><label style="color:#000">Remisiones / Facturas que llevas:</label><input id="rRemisiones" placeholder="Ej. R-123, F-456" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div>
+  <label style="color:#000">Remisiones / Facturas que llevas:</label>
+  <div id="lista-remisiones"></div>
+  <button type="button" onclick="agregarCajoncitoRemision()" style="background:#fff;color:#000;border:1px dashed #94A3B8;padding:12px;border-radius:12px;width:100%;font-size:14px;font-weight:800;cursor:pointer;margin-top:4px">+ Agregar Remisión</button>
+  <input type="hidden" id="rRemisiones">
+</div>
 </div>
 <p id="msgVehiculoBitacoraEncontrado" class="cuadrito-verde">✅ Vehículo encontrado</p>
 <p id="msgVehiculoBitacoraNoEncontrado" class="cuadrito-rojo">⚠️ Vehículo no encontrado, por favor informa a tu administrador para registrarlo</p>
