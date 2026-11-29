@@ -1222,3 +1222,46 @@ try{
     return r;
   };
 }catch(e){}
+// ===== OJITO PARA VER CONTRASEÑA / PIN =====
+function verOjito(id, btn){
+  var inp = document.getElementById(id); if(!inp) return;
+  if(inp.type === 'password'){ inp.type = 'text'; if(btn) btn.textContent = '🙈'; }
+  else { inp.type = 'password'; if(btn) btn.textContent = '👁️'; }
+}
+
+// ===== EMPRESA FLEXIBLE, USUARIO Y PIN TAL CUAL =====
+// Empresa: INTELCRIS = Intelcris = intelcris -> SI entra
+// Usuario: AXEL != axel, Lsuarez != lsuarez -> NO entra si lo escribe diferente
+// PIN: tal cual
+try{
+  var _loginOperadorOriginal = loginOperador;
+  loginOperador = async function(){
+    var empEl = document.getElementById('opEmpresa');
+    var usuEl = document.getElementById('opUsuario');
+    var pinEl = document.getElementById('opPass');
+    if(!empEl || !usuEl || !pinEl) return _loginOperadorOriginal();
+    var empresaEscrita = (empEl.value || '').trim();
+    var usuarioEscrito = (usuEl.value || '').trim(); // NO lo pasamos a minúsculas, tal cual
+    var pinEscrito = (pinEl.value || '').trim();
+    if(!empresaEscrita || !usuarioEscrito || !pinEscrito) return _loginOperadorOriginal();
+
+    // 1. Busca la empresa SIN importar mayúsculas, con ilike
+    var resEmp = await supabaseClient.from('empresas').select('*').ilike('nombre_empresa', empresaEscrita).maybeSingle();
+    if(!resEmp || !resEmp.data){
+      alert('Empresa no encontrada, por favor revisa como la escribiste.\nEjemplo: INTELCRIS, Intelcris, intelcris, es lo mismo.');
+      return;
+    }
+    // 2. Corrige el campo con el nombre real que está en Supabase, para que no falle después
+    empEl.value = resEmp.data.nombre_empresa;
+    var correoEmpresa = resEmp.data.correo;
+
+    // 3. Busca el usuario EXACTO, con eq, NO con ilike. AXEL != axel
+    var resUsu = await supabaseClient.from('usuarios').select('*').eq('usuario', usuarioEscrito).eq('empresa_correo', correoEmpresa).maybeSingle();
+    if(!resUsu || !resUsu.data){
+      alert('Usuario no encontrado en esta empresa.\nRevisa que lo escribas tal cual te lo asignó tu administrador.\nEjemplo: AXEL no es lo mismo que axel.');
+      return;
+    }
+    // 4. Ya que pasó empresa flexible + usuario exacto, deja que tu login original verifique el PIN tal cual
+    return _loginOperadorOriginal();
+  };
+}catch(e){ console.log('flex empresa:', e); }
