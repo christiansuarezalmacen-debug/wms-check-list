@@ -1263,3 +1263,21 @@ try{
     return _loginOperadorOriginal();
   };
 }catch(e){ console.log('flex empresa:', e); }
+// REMISIONES - UN CAJONCITO POR CADA UNA
+function agregarCajoncitoRemision(){
+  var lista = document.getElementById('lista-remisiones');
+  if(!lista) return;
+  var fila = document.createElement('div');
+  fila.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:8px';
+  fila.innerHTML = '<input type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Ej. 4558" style="background:#fff;color:#000;border:1px solid #CBD5E1;margin:0;flex:1" oninput="actualizarRemisiones()" onkeydown="if(event.key===\'Enter\'){event.preventDefault();this.blur();}"><button type="button" onclick="this.parentElement.remove();actualizarRemisiones()" style="background:#EF4444;color:#fff;border:none;border-radius:10px;width:44px;height:44px;font-size:18px;font-weight:900;cursor:pointer;flex-shrink:0">✕</button>';
+  lista.appendChild(fila);
+  var inp = fila.querySelector('input');
+  if(inp) inp.focus();
+}
+function actualizarRemisiones(){
+  var inputs = document.querySelectorAll('#lista-remisiones input');
+  var vals = [];
+  inputs.forEach(function(i){ if(i.value.trim()) vals.push(i.value.trim()); });
+  var hidden = document.getElementById('rRemisiones');
+  if(hidden) hidden.value = vals.join(', ');
+}
