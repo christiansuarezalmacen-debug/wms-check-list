@@ -17,7 +17,8 @@
   #p-olvido .top b, #p-nueva-pass .top b, #p-cambiar-pin .top b,
   #p-alta-empleado .top b, #p-verificacion .top b { flex: 1; text-align: center !important; }
   #p2-admin .saludo, #p2-admin-registro .saludo, #p2-operador .saludo,
-  #p-olvido .saludo, #p-nueva-pass .saludo, #p-cambiar-pin .saludo, #p-verificacion .saludo { text-align: center !important; }
+  #p-olvido .saludo, #p-nueva-pass .saludo, #p-cambiar-pin .saludo,
+  #p-verificacion .saludo { text-align: center !important; }
   #p2-admin label, #p2-admin-registro label, #p2-operador label,
   #p-olvido label, #p-nueva-pass label, #p-cambiar-pin label,
   #p-alta-empleado label { display: block !important; text-align: center !important; font-weight: 700; margin-top: 12px; }
@@ -174,6 +175,7 @@
 <button class="menu-opcion" onclick="irMenuAdmin('p-consulta-usuarios')">Ver Usuarios</button>
 <button class="menu-opcion" onclick="irMenuAdmin('p-consulta-montacargas')">Check List de Montacargas</button>
 <button class="menu-opcion" onclick="irMenuAdmin('p-consulta-camiones')">Check List de Vehiculos</button>
+<button class="menu-opcion" onclick="irMenuAdmin('p-consulta-bitacora')">Consultar Bitácora</button>
 <button class="menu-opcion" onclick="cerrarMenuAdmin();cerrarSesion()" style="margin-top:auto;border-color:#EF4444">Cerrar Sesión</button>
 </div>
 <div class="container hidden" id="p-alta-empleado" style="background:#0A1E3C">
@@ -309,6 +311,101 @@
 </div>
 <button class="btn btn-outline btn-regresar-checklist" onclick="show('p4')">Regresar</button>
 </div>
+
+<!-- ===== BITACORA DE RUTA - MISMA DOSIS, MISMOS BOTONES ===== -->
+<div class="container hidden" id="p-bitacora" style="background:#0A1E3C;max-width:720px">
+<div class="top"><span onclick="show('p4')" style="cursor:pointer">←</span><b>Bitácora de Ruta</b><span></span></div>
+
+<div class="card" style="background:#fff;color:#000">
+<div style="display:flex;justify-content:center;text-align:center;width:100%"><b style="font-size:14px;text-align:center;width:100%">DATOS DE LA RUTA</b></div>
+<div class="datos-grid" style="margin-top:10px">
+<div class="full"><label style="color:#000">Fecha:</label><input id="bFecha" type="date" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div><label style="color:#000">Nombre del Operador:</label><input id="bOperador" placeholder="Nombre" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div><label style="color:#000">Placas:</label><input id="bPlacas" placeholder="Ej. ABC-123" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div><label style="color:#000">Kilometraje:</label><input id="bKmSalida" inputmode="numeric" placeholder="Ej. 85000" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div><label style="color:#000">Combustible de salida:</label><select id="bCombSalida" style="background:#fff;color:#000;border:1px solid #CBD5E1"><option value="">Selecciona...</option><option>1/8</option><option>1/4</option><option>3/8</option><option>1/2</option><option>5/8</option><option>3/4</option><option>7/8</option><option>Lleno</option></select></div>
+<div><label style="color:#000">Cliente que visitas:</label><input id="bCliente" placeholder="Cliente" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div class="full"><label style="color:#000">Remisiones / Facturas que llevas:</label><input id="bRemisiones" placeholder="Escribe..." style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+</div>
+</div>
+
+<div class="card" style="background:#fff;color:#000"><b style="font-size:15px">📷 Foto de Salida</b>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraHD('salida')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('bFotoSalida').click()">📁 Galería</button>
+</div>
+<input type="file" id="bFotoSalida" accept="image/*" style="display:none">
+<div id="previewBSalida" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p></div>
+
+<div class="card" style="background:#fff;color:#000"><b>Hora de salida</b>
+<input id="bHoraSalida" readonly placeholder="Se pone en automático al picar" style="background:#F8FAFC;color:#000;border:1px solid #CBD5E1;text-align:center;margin-top:8px">
+<div class="fila-botones-checklist">
+<button class="btn btn-yellow btn-accion-checklist" onclick="marcarHoraBitacora('bHoraSalida')">⏱️ MARCAR HORA</button>
+<button class="btn btn-yellow btn-accion-checklist" onclick="guardarFaseBitacora('salida')">💾 GUARDAR SALIDA</button>
+</div></div>
+
+<div class="card" style="background:#fff;color:#000"><b>Hora de llegada con el cliente</b>
+<input id="bHoraLlegada" readonly placeholder="Se pone en automático al picar" style="background:#F8FAFC;color:#000;border:1px solid #CBD5E1;text-align:center;margin-top:8px">
+<div class="fila-botones-checklist">
+<button class="btn btn-yellow btn-accion-checklist" onclick="marcarHoraBitacora('bHoraLlegada')">⏱️ MARCAR HORA</button>
+<button class="btn btn-yellow btn-accion-checklist" onclick="guardarFaseBitacora('llegada')">💾 GUARDAR LLEGADA</button>
+</div></div>
+
+<div class="card" style="background:#fff;color:#000"><b>Hora de Salida con el cliente</b>
+<input id="bHoraSalidaCliente" readonly placeholder="Se pone en automático al picar" style="background:#F8FAFC;color:#000;border:1px solid #CBD5E1;text-align:center;margin-top:8px">
+<div class="fila-botones-checklist">
+<button class="btn btn-yellow btn-accion-checklist" onclick="marcarHoraBitacora('bHoraSalidaCliente')">⏱️ MARCAR HORA</button>
+<button class="btn btn-yellow btn-accion-checklist" onclick="guardarFaseBitacora('salidaCliente')">💾 GUARDAR SALIDA</button>
+</div></div>
+
+<div class="card" style="background:#fff;color:#000"><b style="font-size:15px">📷 Foto de Descarga</b>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraHD('descarga')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('bFotoDescarga').click()">📁 Galería</button>
+</div>
+<input type="file" id="bFotoDescarga" accept="image/*" multiple style="display:none">
+<div id="previewBDescarga" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p></div>
+
+<div class="card" style="background:#fff;color:#000"><b style="font-size:15px">📷 Remisiones / Facturas Firmadas y selladas</b>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraHD('firmadas')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('bFotoFirmadas').click()">📁 Galería</button>
+</div>
+<input type="file" id="bFotoFirmadas" accept="image/*" multiple style="display:none">
+<div id="previewBFirmadas" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p></div>
+
+<div class="card" style="background:#fff;color:#000"><b>Hora de llegada al almacén</b>
+<input id="bHoraAlmacen" readonly placeholder="Se pone en automático al picar" style="background:#F8FAFC;color:#000;border:1px solid #CBD5E1;text-align:center;margin-top:8px">
+<div class="fila-botones-checklist">
+<button class="btn btn-yellow btn-accion-checklist" onclick="marcarHoraBitacora('bHoraAlmacen')">⏱️ MARCAR HORA</button>
+<button class="btn btn-yellow btn-accion-checklist" onclick="guardarFaseBitacora('regreso')">💾 GUARDAR REGRESO</button>
+</div>
+<div class="datos-grid" style="margin-top:12px">
+<div><label style="color:#000">Kilometraje:</label><input id="bKmFinal" inputmode="numeric" placeholder="Escribe..." style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
+<div><label style="color:#000">Combustible Final:</label><select id="bCombFinal" style="background:#fff;color:#000;border:1px solid #CBD5E1"><option value="">Selecciona...</option><option>1/8</option><option>1/4</option><option>3/8</option><option>1/2</option><option>5/8</option><option>3/4</option><option>7/8</option><option>Lleno</option></select></div>
+</div></div>
+
+<div class="card" style="background:#fff;color:#000"><b style="font-size:15px">📝 Comentarios y Evidencias (opcional)</b>
+<textarea id="bComentarios" placeholder="Escribe..." style="width:100%;min-height:80px;padding:12px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#000;font-size:14px;margin-top:10px"></textarea>
+<label style="color:#000;margin-top:14px">Fotos</label>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraHD('evidencia')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('bFotoEvidencia').click()">📁 Galería</button>
+</div>
+<input type="file" id="bFotoEvidencia" accept="image/*" multiple style="display:none">
+<div id="previewBEvidencia" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+<p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p></div>
+
+<div class="fila-botones-checklist">
+<button class="btn btn-yellow btn-accion-checklist" onclick="guardarFaseBitacora('ruta')">💾 GUARDAR RUTA</button>
+<button type="button" class="btn-limpiar-checklist" onclick="limpiarBitacora()">🧹 LIMPIAR</button>
+</div>
+<button class="btn btn-outline btn-regresar-checklist" onclick="show('p4')">Regresar</button>
+</div>
+
 <div id="camaraModal" style="position:fixed;top:0;left:0;width:100%;height:100dvh;background:#000;z-index:9999;display:none;flex-direction:column">
 <div style="padding:8px 10px;background:#0A1E3C;display:flex;justify-content:space-between;align-items:center;flex-shrink:0;gap:8px">
 <button onclick="regresarCamaraHD()" style="background:none;border:none;color:#fff;font-size:22px;cursor:pointer;line-height:1">←</button>
