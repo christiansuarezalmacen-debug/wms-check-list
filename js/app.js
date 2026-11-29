@@ -1093,3 +1093,132 @@ document.addEventListener('click', function(e){
 document.addEventListener('input', function(e){
   try{ if(e.target && e.target.id && e.target.id.indexOf('r') === 0) guardarBorradorBitacora(); }catch(err){}
 });
+// ============================================================
+// ===== PASO 2 JS - DISPONIBILIDAD + BITACORA POR BLOQUES =====
+// Pégalo hasta abajo de todo, no borres nada de lo de arriba
+// ============================================================
+function ocultarMsgEmpresa(){
+  var a=document.getElementById('msgEmpresaDisponible'); if(a) a.style.display='none';
+  var b=document.getElementById('msgEmpresaOcupada'); if(b) b.style.display='none';
+  var c=document.getElementById('sugerenciasEmpresa'); if(c) c.style.display='none';
+}
+function ocultarMsgUsuario(){
+  var a=document.getElementById('msgUsuarioDisponible'); if(a) a.style.display='none';
+  var b=document.getElementById('msgUsuarioOcupado'); if(b) b.style.display='none';
+}
+function pintarSugerenciasEmpresa(lista, nombreBase){
+  var box=document.getElementById('sugerenciasEmpresa'); if(!box) return;
+  if(!lista || !lista.length){ box.style.display='none'; box.innerHTML=''; return; }
+  box.style.display='flex';
+  box.innerHTML='<span style="font-size:12px;width:100%;color:#fff">Sugerencias disponibles:</span>';
+  lista.forEach(function(s){
+    var btn=document.createElement('button');
+    btn.type='button'; btn.textContent=s;
+    btn.style.cssText='background:#FBBF24;color:#000;border:none;padding:8px 12px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer';
+    btn.onclick=function(){
+      var inp=document.getElementById('empresa'); if(inp) inp.value=s;
+      box.style.display='none'; verificarEmpresaDisponible();
+    };
+    box.appendChild(btn);
+  });
+}
+
+// --- 1. EMPRESA: ¿ya existe? Sí con sugerencias, porque es pública ---
+async function verificarEmpresaDisponible(){
+  var el=document.getElementById('empresa'); if(!el) return true;
+  var nombre=(el.value||'').trim();
+  ocultarMsgEmpresa();
+  if(!nombre || nombre.length<3) return true;
+  if(!supabaseClient) return true;
+  // Tu columna es nombre_empresa, no empresa
+  var res=await supabaseClient.from('empresas').select('id').ilike('nombre_empresa', nombre).maybeSingle();
+  if(res && res.error){ console.log('verificarEmpresa:', res.error.message); return true; }
+  if(res && res.data){
+    var no=document.getElementById('msgEmpresaOcupada'); if(no) no.style.display='block';
+    pintarSugerenciasEmpresa([nombre+' 1', nombre+' GDL', nombre+' 02'], nombre);
+    return false;
+  } else {
+    var ok=document.getElementById('msgEmpresaDisponible'); if(ok) ok.style.display='block';
+    return true;
+  }
+}
+
+// --- 2. USUARIO: SIN sugerencias, SIN guion bajo, solo el mensaje ---
+async function verificarUsuarioDisponible(){
+  var el=document.getElementById('empUsuario'); if(!el) return true;
+  var usuario=(el.value||'').trim();
+  ocultarMsgUsuario();
+  if(!usuario || usuario.length<3) return true;
+  if(!supabaseClient || !empresaActual || !empresaActual.correo) return true;
+  // Busca igual sin importar mayúsculas, solo dentro de SU empresa
+  var res=await supabaseClient.from('usuarios').select('id').ilike('usuario', usuario).eq('empresa_correo', empresaActual.correo).maybeSingle();
+  if(res && res.error){ console.log('verificarUsuario:', res.error.message); return true; }
+  if(res && res.data){
+    var no=document.getElementById('msgUsuarioOcupado'); if(no) no.style.display='block';
+    return false;
+  } else {
+    var ok=document.getElementById('msgUsuarioDisponible'); if(ok) ok.style.display='block';
+    return true;
+  }
+}
+
+// --- 3. Bloquear registrar() si la empresa ya existe ---
+try{
+  var _registrarOriginal = registrar;
+  registrar = async function(){
+    var libre = await verificarEmpresaDisponible();
+    if(!libre){ alert('Esa empresa ya existe, selecciona otro nombre por favor.'); return; }
+    return _registrarOriginal();
+  };
+}catch(e){}
+
+// --- 4. Bloquear guardarEmpleado() si ya existe ese usuario en SU empresa ---
+try{
+  var _guardarEmpleadoOriginal = guardarEmpleado;
+  guardarEmpleado = async function(){
+    var libre = await verificarUsuarioDisponible();
+    if(!libre){ alert('No puedes tener dos usuarios con el mismo nombre.\nNo puedes tener dos usuarios escritos igual.'); return; }
+    // Limpia espacios y deja el usuario como lo escribió el admin, sin inventar luis1 ni guiones
+    try{ var u=document.getElementById('empUsuario'); if(u) u.value=(u.value||'').trim(); }catch(e){}
+    return _guardarEmpleadoOriginal();
+  };
+}catch(e){}
+
+// --- 5. BITACORA POR BLOQUES: Guardar 1 bloque = se pone fantasmita y se bloquea ---
+var _fasesBitacora = {
+  'salida': { id:'fase-salida', hora:'rHoraSalidaAlmacen', nombre:'Salida' },
+  'llegada': { id:'fase-llegada', hora:'rHoraLlegadaCliente', nombre:'Llegada' },
+  'salida-cliente': { id:'fase-salida-cliente', hora:'rHoraSalidaCliente', nombre:'Salida Cliente' },
+  'descarga': { id:'fase-descarga', hora:null, nombre:'Descarga' },
+  'regreso': { id:'fase-regreso', hora:'rHoraLlegadaAlmacen', nombre:'Regreso' }
+};
+function guardarFaseBitacora(fase){
+  var conf=_fasesBitacora[fase]; if(!conf) return;
+  var box=document.getElementById(conf.id); if(!box) return;
+  if(box.classList.contains('bloqueada')){ alert('Este bloque ya está guardado, campeón.'); return; }
+  // Si el bloque lleva hora, que primero la fije
+  if(conf.hora){
+    var h=document.getElementById(conf.hora);
+    if(!h || !h.value){ alert('Por favor, primero selecciona para fijar la hora de '+conf.nombre); return; }
+  }
+  if(fase==='salida'){
+    var n=document.getElementById('rNumEconomico'); if(!n || !n.value){ alert('Por favor, ingresa el Número económico. Ej. 05'); return; }
+  }
+  // Guardar borrador para que no se pierda si se sale
+  try{ guardarBorradorBitacora(); }catch(e){}
+  // Fantasmita + bloqueado, ya no se puede mover
+  box.classList.add('bloqueada');
+  alert('¡Listo! '+conf.nombre+' guardada. ✅\nEste bloque ya quedó bloqueado, ya no se puede modificar.');
+}
+
+// --- 6. Al limpiar, desbloquea todos los bloques de nuevo ---
+try{
+  var _limpiarBitacoraOriginal = limpiarBitacora;
+  limpiarBitacora = function(sinPreguntar){
+    var r=_limpiarBitacoraOriginal(sinPreguntar);
+    ['fase-salida','fase-llegada','fase-salida-cliente','fase-descarga','fase-regreso'].forEach(function(id){
+      var b=document.getElementById(id); if(b) b.classList.remove('bloqueada');
+    });
+    return r;
+  };
+}catch(e){}
