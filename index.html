@@ -53,7 +53,7 @@
   .fase-bitacora b.titulo-fase { font-size:14px; display:block; text-align:center; }
   .fila-hora-bitacora { display:flex; gap:8px; margin-top:10px; align-items:stretch; }
   .fila-hora-bitacora input { flex:1; background:#fff; color:#000; border:1px solid #CBD5E1; border-radius:12px; padding:10px; font-weight:800; text-align:center; }
-  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:10px; padding:0 14px; height:48px; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap; flex:0 0 auto; display:flex; align-items:center; gap:6px; }
+  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:12px; padding:8px 10px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; flex:0 0 auto; }
   .texto-fijar-hora { font-size:11px; color:#64748B; text-align:center; margin-top:4px; }
   .mini-fotos-bitacora { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
   .texto-foto-bitacora { font-size:12px; color:#334155; text-align:center; margin:8px 0; font-weight:600; }
@@ -77,8 +77,8 @@
 <label>Correo</label><input id="loginCorreo" type="email" placeholder="tu@correo.com" required autocomplete="email">
 <label>Contraseña</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:58px">
-<button type="button" onclick="verOjito('loginPass', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:#8a9ab5;cursor:pointer;padding:2px 4px;letter-spacing:0.3px;font-weight:600">Ver</button>
+<input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:44px">
+<button type="button" onclick="verOjito('loginPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
 </div>
 <button class="btn btn-yellow" type="submit">INICIAR SESIÓN</button></form>
 <div class="link">¿No tienes cuenta? <b onclick="show('p2-admin-registro')">Activar Suscripción</b></div>
@@ -93,7 +93,8 @@
 <p id="msgEmpresaOcupada" class="cuadrito-rojo">⚠️ Esa empresa ya existe, selecciona otro nombre</p>
 <div id="sugerenciasEmpresa" style="display:none;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
 <label>*Nombre y Apellido</label><input id="regNombre" required autocomplete="name">
-<label>*Numero celular para SMS</label><input id="regTelefono" type="tel" inputmode="numeric" required maxlength="14"><label>*Correo electrónico</label><input id="regCorreo" type="email" required autocomplete="email">
+<label>*Numero celular para SMS</label><input id="regTelefono" type="tel" inputmode="numeric" required maxlength="14">
+<label>*Correo electrónico</label><input id="regCorreo" type="email" required autocomplete="email">
 <label>*Contraseña</label><input id="pass1" type="password" required autocomplete="new-password">
 <ul class="req-list" id="reqList"><li id="req8">8 caracteres</li><li id="reqMay">1 Mayúscula</li><li id="reqMin">1 Minúscula</li><li id="reqEsp">1 Caracter especial @$#%&</li></ul>
 <label>*Confirma tu contraseña</label><input id="pass2" type="password" required autocomplete="new-password">
@@ -151,8 +152,8 @@
 <label>Tu usuario</label><input id="opUsuario" name="username" required autocomplete="username">
 <label>Tu PIN de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:58px">
-<button type="button" onclick="verOjito('opPass', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:#8a9ab5;cursor:pointer;padding:2px 4px;letter-spacing:0.3px;font-weight:600">Ver</button>
+<input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:44px">
+<button type="button" onclick="verOjito('opPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
 </div>
 <button class="btn" type="submit">ENTRAR A CHAMBEAR</button></form>
 <div class="link">¿Olvidaste tu PIN? <b onclick="olvidoPinOperador()">Por favor, selecciona aquí para restablecerlo</b></div>
@@ -163,13 +164,13 @@
 <form onsubmit="event.preventDefault();guardarNuevoPin()">
 <label>PIN nuevo de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:58px">
-<button type="button" onclick="verOjito('nuevoPin1', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:#8a9ab5;cursor:pointer;padding:2px 4px;letter-spacing:0.3px;font-weight:600">Ver</button>
+<input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
+<button type="button" onclick="verOjito('nuevoPin1', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
 </div>
 <label>Repite tu PIN nuevo</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:58px">
-<button type="button" onclick="verOjito('nuevoPin2', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:#8a9ab5;cursor:pointer;padding:2px 4px;letter-spacing:0.3px;font-weight:600">Ver</button>
+<input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:44px">
+<button type="button" onclick="verOjito('nuevoPin2', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
 </div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Por favor, evita usar 1234 ni 0000. Que no sea igual al temporal que te proporcionó tu administrador.</p>
 <button class="btn btn-yellow" type="submit">GUARDAR MI PIN NUEVO</button></form>
@@ -225,8 +226,8 @@
 <p id="msgUsuarioOcupado" class="cuadrito-rojo">⚠️ No puedes tener dos usuarios con el mismo nombre<br>No puedes tener dos usuarios escritos igual</p>
 <label>PIN temporal de 4 dígitos</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
-<input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="padding-right:58px">
-<button type="button" onclick="verOjito('empPass', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:11px;color:#8a9ab5;cursor:pointer;padding:2px 4px;letter-spacing:0.3px;font-weight:600">Ver</button>
+<input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••" style="padding-right:44px">
+<button type="button" onclick="verOjito('empPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
 </div>
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Este es PIN temporal. Por favor, evita usar 1234 ni 0000. El usuario lo cambia por el suyo cuando entra la primera vez. Si se le olvida, por favor, selecciona Restablecer PIN en Ver Usuarios.</p>
 <label>Rol</label><input id="empRol">
@@ -343,8 +344,9 @@
 <div class="checklist-scroll"><div class="tabla-head"><span style="text-align:left">PUNTOS DE REVISION</span><span>BUEN<br>ESTADO</span><span>MAL<br>ESTADO</span></div><div id="itemsChecklist"></div></div>
 <div class="card" style="background:#fff;color:#000;margin-top:16px"><b style="font-size:15px">📝 Describe Golpes en Carrocería / Fallas</b><textarea id="comentarioFinal" placeholder="Ej. Golpe en puerta izquierda..." style="width:100%;min-height:90px;padding:12px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#000;font-size:14px"></textarea>
 <label style="color:#000;margin-top:14px">Fotos</label>
-<div style="display:flex;justify-content:center;margin-bottom:10px">
-<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff;width:100%" onclick="abrirCamaraHD()">📷 Capturar Foto</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraHD()">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('fotosFinales').click()">📁 Galería</button>
 </div>
 <input type="file" id="fotosFinales" accept="image/*" multiple style="display:none">
 <div id="previewFotos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
@@ -379,8 +381,9 @@
 <div class="fila-hora-bitacora"><input id="rHoraSalidaAlmacen" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraSalidaAlmacen')">🕐 Fijar Hora</button></div>
 <p class="texto-fijar-hora">Selecciona para fijar la hora</p>
 <p class="texto-foto-bitacora">Favor de tomar foto a la carga.<br>Toma una o más fotografías de la carga que llevas.</p>
-<div style="display:flex;justify-content:center;margin-bottom:10px">
-<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff;width:100%" onclick="abrirCamaraBitacora('salida')">📷 Capturar Foto</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('salida')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosSalida').click()">📁 Galería</button>
 </div>
 <input type="file" id="rFotosSalida" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'salida')">
 <div id="rPreviewSalida" class="mini-fotos-bitacora"></div>
@@ -402,14 +405,16 @@
 </div>
 <div class="fase-bitacora" id="fase-descarga"><b class="titulo-fase">4. DESCARGA</b>
 <p class="texto-foto-bitacora">Favor de tomar foto a la descarga.<br>Toma una o más fotografías de la descarga.</p>
-<div style="display:flex;justify-content:center;margin-bottom:10px">
-<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff;width:100%" onclick="abrirCamaraBitacora('descarga')">📷 Capturar Foto</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('descarga')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosDescarga').click()">📁 Galería</button>
 </div>
 <input type="file" id="rFotosDescarga" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'descarga')">
 <div id="rPreviewDescarga" class="mini-fotos-bitacora"></div>
 <p class="texto-foto-bitacora">Favor de tomar foto a las remisiones firmadas y selladas.</p>
-<div style="display:flex;justify-content:center;margin-bottom:10px">
-<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff;width:100%" onclick="abrirCamaraBitacora('remisiones')">📷 Capturar Foto</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('remisiones')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosRemisiones').click()">📁 Galería</button>
 </div>
 <input type="file" id="rFotosRemisiones" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'remisiones')">
 <div id="rPreviewRemisiones" class="mini-fotos-bitacora"></div>
@@ -429,8 +434,9 @@
 </div>
 <div class="card" style="background:#fff;color:#000;margin-top:16px"><b style="font-size:15px">📝 Comentarios y Evidencias (opcional)</b><textarea id="rComentarios" placeholder="Escribe comentarios adicionales..." style="width:100%;min-height:90px;padding:12px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#000;font-size:14px"></textarea>
 <p class="texto-foto-bitacora">Toma una o dos fotografías de la devolución, si la hay.</p>
-<div style="display:flex;justify-content:center;margin-bottom:10px">
-<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff;width:100%" onclick="abrirCamaraBitacora('final')">📷 Capturar Foto</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+<button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('final')">📷 Capturar Foto</button>
+<button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosFinales').click()">📁 Galería</button>
 </div>
 <input type="file" id="rFotosFinales" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'final')">
 <div id="rPreviewFinal" class="mini-fotos-bitacora"></div>
@@ -516,9 +522,6 @@ function actualizarTipoCombustibleVehiculo(){
     boxBat.classList.add('hidden');
   }
 }
-</script>
-<script>
-function verOjito(id, btn){ var inp=document.getElementById(id); if(!inp) return; if(inp.type==="password"){ inp.type="text"; if(btn) btn.textContent="Ocultar"; } else { inp.type="password"; if(btn) btn.textContent="Ver"; } }
 </script>
 </body>
 </html>
