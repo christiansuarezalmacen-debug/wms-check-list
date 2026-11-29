@@ -146,7 +146,11 @@
 <form onsubmit="event.preventDefault();loginOperador()" autocomplete="on">
 <label>Nombre de la empresa</label><input id="opEmpresa" name="organization" required autocomplete="organization">
 <label>Tu usuario</label><input id="opUsuario" name="username" required autocomplete="username">
-<label>Tu PIN de 4 dígitos</label><input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password">
+<label>Tu PIN de 4 dígitos</label>
+<div style="position:relative;max-width:430px;margin:0 auto">
+<input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:44px">
+<button type="button" onclick="verOjito('opPass', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:18px;cursor:pointer">👁️</button>
+</div>
 <button class="btn" type="submit">ENTRAR A CHAMBEAR</button></form>
 <div class="link">¿Olvidaste tu PIN? <b onclick="olvidoPinOperador()">Por favor, selecciona aquí para restablecerlo</b></div>
 </div>
