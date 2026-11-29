@@ -66,6 +66,22 @@ select option{color:#000;background:#fff}label{font-size:13px;opacity:.85;displa
   margin-left: auto !important;
   margin-right: auto !important;
 }
+/* PUNTITOS PIN Y CONTRASEÑA CENTRADOS - SIN DESFASE */
+#p2-operador input[type="password"], #p2-operador input[type="text"],
+#p2-admin input[type="password"], #p2-admin input[type="text"],
+#p-cambiar-pin input, #p-alta-empleado input {
+  padding-left: 12px !important;
+  padding-right: 64px !important;
+  text-align: center !important;
+  letter-spacing: 4px !important;
+  font-size: 16px !important;
+  line-height: 1.4 !important;
+  height: 48px !important;
+}
+#p2-operador input::placeholder, #p2-admin input::placeholder, #p-cambiar-pin input::placeholder {
+  letter-spacing: 0 !important;
+  font-size: 14px !important;
+}
 .btn-ver-pass {
   position: absolute !important;
   right: 10px !important;
@@ -77,8 +93,12 @@ select option{color:#000;background:#fff}label{font-size:13px;opacity:.85;displa
   font-size: 12px !important;
   font-weight: 800 !important;
   padding: 4px !important;
-  width: auto !important;
+  width: 52px !important;
   min-width: 52px !important;
+  height: 30px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
 
 /* Capturar Foto - más angostito, más delgadito, como el verde */
@@ -95,15 +115,29 @@ select option{color:#000;background:#fff}label{font-size:13px;opacity:.85;displa
   line-height: 1 !important;
 }
 
-/* Fijar Hora - chiquito, igual que donde va la hora */
-.fila-hora-bitacora { align-items: center !important; }
-.fila-hora-bitacora input { height: 36px !important; padding: 8px !important; }
+/* Fijar Hora - chiquito, alineado con el cuadrito de la hora */
+.fila-hora-bitacora {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+.fila-hora-bitacora input {
+  height: 40px !important;
+  padding: 8px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
 .btn-hora-bitacora {
   width: 84px !important;
   min-width: 84px !important;
   max-width: 84px !important;
-  height: 36px !important;
+  height: 40px !important;
   padding: 6px 4px !important;
   font-size: 11px !important;
   border-radius: 10px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
 }
