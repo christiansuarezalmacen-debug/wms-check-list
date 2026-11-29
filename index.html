@@ -41,13 +41,27 @@
   .btn-accion-checklist { flex: 1 1 auto !important; width: auto !important; min-width: 0 !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 8px !important; margin: 0 !important; font-size: 13px !important; line-height: 1.2 !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; white-space: nowrap !important; }
   .btn-limpiar-checklist { flex: 0 0 auto !important; width: auto !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 12px !important; margin: 0 !important; background: #fff !important; color: #991B1B !important; border: 2px solid #EF4444 !important; border-radius: 12px !important; font-weight: 800 !important; font-size: 13px !important; cursor: pointer !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; white-space: nowrap !important; }
   .btn-regresar-checklist { width: 100% !important; height: 44px !important; min-height: 44px !important; max-height: 44px !important; padding: 10px 8px !important; margin: 8px 0 0 0 !important; font-size: 13px !important; line-height: 1.2 !important; border-radius: 12px !important; display: flex !important; align-items: center !important; justify-content: center !important; box-sizing: border-box !important; }
+  /* ===== ACTIVAR SUSCRIPCION Y ALTA - TODO CENTRADO ===== */
+  #p2-admin-registro, #p-alta-empleado { text-align:center !important; }
+  #p2-admin-registro form, #p-alta-empleado form, #p2-admin-registro .precio { max-width:430px !important; margin-left:auto !important; margin-right:auto !important; text-align:center !important; }
+  #p2-admin-registro label, #p-alta-empleado label { display:block !important; text-align:center !important; width:100% !important; margin-left:auto !important; margin-right:auto !important; }
+  #p2-admin-registro input, #p-alta-empleado input, #p2-admin-registro select, #p-alta-empleado select { text-align:center !important; width:100% !important; max-width:430px !important; margin-left:auto !important; margin-right:auto !important; display:block !important; }
+  #p2-admin-registro .req-list { text-align:center !important; list-style:none !important; padding:0 !important; margin:8px auto !important; max-width:430px !important; }
+  #p2-admin-registro .check-terminos { justify-content:center !important; text-align:center !important; }
   /* ===== BITACORA DE RUTA - MISMO ESTILO CHECKLIST ===== */
   .fase-bitacora { background:#fff; color:#000; border-radius:16px; padding:14px; margin-top:12px; }
   .fase-bitacora b.titulo-fase { font-size:14px; display:block; text-align:center; }
   .fila-hora-bitacora { display:flex; gap:8px; margin-top:10px; align-items:stretch; }
   .fila-hora-bitacora input { flex:1; background:#fff; color:#000; border:1px solid #CBD5E1; border-radius:12px; padding:10px; font-weight:800; text-align:center; }
-  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:12px; padding:10px 12px; font-weight:800; font-size:13px; cursor:pointer; white-space:nowrap; }
+  .btn-hora-bitacora { background:#FBBF24; color:#000; border:none; border-radius:12px; padding:8px 10px; font-weight:800; font-size:12px; cursor:pointer; white-space:nowrap; flex:0 0 auto; }
+  .texto-fijar-hora { font-size:11px; color:#64748B; text-align:center; margin-top:4px; }
   .mini-fotos-bitacora { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .texto-foto-bitacora { font-size:12px; color:#334155; text-align:center; margin:8px 0; font-weight:600; }
+  .btn-guardar-fase { width:100%; background:#059669; color:#fff; border:none; border-radius:12px; padding:11px 8px; font-weight:800; font-size:13px; cursor:pointer; margin-top:12px; }
+  .fase-bitacora.bloqueada { opacity:.62; }
+  .fase-bitacora.bloqueada input, .fase-bitacora.bloqueada select, .fase-bitacora.bloqueada textarea, .fase-bitacora.bloqueada button { pointer-events:none; opacity:.75; }
+  .fase-bitacora.bloqueada .etiqueta-guardado { display:block !important; }
+  .etiqueta-guardado { display:none; text-align:center; background:#DCFCE7; color:#166534; border:1px solid #22C55E; border-radius:999px; padding:6px 10px; font-size:12px; font-weight:800; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -70,7 +84,10 @@
 <div class="top"><span onclick="show('p2-admin')" style="cursor:pointer">←</span><b>Activar Suscripción</b><span></span></div>
 <div class="precio"><b>7 DÍAS GRATIS</b><span>Después $99 / mes • Cancela cuando quieras</span><span>Usuarios ilimitados</span></div>
 <form onsubmit="event.preventDefault();registrar()">
-<label>*Nombre de la empresa</label><input id="empresa" required autocomplete="organization">
+<label>*Nombre de la empresa</label><input id="empresa" required autocomplete="organization" placeholder="Ej. Industrias Suarez" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
+<p id="msgEmpresaDisponible" class="cuadrito-verde">✅ Empresa disponible</p>
+<p id="msgEmpresaOcupada" class="cuadrito-rojo">⚠️ Esa empresa ya existe, selecciona otro nombre</p>
+<div id="sugerenciasEmpresa" style="display:none;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
 <label>*Nombre y Apellido</label><input id="regNombre" required autocomplete="name">
 <label>*Numero celular para SMS</label><input id="regTelefono" type="tel" inputmode="numeric" required maxlength="14">
 <label>*Correo electrónico</label><input id="regCorreo" type="email" required autocomplete="email">
@@ -188,7 +205,9 @@
 <div class="container hidden" id="p-alta-empleado" style="background:#0A1E3C">
 <div class="top"><span onclick="show('p-admin-menu')" style="cursor:pointer">←</span><b>Dar de Alta Usuario</b><span></span></div>
 <label>Nombre completo</label><input id="empNombre">
-<label>Usuario para entrar</label><input id="empUsuario">
+<label>Usuario para entrar</label><input id="empUsuario" onblur="verificarUsuarioDisponible()" oninput="ocultarMsgUsuario()" placeholder="Ej. Luis Suarez">
+<p id="msgUsuarioDisponible" class="cuadrito-verde">✅ Usuario disponible</p>
+<p id="msgUsuarioOcupado" class="cuadrito-rojo">⚠️ No puedes tener dos usuarios con el mismo nombre<br>No puedes tener dos usuarios escritos igual</p>
 <label>PIN temporal de 4 dígitos</label><input id="empPass" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
 <p style="font-size:12px;opacity:.75;margin:-4px 0 10px;text-align:center">Este es PIN temporal. Por favor, evita usar 1234 ni 0000. El usuario lo cambia por el suyo cuando entra la primera vez. Si se le olvida, por favor, selecciona Restablecer PIN en Ver Usuarios.</p>
 <label>Rol</label><input id="empRol">
@@ -338,9 +357,10 @@
 <p id="msgVehiculoBitacoraEncontrado" class="cuadrito-verde">✅ Vehículo encontrado</p>
 <p id="msgVehiculoBitacoraNoEncontrado" class="cuadrito-rojo">⚠️ Vehículo no encontrado, por favor informa a tu administrador para registrarlo</p>
 </div>
-<div class="fase-bitacora"><b class="titulo-fase">1. SALIDA DE ALMACÉN</b>
-<div class="fila-hora-bitacora"><input id="rHoraSalidaAlmacen" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraSalidaAlmacen')">🕐 MARCAR HORA SALIDA</button></div>
-<label style="color:#000;margin-top:12px">Fotos</label>
+<div class="fase-bitacora" id="fase-salida"><b class="titulo-fase">1. SALIDA DE ALMACÉN</b>
+<div class="fila-hora-bitacora"><input id="rHoraSalidaAlmacen" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraSalidaAlmacen')">🕐 Fijar Hora</button></div>
+<p class="texto-fijar-hora">Selecciona para fijar la hora</p>
+<p class="texto-foto-bitacora">Favor de tomar foto a la carga.<br>Toma una o más fotografías de la carga que llevas.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
 <button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('salida')">📷 Capturar Foto</button>
 <button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosSalida').click()">📁 Galería</button>
@@ -348,22 +368,30 @@
 <input type="file" id="rFotosSalida" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'salida')">
 <div id="rPreviewSalida" class="mini-fotos-bitacora"></div>
 <p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p>
+<button type="button" class="btn-guardar-fase" onclick="guardarFaseBitacora('salida')">💾 GUARDAR SALIDA</button>
+<span class="etiqueta-guardado">✅ Salida guardada</span>
 </div>
-<div class="fase-bitacora"><b class="titulo-fase">2. LLEGADA CON EL CLIENTE</b>
-<div class="fila-hora-bitacora"><input id="rHoraLlegadaCliente" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraLlegadaCliente')">🕐 MARCAR HORA LLEGADA</button></div>
+<div class="fase-bitacora" id="fase-llegada"><b class="titulo-fase">2. LLEGADA CON EL CLIENTE</b>
+<div class="fila-hora-bitacora"><input id="rHoraLlegadaCliente" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraLlegadaCliente')">🕐 Fijar Hora</button></div>
+<p class="texto-fijar-hora">Selecciona para fijar la hora</p>
+<button type="button" class="btn-guardar-fase" onclick="guardarFaseBitacora('llegada')">💾 GUARDAR LLEGADA</button>
+<span class="etiqueta-guardado">✅ Llegada guardada</span>
 </div>
-<div class="fase-bitacora"><b class="titulo-fase">3. SALIDA CON EL CLIENTE</b>
-<div class="fila-hora-bitacora"><input id="rHoraSalidaCliente" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraSalidaCliente')">🕐 MARCAR HORA SALIDA</button></div>
+<div class="fase-bitacora" id="fase-salida-cliente"><b class="titulo-fase">3. SALIDA CON EL CLIENTE</b>
+<div class="fila-hora-bitacora"><input id="rHoraSalidaCliente" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraSalidaCliente')">🕐 Fijar Hora</button></div>
+<p class="texto-fijar-hora">Selecciona para fijar la hora</p>
+<button type="button" class="btn-guardar-fase" onclick="guardarFaseBitacora('salida-cliente')">💾 GUARDAR SALIDA CLIENTE</button>
+<span class="etiqueta-guardado">✅ Salida cliente guardada</span>
 </div>
-<div class="fase-bitacora"><b class="titulo-fase">4. DESCARGA</b>
-<label style="color:#000">Fotos de Descarga</label>
+<div class="fase-bitacora" id="fase-descarga"><b class="titulo-fase">4. DESCARGA</b>
+<p class="texto-foto-bitacora">Favor de tomar foto a la descarga.<br>Toma una o más fotografías de la descarga.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
 <button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('descarga')">📷 Capturar Foto</button>
 <button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosDescarga').click()">📁 Galería</button>
 </div>
 <input type="file" id="rFotosDescarga" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'descarga')">
 <div id="rPreviewDescarga" class="mini-fotos-bitacora"></div>
-<label style="color:#000;margin-top:12px">Remisiones / Facturas Firmadas y Selladas</label>
+<p class="texto-foto-bitacora">Favor de tomar foto a las remisiones firmadas y selladas.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
 <button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('remisiones')">📷 Capturar Foto</button>
 <button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosRemisiones').click()">📁 Galería</button>
@@ -371,16 +399,21 @@
 <input type="file" id="rFotosRemisiones" accept="image/*" multiple style="display:none" onchange="agregarFotosBitacora(event,'remisiones')">
 <div id="rPreviewRemisiones" class="mini-fotos-bitacora"></div>
 <p style="font-size:11px;color:#64748B;margin-top:6px">Por favor, selecciona ❌ para eliminar.</p>
+<button type="button" class="btn-guardar-fase" onclick="guardarFaseBitacora('descarga')">💾 GUARDAR DESCARGA</button>
+<span class="etiqueta-guardado">✅ Descarga guardada</span>
 </div>
-<div class="fase-bitacora"><b class="titulo-fase">5. REGRESO A ALMACÉN</b>
-<div class="fila-hora-bitacora"><input id="rHoraLlegadaAlmacen" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraLlegadaAlmacen')">🕐 MARCAR HORA LLEGADA ALMACÉN</button></div>
+<div class="fase-bitacora" id="fase-regreso"><b class="titulo-fase">5. REGRESO A ALMACÉN</b>
+<div class="fila-hora-bitacora"><input id="rHoraLlegadaAlmacen" readonly placeholder="--:--"><button type="button" class="btn-hora-bitacora" onclick="marcarHoraBitacora('rHoraLlegadaAlmacen')">🕐 Fijar Hora</button></div>
+<p class="texto-fijar-hora">Selecciona para fijar la hora</p>
 <div class="datos-grid" style="margin-top:10px">
 <div><label style="color:#000">Kilometraje Final:</label><input id="rKmFinal" inputmode="numeric" placeholder="Ej. 85120" style="background:#fff;color:#000;border:1px solid #CBD5E1"></div>
 <div><label style="color:#000">Nivel Combustible Final:</label><select id="rNivelFinal" style="background:#fff;color:#000;border:1px solid #CBD5E1"><option value="">Selecciona...</option><option>1/8</option><option>1/4</option><option>3/8</option><option>1/2</option><option>5/8</option><option>3/4</option><option>7/8</option><option>Lleno</option></select></div>
 </div>
+<button type="button" class="btn-guardar-fase" onclick="guardarFaseBitacora('regreso')">💾 GUARDAR REGRESO</button>
+<span class="etiqueta-guardado">✅ Regreso guardado</span>
 </div>
 <div class="card" style="background:#fff;color:#000;margin-top:16px"><b style="font-size:15px">📝 Comentarios y Evidencias (opcional)</b><textarea id="rComentarios" placeholder="Escribe comentarios adicionales..." style="width:100%;min-height:90px;padding:12px;border-radius:12px;border:1px solid #CBD5E1;background:#fff;color:#000;font-size:14px"></textarea>
-<label style="color:#000;margin-top:14px">Fotos</label>
+<p class="texto-foto-bitacora">Toma una o dos fotografías de la devolución, si la hay.</p>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
 <button type="button" class="btn-foto-mini" style="background:#2563EB;color:#fff" onclick="abrirCamaraBitacora('final')">📷 Capturar Foto</button>
 <button type="button" class="btn-foto-mini" style="background:#fff;color:#000;border:1px solid #CBD5E1" onclick="document.getElementById('rFotosFinales').click()">📁 Galería</button>
