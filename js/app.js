@@ -1,19 +1,17 @@
 // ===== WMS - LOGICA =====
 var SMS_ACTIVO = false;
-var navStack = ['p1'];
-
+var navStack=['p1'];
 function show(id, push){
   try{
     if(push===undefined) push=true;
-    var protegidas=['p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p4','p-checklist','p-bitacora','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
+    var protegidas=['p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p4','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
     if(protegidas.indexOf(id)>=0 && !window.sesionActiva && id!=='p-nueva-pass' && id!=='p-cambiar-pin'){alert('Por favor, inicia sesión primero');id='p1';}
-    var todos=['p1','p2-admin','p2-admin-registro','p-verificacion','p-felicidades','p-olvido','p-suscripcion','p2-operador','p4','p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p-checklist','p-bitacora','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
+    var todos=['p1','p2-admin','p2-admin-registro','p-verificacion','p-felicidades','p-olvido','p-suscripcion','p2-operador','p4','p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
     for(var i=0;i<todos.length;i++){var el=document.getElementById(todos[i]);if(el)el.classList.add('hidden');}
     var dest=document.getElementById(id);if(dest)dest.classList.remove('hidden');
     window.scrollTo(0,0);
     if(push && navStack[navStack.length-1]!==id){navStack.push(id);try{history.pushState({pantalla:id},'', '#'+id);}catch(e){}}
     if(id==='p2-operador'){cargarDatosGuardados();}
-    if(id==='p-consulta-bitacora'){renderLibroBitacora();}
     if((id==='p-admin-menu' || id==='p-consulta-montacargas' || id==='p-consulta-camiones') && typeof actualizarContadoresEquipos==='function') actualizarContadoresEquipos();
   }catch(e){var d=document.getElementById(id);if(d){d.classList.remove('hidden');}}
 }
@@ -27,7 +25,6 @@ window.addEventListener('popstate', function(e){
   else {try{history.pushState({pantalla:'p1'},'', '#p1');}catch(err){}}
 });
 try{history.replaceState({pantalla:'p1'},'', '#p1');}catch(e){}
-
 var SUPABASE_URL='https://jcubuvoilbqbtpeuajrp.supabase.co';
 var SUPABASE_ANON_KEY='sb_publishable_MVCEb9ZZxJRPunTz5uJExg_vMn3xduY';
 var CORREO_SOPORTE='teamsupporthelp@gmail.com';
@@ -40,10 +37,6 @@ var fotosFinalesArr=[];var streamHD=null;
 var fotosCamaraAceptadas=[];
 var fotoCamaraTemporal=null;
 var flashEncendido=false;
-// ===== DESTINO DE LA CAMARA - PARA QUE NO SE MEZCLEN LAS FOTOS =====
-// null = checklist, 'salida' / 'descarga' / 'firmadas' / 'evidencia' = bitacora
-var destinoCamara=null;
-
 function actualizarBotonFlash(){
   var b=document.getElementById('btnFlashCamara');
   if(b){ b.textContent = flashEncendido ? '⚡ On' : '⚡ Off'; b.style.background = flashEncendido ? '#FBBF24' : '#1E293B'; b.style.color = flashEncendido ? '#000' : '#fff'; }
@@ -64,57 +57,198 @@ function actualizarContadorCamara(){var el=document.getElementById('contadorFoto
 function pintarHistorialCamara(){var box=document.getElementById('historialFotosCamara');if(!box)return;box.innerHTML='';fotosCamaraAceptadas.forEach(function(src,i){var img=document.createElement('img');img.src=src;img.style.cssText='width:56px;height:56px;object-fit:cover;border-radius:10px;border:2px solid #fff;flex-shrink:0';img.onclick=function(){if(confirm('¿Deseas quitar esta foto?')){fotosCamaraAceptadas.splice(i,1);pintarHistorialCamara();}};box.appendChild(img);});actualizarContadorCamara();}
 function aceptarFotoCamara(){if(!fotoCamaraTemporal)return;if(fotosCamaraAceptadas.length>=10){alert('Ya cuentas con 10 fotos');return;}fotosCamaraAceptadas.push(fotoCamaraTemporal);fotoCamaraTemporal=null;var p=document.getElementById('previewCamaraNueva');if(p)p.style.display='none';pintarHistorialCamara();}
 function rechazarFotoCamara(){fotoCamaraTemporal=null;var p=document.getElementById('previewCamaraNueva');if(p)p.style.display='none';}
-
 var usuarioCambiandoPin=null;
 function generarSalt(){var a=new Uint8Array(16);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('');}
 async function hashConSalt(texto, salt){var enc=new TextEncoder();var data=enc.encode(salt+'::'+texto);var buf=await crypto.subtle.digest('SHA-256', data);return Array.from(new Uint8Array(buf)).map(function(b){return b.toString(16).padStart(2,'0')}).join('');}
 
-// ===== LEGAL / REGISTRO / LOGIN ADMIN =====
-function abrirLegal(t){document.getElementById(t==='terminos'?'modalTerminos':'modalPrivacidad').style.display='flex';}
-function cerrarLegal(){try{document.getElementById('modalTerminos').style.display='none';document.getElementById('modalPrivacidad').style.display='none';}catch(e){}}
-function verContrasena(){var c=document.getElementById('verPass').checked;document.getElementById('pass1').type=c?'text':'password';document.getElementById('pass2').type=c?'text':'password';}
-function validarPass(){
-  var p1=document.getElementById('pass1').value||'';
-  function marca(id,ok){var el=document.getElementById(id);if(el)el.style.color=ok?'#22C55E':'#fff';}
-  marca('req8',p1.length>=8);marca('reqMay',/[A-Z]/.test(p1));marca('reqMin',/[a-z]/.test(p1));marca('reqEsp',/[@$#%&]/.test(p1));
+// ===== AUTO-GUARDADO / BORRADOR - CORREGIDO: YA SI RESTAURA =====
+function guardarBorrador(){
+  try{
+    var chk=document.getElementById('p-checklist');
+    if(!chk || chk.classList.contains('hidden')) return;
+    var radios={};
+    var inputs=document.querySelectorAll('#itemsChecklist input[type="radio"]:checked');
+    inputs.forEach(function(r){ radios[r.name]=r.value; });
+    var b={
+      tipo:tipoChecklistActual,
+      fecha: new Date().toISOString(),
+      dFecha: document.getElementById('dFecha') ? document.getElementById('dFecha').value : '',
+      dOperador: document.getElementById('dOperador') ? document.getElementById('dOperador').value : '',
+      dTurno: document.getElementById('dTurno') ? document.getElementById('dTurno').value : '',
+      dUnidad: document.getElementById('dUnidad') ? document.getElementById('dUnidad').value : '',
+      dTipo: document.getElementById('dTipo') ? document.getElementById('dTipo').value : '',
+      dHorometro: document.getElementById('dHorometro') ? document.getElementById('dHorometro').value : '',
+      dCombustible: document.getElementById('dCombustible') ? document.getElementById('dCombustible').value : '',
+      dBateria: document.getElementById('dBateria') ? document.getElementById('dBateria').value : '',
+      vFecha: document.getElementById('vFecha') ? document.getElementById('vFecha').value : '',
+      vOperador: document.getElementById('vOperador') ? document.getElementById('vOperador').value : '',
+      vTurno: document.getElementById('vTurno') ? document.getElementById('vTurno').value : '',
+      vNum: document.getElementById('vNumEconomico') ? document.getElementById('vNumEconomico').value : '',
+      vKm: document.getElementById('vKilometraje') ? document.getElementById('vKilometraje').value : '',
+      vTipo: document.getElementById('vTipoVehiculo') ? document.getElementById('vTipoVehiculo').value : '',
+      vComb: document.getElementById('vTipoCombustible') ? document.getElementById('vTipoCombustible').value : '',
+      vNivelComb: document.getElementById('vNivelCombustible') ? document.getElementById('vNivelCombustible').value : '',
+      vNivelBat: document.getElementById('vNivelBateria') ? document.getElementById('vNivelBateria').value : '',
+      comentario: document.getElementById('comentarioFinal') ? document.getElementById('comentarioFinal').value : '',
+      radios: radios,
+      tablero: fotoTableroData ? 'SI' : 'NO'
+    };
+    localStorage.setItem('wms_borrador', JSON.stringify(b));
+  }catch(e){}
 }
-var datosPendientes=null, timerInterval=null;
-function enmascararTelefono(t){if(!t||t.length<4)return '****';return '****'+t.slice(-4);}
-function iniciarTimer(){
-  var seg=120;clearInterval(timerInterval);
-  timerInterval=setInterval(function(){
-    seg--;var m=Math.floor(seg/60), s=seg%60;
-    var el=document.getElementById('timerVerif');if(el)el.innerText=m+':'+(s<10?'0':'')+s;
-    if(seg<=0){clearInterval(timerInterval);alert('Código vencido. Por favor, selecciona REENVIAR CÓDIGO.');}
-  },1000);
+function cargarBorrador(){
+  try{
+    var b=JSON.parse(localStorage.getItem('wms_borrador')||'null');
+    if(!b) return false;
+    if(b.tipo!==tipoChecklistActual) return false;
+    // 1. Primero poner los valores de los selects que cambian los puntos, SIN re-renderizar todavia
+    function set(id,val){ var el=document.getElementById(id); if(el && val!==undefined && val!=='') el.value=val; }
+    set('dFecha',b.dFecha); set('dOperador',b.dOperador); set('dTurno',b.dTurno); set('dUnidad',b.dUnidad); set('dTipo',b.dTipo); set('dHorometro',b.dHorometro); set('dCombustible',b.dCombustible); set('dBateria',b.dBateria);
+    set('vFecha',b.vFecha); set('vOperador',b.vOperador); set('vTurno',b.vTurno); set('vNumEconomico',b.vNum); set('vKilometraje',b.vKm); set('vTipoVehiculo',b.vTipo); set('vTipoCombustible',b.vComb); set('vNivelCombustible',b.vNivelComb); set('vNivelBateria',b.vNivelBat);
+    set('comentarioFinal',b.comentario);
+    // 2. Mostrar / ocultar combustible / bateria SIN re-renderizar el checklist
+    var boxComb=document.getElementById('boxNivelCombustibleVehiculo');
+    var boxBat=document.getElementById('boxNivelBateriaVehiculo');
+    if(boxComb && boxBat){
+      if(b.vComb==='Eléctrico'){ boxComb.classList.add('hidden'); boxBat.classList.remove('hidden'); }
+      else if(b.vComb==='Híbrido'){ boxComb.classList.remove('hidden'); boxBat.classList.remove('hidden'); }
+      else { boxComb.classList.remove('hidden'); boxBat.classList.add('hidden'); }
+    }
+    var boxC=document.getElementById('boxCombustible');
+    var boxB=document.getElementById('boxBateria');
+    if(boxC && boxB){
+      var esGas = b.dTipo!=='Electrico';
+      boxC.classList.toggle('hidden',!esGas); boxB.classList.toggle('hidden',esGas);
+      var cl=document.getElementById('dClase'); if(cl) cl.value = esGas ? 'Montacargas Gas' : 'Montacargas Eléctrico';
+    }
+    // 3. AHORA SI re-renderizar UNA sola vez con los valores ya puestos
+    renderItemsChecklist();
+    // 4. Y DESPUES poner las palomitas, sin volver a re-renderizar. Aqui estaba el error antes.
+    if(b.radios){ Object.keys(b.radios).forEach(function(name){ var r=document.querySelector('input[name="'+name+'"][value="'+b.radios[name]+'"]'); if(r) r.checked=true; }); }
+    // 5. Pintar cuadrito verde / rojo sin re-renderizar
+    if(b.tipo==='camiones' && b.vNum){
+      var listaV=window.listaVehiculos||[];
+      var encV=listaV.find(function(v){ return String(v.num||'').trim()===String(b.vNum).trim(); });
+      pintarCuadritoNumero(document.getElementById('vNumEconomico'), encV ? 'ok' : 'mal');
+      var mOk=document.getElementById('msgVehiculoEncontrado'); var mNo=document.getElementById('msgVehiculoNoEncontrado');
+      if(mOk) mOk.style.display = encV ? 'block' : 'none';
+      if(mNo) mNo.style.display = encV ? 'none' : 'block';
+    }
+    if(b.tipo==='montacargas' && b.dUnidad){
+      var listaM=window.listaMontacargas||[];
+      var encM=listaM.find(function(m){ return String(m.num||'').trim()===String(b.dUnidad).trim(); });
+      pintarCuadritoNumero(document.getElementById('dUnidad'), encM ? 'ok' : 'mal');
+      var mOk2=document.getElementById('msgMontacargasEncontrado'); var mNo2=document.getElementById('msgMontacargasNoEncontrado');
+      if(mOk2) mOk2.style.display = encM ? 'block' : 'none';
+      if(mNo2) mNo2.style.display = encM ? 'none' : 'block';
+    }
+    return true;
+  }catch(e){ return false; }
 }
-async function enviarSMS(telefono, mensaje){ if(!SMS_ACTIVO) return true; try{ await fetch('https://api.ejemplo.com/sms',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({telefono:telefono,mensaje:mensaje})}); return true; }catch(e){ return true; } }
-async function registrar(){
-  var empresa=document.getElementById('empresa').value.trim();
-  var nombre=document.getElementById('regNombre').value.trim();
-  var telefono=document.getElementById('regTelefono').value.trim();
-  var correo=document.getElementById('regCorreo').value.trim();
-  var p1=document.getElementById('pass1').value, p2=document.getElementById('pass2').value;
-  if(!empresa||!nombre||!telefono||!correo||!p1||!p2){alert('Por favor, llena todos los campos.');return;}
-  if(p1!==p2){alert('Las contraseñas no coinciden.');return;}
-  if(p1.length<8||!/[A-Z]/.test(p1)||!/[a-z]/.test(p1)||!/[@$#%&]/.test(p1)){alert('Tu contraseña debe tener 8 caracteres, 1 Mayúscula, 1 Minúscula y 1 Caracter especial @$#%&');return;}
-  if(!document.getElementById('aceptoTerminos').checked||!document.getElementById('aceptoPrivacidad').checked){alert('Por favor, acepta términos y aviso de privacidad.');return;}
-  var salt=generarSalt();var pass_hash=await hashConSalt(p1,salt);
-  var codigo=String(Math.floor(100000+Math.random()*900000));
-  datosPendientes={empresa:empresa,nombre:nombre,telefono:telefono,telefonoCompleto:'+52'+telefono,correo:correo,pass_hash:pass_hash,pass_salt:salt,codigo:codigo,expira:Date.now()+120000};
-  try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}
-  try{await enviarSMS(datosPendientes.telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){}
-  document.getElementById('textoVerificacion').innerText='Te enviamos un código por SMS a '+enmascararTelefono(telefono);
-  iniciarTimer();show('p-verificacion');
+function limpiarBorrador(){ try{localStorage.removeItem('wms_borrador');}catch(e){} }
+function limpiarChecklist(){
+  if(!confirm('¿Deseas limpiar todo y empezarlo de nuevo?')) return;
+  limpiarBorrador();
+  fotoTableroData=null; fotoTableroTemporal=null; fotosFinalesArr=[];
+  try{document.getElementById('previewFotos').innerHTML='';}catch(e){}
+  try{document.getElementById('comentarioFinal').value='';}catch(e){}
+  var t=tipoChecklistActual;
+  // Abrir limpio sin preguntar por borrador
+  abrirChecklist(t, true);
+  // Limpiar campos que abrirChecklist no limpia en modo borrador
+  try{document.getElementById('dUnidad').value=''; pintarCuadritoNumero(document.getElementById('dUnidad'),'');}catch(e){}
+  try{document.getElementById('vNumEconomico').value=''; pintarCuadritoNumero(document.getElementById('vNumEconomico'),'');}catch(e){}
+  limpiarBorrador();
+  alert('¡Listo! Ya quedó limpio, puedes empezarlo de nuevo.');
 }
-async function reenviarCodigoVerificacion(){
-  if(!datosPendientes){try{datosPendientes=JSON.parse(localStorage.getItem('wms_pendiente')||'null');}catch(e){}}
-  if(!datosPendientes){alert('No hay registro pendiente. Por favor, vuelve a Activar Suscripción.');return;}
-  var codigo=String(Math.floor(100000+Math.random()*900000));datosPendientes.codigo=codigo;datosPendientes.expira=Date.now()+120000;
-  try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}
-  try{await enviarSMS(datosPendientes.telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){alert('No se pudo reenviar SMS: '+e.message); return;}
-  iniciarTimer();var m=document.getElementById('msgVerif'); m.classList.remove('hidden'); m.innerHTML='✅ Te reenviamos el código por SMS a <b>'+enmascararTelefono(datosPendientes.telefono)+'</b>';
+setInterval(function(){ guardarBorrador(); }, 2000);
+document.addEventListener('change', function(){ guardarBorrador(); });
+document.addEventListener('input', function(){ guardarBorrador(); });
+
+var PUNTOS_MONTACARGAS=["Horquillas en Buen estado (No quebradas, dobladas o fisuradas)","Carro porta horquillas","Mastil o torre de elevacion (Sube y Baja sin dificultad)","Desplazador del mastil","Inclinacion del mastil","Mangueras en buen estado","Cadenas en buen estado","Llanta delantera izquierda","Llanta delantera derecha","Llanta trasera izquierda","Llanta trasera derecha","Direccion del volante","Nivel del aceite Hidraulico","Mangeras del mastil sin fugas","Cadenas del Mastil bien sujetas y ajustadas","Asiento en buen estado","Cinturon de seguridad","Palancas de control hidraulico (Todas hacen su funcion)","Freno de mano","Espejo retrovisor","Direccionales","Alarma de reversa","Luces de navegacion","Luces de trabajo o reflectores delanteros","Guarda o parrilla protectora de cabina","Torreta","Boton de emergencia","Extinguidor (Vigente y Cargado)","Cilindro de Gas LP","Mangueras de Gas LP","Explica Golpes y Daños en Carroceria (Comenta)"];
+function puntosVehiculoPorTipo(tipo){
+  if(tipo==='Carro' || tipo==='Pick Up'){
+    return ["Tarjeta de Circulación Vigente","Holograma de Verificación","Póliza de Seguro Vigente","Foto del Tablero Visible Tacómetro, Nivel de Combustible","Faro delantero izquierdo (Alta y Baja)","Faro delantero derecho (Alta y Baja)","Direccional Izquierda (delantera y trasera)","Direccional Derecha (delantera y trasera)","Intermitentes (delanteros y traseros)","Lámparas de Reversa","Llanta delantera Izquierda","Llanta delantera Derecha","Llanta trasera Izquierda","Llanta trasera derecha","Llanta de Refacción (si cuenta con ella que este funcional y presión adecuada)","Espejo retrovisor derecho","Espejo retrovisor izquierdo","Parabrisas (Roto, estrellado o fisurado)","Anticongelante","Aceite de Motor","Líquido de Frenos","Líquido de Clutch","Extinguidor (Vigente y Cargado)"];
+  }
+  if(tipo==='1.5 Toneladas' || tipo==='3.5 Toneladas' || tipo==='5 Toneladas' || tipo==='Rabón' || tipo==='Torton'){
+    return ["Tarjeta de Circulación Vigente","Holograma de Verificación","Póliza de Seguro Vigente","Foto del Tablero Visible Tacómetro, Nivel de Combustible","Faro delantero izquierdo (Alta y Baja)","Faro delantero derecho (Alta y Baja)","Direccional Izquierda (delantera y trasera)","Direccional Derecha (delantera y trasera)","Intermitentes (delanteros y traseros)","Lámparas de Reversa","Luces de navegación caja","Luces de navegación cabina","Llanta delantera Izquierda","Llanta delantera Derecha","Llanta trasera Izquierda","Llanta trasera derecha","Llantas traseras dual lado izquierdo","Llantas traseras dual lado derecho","Llanta de Refacción (si cuenta con ella que este funcional y presión adecuada)","Espejo retrovisor y Cóncavo derecho","Espejo retrovisor y Cóncavo izquierdo","Parabrisas (Roto, estrellado o fisurado)","Anticongelante","Aceite de Motor","Líquido de Frenos","Líquido de Clutch","Fugas de Aire en Mangueras y o Tanque caso de ser Neumático","Válvula de Estacionamiento o Bendix sin fugas y no Roto ni quebrado","Extinguidor (Vigente y Cargado)","Usa Urea O Adblue"];
+  }
+  if(tipo==='Tráiler'){
+    return ["Tarjeta de Circulación Vigente","Holograma de Verificación","Póliza de Seguro Vigente","Foto del Tablero Visible Tacómetro, Nivel de Combustible","Faro delantero izquierdo (Alta y Baja)","Faro delantero derecho (Alta y Baja)","Direccional Izquierda (delantera y trasera)","Direccional Derecha (delantera y trasera)","Intermitentes (delanteros y traseros)","Lámparas de Reversa","Luces de navegación caja","Luces de navegación cabina","Luces de navegación del remolque","Direccionales Reversa e Intermitentes del Remolque","Llanta delantera Izquierda","Llanta delantera Derecha","Llanta trasera Izquierda","Llanta trasera derecha","Llantas traseras dual lado izquierdo","Llantas traseras dual lado derecho","Llantas dual del Remolque Lado Izquierdo","Llantas dual del Remolque Lado Derecho","Llanta de Refacción (si cuenta con ella que este funcional y presión adecuada)","Espejo retrovisor y Cóncavo derecho","Espejo retrovisor y Cóncavo izquierdo","Parabrisas (Roto, estrellado o fisurado)","Anticongelante","Aceite de Motor","Líquido de Frenos","Líquido de Clutch","Fugas de Aire en Mangueras y o Tanque caso de ser Neumático","Válvula de Estacionamiento o Bendix sin fugas y no Roto ni quebrado","Extinguidor (Vigente y Cargado)","Usa Urea O Adblue"];
+  }
+  return ["Tarjeta de Circulación Vigente","Holograma de Verificación","Póliza de Seguro Vigente","Foto del Tablero Visible Tacómetro, Nivel de Combustible","Faro delantero izquierdo (Alta y Baja)","Faro delantero derecho (Alta y Baja)","Direccional Izquierda (delantera y trasera)","Direccional Derecha (delantera y trasera)","Intermitentes (delanteros y traseros)","Lámparas de Reversa","Llanta delantera Izquierda","Llanta delantera Derecha","Llanta trasera Izquierda","Llanta trasera derecha","Llanta de Refacción (si cuenta con ella que este funcional y presión adecuada)","Espejo retrovisor derecho","Espejo retrovisor izquierdo","Parabrisas (Roto, estrellado o fisurado)","Anticongelante","Aceite de Motor","Líquido de Frenos","Líquido de Clutch","Extinguidor (Vigente y Cargado)"];
 }
+var PUNTOS_CAMIONES=puntosVehiculoPorTipo('Carro');
+var PUNTOS_BITACORA=["Kilometraje inicial","Nivel de combustible","Destino de ruta","Hora de salida","Documentos de carga"];
+function puntosDe(t){
+  if(t==='montacargas') return PUNTOS_MONTACARGAS;
+  if(t==='camiones'){
+    var tv='Carro'; try{ tv=document.getElementById('vTipoVehiculo').value||'Carro'; }catch(e){}
+    return puntosVehiculoPorTipo(tv);
+  }
+  return PUNTOS_BITACORA;
+}
+function esPuntoGasLP(texto){var t=(texto||'').toLowerCase();return t.indexOf('gas lp')>=0;}
+function puntosVisibles(){var base=puntosDe(tipoChecklistActual);if(tipoChecklistActual!=='montacargas') return base;var tipo='';try{tipo=document.getElementById('dTipo').value;}catch(e){tipo='Gas';}if(tipo==='Electrico'){return base.filter(function(p){return !esPuntoGasLP(p);});}return base;}
+var fotoTableroData=null;
+var fotoTableroTemporal=null;
+function abrirFotoTablero(){var i=document.getElementById('inputFotoTablero'); if(i) i.click();}
+function onFotoTableroChange(e){
+  var f=e.target.files[0]; if(!f) return;
+  var r=new FileReader();
+  r.onload=function(){
+    fotoTableroData=r.result;
+    fotoTableroTemporal=null;
+    if(window.fotosFinalesArr && fotosFinalesArr.length<10){
+      fotosFinalesArr.unshift(fotoTableroData);
+      if(typeof renderFotos==='function') renderFotos();
+    }
+    renderItemsChecklist();
+    guardarBorrador();
+  };
+  r.readAsDataURL(f); e.target.value='';
+}
+function aceptarFotoTablero(){ if(fotoTableroTemporal){ fotoTableroData=fotoTableroTemporal; fotoTableroTemporal=null; renderItemsChecklist(); } }
+function rechazarFotoTablero(){ fotoTableroTemporal=null; renderItemsChecklist(); }
+function eliminarFotoTablero(){
+  if(!fotoTableroData) return;
+  if(!confirm('¿Deseas quitar esta foto del tablero y tomar otra?')) return;
+  fotoTableroData=null; fotoTableroTemporal=null;
+  if(window.fotosFinalesArr && fotosFinalesArr.length){
+    fotosFinalesArr.shift();
+    if(typeof renderFotos==='function') renderFotos();
+  }
+  renderItemsChecklist();
+  guardarBorrador();
+}
+function renderItemsChecklist(){
+  var c=document.getElementById('itemsChecklist'); if(!c) return; c.innerHTML='';
+  puntosVisibles().forEach(function(item,i){
+    if(item.indexOf('Foto del Tablero')>=0){
+      var btnTablero = fotoTableroData
+        ? '<span style="width:38px;height:38px;border-radius:10px;background:#DCFCE7;color:#166534;border:2px solid #22C55E;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900">✅</span>'
+        : '<button type="button" onclick="abrirFotoTablero()" style="width:38px;height:38px;border-radius:10px;background:#2563EB;color:#fff;border:none;font-size:18px;cursor:pointer;line-height:1">📷</button>';
+      c.innerHTML+='<div class="fila-check"><b>'+(i+1)+'. '+item+'</b>'
+      +'<label class="check-mini" style="display:flex;align-items:center;justify-content:center">'+btnTablero+'</label>'
+      +'<label class="check-mini mal" style="display:flex;align-items:center;justify-content:center"><button type="button" onclick="eliminarFotoTablero()" style="display:'+(fotoTableroData?'flex':'none')+';width:38px;height:38px;border-radius:50%;background:#EF4444;color:#fff;border:none;font-size:18px;cursor:pointer;align-items:center;justify-content:center;line-height:1">❌</button></label></div>'
+      +'<input type="file" id="inputFotoTablero" accept="image/*" capture="environment" style="display:none" onchange="onFotoTableroChange(event)">';
+      return;
+    }
+    c.innerHTML+='<div class="fila-check"><b>'+(i+1)+'. '+item+'</b><label class="check-mini"><input type="radio" name="chk'+i+'" value="BUEN ESTADO" checked></label><label class="check-mini mal"><input type="radio" name="chk'+i+'" value="MAL ESTADO"></label></div>';
+  });
+  try{var n=puntosVisibles().length; if(tipoChecklistActual==='montacargas') document.getElementById('tituloChecklist').innerText='🏗️ Checklist Montacargas - '+n+' puntos'; if(tipoChecklistActual==='camiones') document.getElementById('tituloChecklist').innerText='🚚 Checklist Vehículo - '+n+' puntos';}catch(e){}
+}
+function hoyISO(){return new Date().toISOString().slice(0,10)}
+function verContrasena(){try{var t=document.getElementById('verPass').checked?'text':'password';document.getElementById('pass1').type=t;document.getElementById('pass2').type=t;}catch(e){}}
+function abrirLegal(tipo){document.getElementById(tipo==='terminos'?'modalTerminos':'modalPrivacidad').style.display='flex';}
+function cerrarLegal(){document.getElementById('modalTerminos').style.display='none';document.getElementById('modalPrivacidad').style.display='none';}
+function marcarReq(id, ok, texto){var el=document.getElementById(id); if(!el) return;el.classList.toggle('ok', ok);el.textContent = texto;}
+function validarPass(){var p1=document.getElementById('pass1').value||'';var p2=document.getElementById('pass2').value||'';marcarReq('req8', p1.length>=8, '8 caracteres');marcarReq('reqMay', /[A-Z]/.test(p1), '1 Mayúscula');marcarReq('reqMin', /[a-z]/.test(p1), '1 Minúscula');marcarReq('reqEsp', /[@$#%&]/.test(p1), '1 Caracter especial @$#%&');var inp1=document.getElementById('pass1'), inp2=document.getElementById('pass2');var passValida = p1.length>=8 && /[A-Z]/.test(p1) && /[a-z]/.test(p1) && /[@$#%&]/.test(p1);inp1.classList.toggle('input-ok', passValida);inp1.classList.toggle('input-mal', p1.length>0 && !passValida);if(p2.length>0){var coincide = p1===p2 && passValida;inp2.classList.toggle('input-ok', coincide);inp2.classList.toggle('input-mal', !coincide);inp1.classList.toggle('input-ok', coincide);} else {inp2.classList.remove('input-ok','input-mal');}return passValida;}
+function passEsValida(){var p=document.getElementById('pass1').value||'';return p.length>=8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[@$#%&]/.test(p);}
+var timerInterval=null, tiempoRestante=120, datosPendientes=null;
+function iniciarTimer(){clearInterval(timerInterval);tiempoRestante=120;var el=document.getElementById('timerVerif');el.textContent='2:00';timerInterval=setInterval(function(){tiempoRestante--;var m=Math.floor(tiempoRestante/60), s=tiempoRestante%60;el.textContent=m+':'+(s<10?'0'+s:s);if(tiempoRestante<=0){clearInterval(timerInterval); el.textContent='0:00'; alert('Se acabó el tiempo. Por favor, solicita otro código con REENVIAR CÓDIGO.');}},1000);}
+async function enviarSMS(to, message){var res = await fetch('/api/send-sms', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ to: to, message: message }) });var data = await res.json().catch(function(){return {}});if(!res.ok) throw new Error((data.error || 'No se pudo enviar SMS') + ' | ' + (data.details || data.message || 'sin detalle'));return data;}
+async function reenviarCodigoVerificacion(){if(!SMS_ACTIVO){alert('Verificación pausada por ahora. Ya puedes entrar directo.'); return;}if(!datosPendientes){alert('Por favor, vuelve a Activar Suscripción'); return;}var codigo=Math.floor(100000+Math.random()*900000).toString();datosPendientes.codigo=codigo; datosPendientes.expira=Date.now()+120000;try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}try{await enviarSMS(datosPendientes.telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){alert('No se pudo reenviar SMS: '+e.message); return;}iniciarTimer();var m=document.getElementById('msgVerif'); m.classList.remove('hidden'); m.innerHTML='✅ Te reenviamos el código por SMS a <b>'+enmascararTelefono(datosPendientes.telefono)+'</b>';}
 async function crearEmpresaEnSupabase(datos){
   var conNombre={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'prueba',nombre_admin:datos.nombre||''};
   var res=await supabaseClient.from('empresas').insert([conNombre]).select().single();
@@ -149,97 +283,17 @@ async function confirmarCodigoVerificacion(){
   show('p-felicidades');
 }
 function irAlPanelDespuesRegistro(){ if(empresaActual){ show('p-admin-menu'); } else { show('p2-admin'); } }
-async function iniciarSesion(){
-  var correo=document.getElementById('loginCorreo').value.trim();
-  var pass=document.getElementById('loginPass').value;
-  if(!correo||!pass){alert('Por favor, ingresa correo y contraseña.');return;}
-  if(!supabaseClient){alert('Sin internet');return;}
-  var res=await supabaseClient.from('empresas').select('*').eq('correo',correo).single();
-  if(res.error||!res.data){alert('Correo o contraseña incorrectos.');return;}
-  var h=await hashConSalt(pass,res.data.pass_salt||'');
-  if(h!==res.data.pass){alert('Correo o contraseña incorrectos.');return;}
-  empresaActual=res.data;window.sesionActiva=true;
-  try{localStorage.setItem('wms_admin_login',JSON.stringify({correo:correo}));}catch(e){}
-  ponerNombreAdmin(res.data.nombre_admin,res.data.nombre_empresa);mostrarPrueba();aplicarLogo();cargarUsuarios();cargarEquipos();
-  show('p-admin-menu');
-}
-function mostrarPrueba(){
-  if(!empresaActual)return;
-  try{
-    document.getElementById('estadoEmpresa').innerText=empresaActual.estado||'prueba';
-    var fin=new Date(empresaActual.fin_prueba);
-    var dias=Math.ceil((fin-new Date())/(1000*60*60*24));
-    document.getElementById('diasPrueba').innerText=empresaActual.estado==='activo'?'Suscripción activa - $99 / mes':dias>0?'Te quedan '+dias+' días gratis':'Se acabaron tus días gratis';
-  }catch(e){}
-}
-function activarSuscripcionGoogle(){alert('Aquí se conecta tu pago de $99 / mes con Google Play.');}
-async function enviarRecuperacion(){
-  var tel=document.getElementById('telefonoOlvido').value.trim();
-  if(!tel){alert('Por favor, ingresa tu teléfono.');return;}
-  var codigo=String(Math.floor(100000+Math.random()*900000));
-  try{localStorage.setItem('wms_recuperacion',JSON.stringify({telefono:tel,codigo:codigo,expira:Date.now()+600000}));}catch(e){}
-  document.getElementById('msgOlvido').classList.remove('hidden');document.getElementById('msgOlvido').innerHTML='✅ Te enviamos el código por SMS. Código de prueba: <b>'+codigo+'</b>';
-  show('p-nueva-pass');
-}
-async function actualizarPass(){
-  var codigo=document.getElementById('codigoRecuperacion').value.trim();
-  var correo=document.getElementById('nuevoPassCorreo').value.trim();
-  var p1=document.getElementById('nuevoPass1').value,p2=document.getElementById('nuevoPass2').value;
-  if(p1!==p2){alert('Las contraseñas no coinciden.');return;}
-  var rec=null;try{rec=JSON.parse(localStorage.getItem('wms_recuperacion')||'null');}catch(e){}
-  if(!rec||rec.codigo!==codigo){alert('Código incorrecto.');return;}
-  if(!supabaseClient){alert('Sin internet');return;}
-  var salt=generarSalt();var h=await hashConSalt(p1,salt);
-  var res=await supabaseClient.from('empresas').update({pass:h,pass_salt:salt}).eq('correo',correo);
-  if(res.error){alert('No se pudo actualizar: '+res.error.message);return;}
-  alert('¡Listo! Ya quedó tu contraseña nueva.');show('p2-admin');
-}
-
-// ===== OPERADOR / PIN =====
-function cargarDatosGuardados(){try{var op=JSON.parse(localStorage.getItem('wms_op_login')||'null');if(op){document.getElementById('opEmpresa').value=op.empresa||'';document.getElementById('opUsuario').value=op.usuario||'';}}catch(e){}try{var ad=JSON.parse(localStorage.getItem('wms_admin_login')||'null');if(ad){document.getElementById('loginCorreo').value=ad.correo||'';}}catch(e){}}
-async function loginOperador(){
-  var empresa=document.getElementById('opEmpresa').value.trim();
-  var usuario=document.getElementById('opUsuario').value.trim();
-  var pin=document.getElementById('opPass').value.trim();
-  if(!empresa||!usuario||!pin){alert('Por favor, llena todos los campos.');return;}
-  try{localStorage.setItem('wms_op_login',JSON.stringify({empresa:empresa,usuario:usuario}));}catch(e){}
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  var encontrado=lista.find(function(u){return (u.usuario||'').toLowerCase()===usuario.toLowerCase();});
-  if(!encontrado){alert('Usuario no encontrado. Por favor, pide a tu administrador que te dé de alta.');return;}
-  var h=await hashConSalt(pin,encontrado.pass_salt||'');
-  if(h!==encontrado.pass){alert('PIN incorrecto.');return;}
-  operadorActual={nombre:encontrado.nombre||usuario,usuario:usuario};
-  window.sesionActiva=true;
-  try{localStorage.setItem('wms_sesion_operador',JSON.stringify({nombre:operadorActual.nombre,usuario:usuario}));}catch(e){}
-  try{document.getElementById('nombreEmpresa').innerText=operadorActual.nombre;}catch(e){}
-  if(encontrado.cambiarPin){usuarioCambiandoPin=encontrado;show('p-cambiar-pin');return;}
-  show('p4');
-}
-function olvidoPinOperador(){alert('Pídele a tu administrador que te restablezca el PIN en Ver Usuarios.');}
-async function guardarNuevoPin(){
-  var p1=document.getElementById('nuevoPin1').value.trim(),p2=document.getElementById('nuevoPin2').value.trim();
-  if(p1.length!==4||p1!==p2){alert('Tu PIN debe ser de 4 dígitos y coincidir.');return;}
-  if(p1==='1234'||p1==='0000'){alert('Por favor, evita usar 1234 ni 0000.');return;}
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  var idx=lista.findIndex(function(u){return u.usuario===usuarioCambiandoPin.usuario;});
-  if(idx>=0){var salt=generarSalt();lista[idx].pass=await hashConSalt(p1,salt);lista[idx].pass_salt=salt;lista[idx].cambiarPin=false;try{localStorage.setItem('wms_usuarios',JSON.stringify(lista));}catch(e){}}
-  usuarioCambiandoPin=null;alert('¡Listo! Ya quedó tu PIN nuevo.');show('p4');
-}
-function cerrarSesion(){
-  window.sesionActiva=false;empresaActual=null;operadorActual=null;usuarioCambiandoPin=null;navStack=['p1'];
-  try{localStorage.removeItem('wms_sesion_operador');}catch(e){}
-  // OJO: NO borramos wms_borrador ni wms_borrador_bitacora, para que si se cierra la sesión, todo siga guardado
-  cerrarMenuAdmin();show('p1');
-}
-
-// ===== LOGO =====
+function cerrarSesion(){window.sesionActiva=false;empresaActual=null;operadorActual=null;usuarioCambiandoPin=null;navStack=['p1'];try{localStorage.removeItem('wms_sesion_operador');}catch(e){}try{localStorage.removeItem('wms_borrador');}catch(e){}cerrarMenuAdmin();show('p1')}
 function aplicarLogo(){
   try{
     var la=document.getElementById('logoAdmin'); if(la) la.src=logoEmpresaURL;
     var lo=document.getElementById('logoOperador'); if(lo) lo.src=logoEmpresaURL;
     var pv=document.getElementById('prevLogo');
     var tieneLogo = logoEmpresaURL && logoEmpresaURL.indexOf('icon-512')===-1;
-    if(pv){ if(tieneLogo){ pv.src=logoEmpresaURL; pv.style.display='block'; } else { pv.src=''; pv.style.display='none'; } }
+    if(pv){
+      if(tieneLogo){ pv.src=logoEmpresaURL; pv.style.display='block'; }
+      else { pv.src=''; pv.style.display='none'; }
+    }
     var sin=document.getElementById('sinLogoTxt'); if(sin) sin.style.display = tieneLogo ? 'none' : 'block';
     var btn=document.getElementById('btnEliminarLogo'); if(btn) btn.style.display = tieneLogo ? 'inline-block' : 'none';
   }catch(e){}
@@ -256,114 +310,30 @@ function subirLogo(e){
         var maxW=600, maxH=600, w=img.width, h=img.height;
         var scale=Math.min(1, maxW/w, maxH/h);
         var cw=Math.round(w*scale), ch=Math.round(h*scale);
-        var c=document.createElement('canvas'); c.width=cw; c.height=ch;
+        var c=document.createElement('canvas'); c.width=cw; c.height=cw; c.height=ch;
         var ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,cw,ch);
         ctx.drawImage(img,0,0,cw,ch);
         var out = f.type==='image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg',0.9);
         logoEmpresaURL=out;
         try{localStorage.setItem('wms_logo',logoEmpresaURL)}catch(err){ alert('Logo guardado, pero es muy pesado para este dispositivo. Por favor, intenta con uno más pequeño.'); }
-        aplicarLogo(); alert('¡Listo! Ya quedó tu logo.');
+        aplicarLogo();
+        alert('¡Listo! Ya quedó tu logo.');
       }catch(err){ logoEmpresaURL=r.result; try{localStorage.setItem('wms_logo',logoEmpresaURL)}catch(e2){} aplicarLogo(); }
     };
     img.onerror=function(){ logoEmpresaURL=r.result; try{localStorage.setItem('wms_logo',logoEmpresaURL)}catch(e){} aplicarLogo(); };
     img.src=r.result;
   };
-  r.readAsDataURL(f); e.target.value='';
+  r.readAsDataURL(f);
+  e.target.value='';
 }
 function eliminarLogo(){
   if(!confirm('¿Deseas eliminar tu logo?')) return;
   logoEmpresaURL='./icon-512.png';
   try{localStorage.removeItem('wms_logo');}catch(e){}
-  aplicarLogo(); alert('Logo eliminado. Ya puedes subir otro.');
+  aplicarLogo();
+  alert('Logo eliminado. Ya puedes subir otro.');
 }
-
-// ===== USUARIOS =====
-async function guardarEmpleado(){
-  var nombre=document.getElementById('empNombre').value.trim();
-  var usuario=document.getElementById('empUsuario').value.trim();
-  var pin=document.getElementById('empPass').value.trim();
-  var rol=document.getElementById('empRol').value.trim();
-  var tel=document.getElementById('empTel').value.trim();
-  if(!nombre||!usuario||pin.length!==4){alert('Por favor, llena nombre, usuario y PIN de 4 dígitos.');return;}
-  if(pin==='1234'||pin==='0000'){alert('Por favor, evita usar 1234 ni 0000.');return;}
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  if(lista.find(function(u){return (u.usuario||'').toLowerCase()===usuario.toLowerCase();})){alert('Ese usuario ya existe.');return;}
-  var salt=generarSalt();var h=await hashConSalt(pin,salt);
-  lista.push({nombre:nombre,usuario:usuario,pass:h,pass_salt:salt,rol:rol,telefono:tel,cambiarPin:true});
-  try{localStorage.setItem('wms_usuarios',JSON.stringify(lista));}catch(e){}
-  alert('¡Listo! Usuario guardado. Su PIN temporal es '+pin+', lo cambia la primera vez que entra.');
-  ['empNombre','empUsuario','empPass','empRol','empTel'].forEach(function(id){document.getElementById(id).value='';});
-  cargarUsuarios();show('p-consulta-usuarios');
-}
-function cargarUsuarios(){
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  usuarios=lista;
-  var tot=document.getElementById('totalUsuarios');if(tot)tot.innerText=lista.length;
-  var box=document.getElementById('listaUsuarios');if(!box)return;box.innerHTML='';
-  var sin=document.getElementById('sinUsuarios');if(sin)sin.style.display=lista.length?'none':'block';
-  lista.forEach(function(u,i){
-    var d=document.createElement('div');d.className='card';
-    d.innerHTML='<b>'+(u.nombre||'')+'</b><br><span style="font-size:13px;opacity:.8">Usuario: '+u.usuario+' • Rol: '+(u.rol||'')+'</span><br><button class="btn btn-outline" style="margin-top:10px;padding:8px" onclick="restablecerPin('+i+')">Restablecer PIN</button> <button class="btn btn-outline" style="margin-top:10px;padding:8px;border-color:#EF4444;color:#EF4444" onclick="eliminarUsuario('+i+')">Eliminar</button>';
-    box.appendChild(d);
-  });
-}
-async function restablecerPin(i){
-  var nuevo=prompt('Escribe el PIN temporal nuevo de 4 dígitos:');if(!nuevo||nuevo.length!==4){alert('Debe ser de 4 dígitos.');return;}
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  var salt=generarSalt();lista[i].pass=await hashConSalt(nuevo,salt);lista[i].pass_salt=salt;lista[i].cambiarPin=true;
-  try{localStorage.setItem('wms_usuarios',JSON.stringify(lista));}catch(e){}
-  alert('PIN restablecido. PIN temporal: '+nuevo);cargarUsuarios();
-}
-function eliminarUsuario(i){
-  if(!confirm('¿Eliminar este usuario?'))return;
-  var lista=[];try{lista=JSON.parse(localStorage.getItem('wms_usuarios')||'[]');}catch(e){}
-  lista.splice(i,1);try{localStorage.setItem('wms_usuarios',JSON.stringify(lista));}catch(e){}
-  cargarUsuarios();
-}
-
-// ===== EQUIPOS / VEHICULOS =====
-function getListaMontacargas(){try{return JSON.parse(localStorage.getItem('wms_montacargas')||'[]');}catch(e){return[];}}
-function setListaMontacargas(l){try{localStorage.setItem('wms_montacargas',JSON.stringify(l));window.listaMontacargas=l;}catch(e){}}
-function getListaVehiculos(){try{return JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');}catch(e){return[];}}
-function setListaVehiculos(l){try{localStorage.setItem('wms_vehiculos',JSON.stringify(l));window.listaVehiculos=l;}catch(e){}}
-function actualizarContadoresEquipos(){
-  var m=getListaMontacargas();var v=getListaVehiculos();window.listaMontacargas=m;window.listaVehiculos=v;
-  var cm=document.getElementById('contadorMontacargas');if(cm)cm.innerText=m.length+' / 20';
-  var cv=document.getElementById('contadorVehiculos');if(cv)cv.innerText=v.length+' / 20';
-  var tm=document.getElementById('totalMontacargas');if(tm)tm.innerText=m.length;
-  var tv=document.getElementById('totalVehiculos');if(tv)tv.innerText=v.length;
-  var tam=document.getElementById('totalAltaMontacargas');if(tam)tam.innerText=m.length;
-  var tav=document.getElementById('totalAltaVehiculos');if(tav)tav.innerText=v.length;
-  renderListaMontacargas();renderListaVehiculos();
-}
-function renderListaMontacargas(){
-  var box=document.getElementById('listaMontacargas');if(!box)return;var l=getListaMontacargas();box.innerHTML='';
-  l.forEach(function(m,i){var d=document.createElement('div');d.className='card';d.innerHTML='<b>Equipo '+m.num+'</b> • '+(m.marca||'')+' '+(m.modelo||'')+'<br><span style="font-size:13px;opacity:.8">Clase: '+(m.clase||'')+' • Horómetro: '+(m.horometro||'')+'</span><br><button class="btn btn-outline" style="margin-top:10px;padding:8px;border-color:#EF4444;color:#EF4444" onclick="eliminarMontacargas('+i+')">Eliminar</button>';box.appendChild(d);});
-}
-function renderListaVehiculos(){
-  var box=document.getElementById('listaVehiculos');if(!box)return;var l=getListaVehiculos();box.innerHTML='';
-  l.forEach(function(v,i){var d=document.createElement('div');d.className='card';d.innerHTML='<b>Económico '+v.num+'</b> • Placas '+(v.placas||'')+'<br><span style="font-size:13px;opacity:.8">'+(v.marca||'')+' '+(v.modelo||'')+' • '+(v.tipo||'')+'</span><br><button class="btn btn-outline" style="margin-top:10px;padding:8px;border-color:#EF4444;color:#EF4444" onclick="eliminarVehiculo('+i+')">Eliminar</button>';box.appendChild(d);});
-}
-function agregarMontacargas(){var l=getListaMontacargas();if(l.length>=20){alert('Se alcanzó el número máximo de montacargas registrados (20)');return;}document.getElementById('montFecha').value=new Date().toISOString().slice(0,10);show('p-alta-montacargas');}
-function agregarVehiculo(){var l=getListaVehiculos();if(l.length>=20){alert('Se alcanzó el número máximo de vehículos registrados (20)');return;}document.getElementById('vehFecha').value=new Date().toISOString().slice(0,10);show('p-alta-vehiculo');}
-function guardarMontacargas(){
-  var num=document.getElementById('montNum').value.trim();if(!num){alert('Por favor, ingresa el Numero de equipo.');return;}
-  var l=getListaMontacargas();l.push({fecha:document.getElementById('montFecha').value,num:num,marca:document.getElementById('montMarca').value,modelo:document.getElementById('montModelo').value,clase:document.getElementById('montClase').value,horometro:document.getElementById('montHorometro').value,capacidad:document.getElementById('montCapacidad').value,combustible:document.getElementById('montCombustible').value});
-  setListaMontacargas(l);actualizarContadoresEquipos();alert('¡Listo! Montacargas guardado.');show('p-consulta-montacargas');
-}
-function guardarVehiculo(){
-  var num=document.getElementById('vehNum').value.trim(),placas=document.getElementById('vehPlacas').value.trim();
-  if(!num||!placas){alert('Por favor, ingresa Número económico y Placas.');return;}
-  var l=getListaVehiculos();l.push({fecha:document.getElementById('vehFecha').value,num:num,placas:placas,marca:document.getElementById('vehMarca').value,modelo:document.getElementById('vehModelo').value,tipo:document.getElementById('vehTipo').value,km:document.getElementById('vehKm').value,combustible:document.getElementById('vehCombustible').value});
-  setListaVehiculos(l);actualizarContadoresEquipos();alert('¡Listo! Vehículo guardado.');show('p-consulta-camiones');
-}
-function eliminarMontacargas(i){if(!confirm('¿Eliminar este montacargas?'))return;var l=getListaMontacargas();l.splice(i,1);setListaMontacargas(l);actualizarContadoresEquipos();}
-function eliminarVehiculo(i){if(!confirm('¿Eliminar este vehículo?'))return;var l=getListaVehiculos();l.splice(i,1);setListaVehiculos(l);actualizarContadoresEquipos();}
-function cargarEquipos(){actualizarContadoresEquipos();}
-
-// ===== CAMARA - CON DESTINO, PARA QUE NO SE MEZCLEN LAS FOTOS =====
-async function abrirCamaraHD(destino){
-  destinoCamara = destino || null; // null = checklist, 'salida','descarga','firmadas','evidencia' = bitacora
+async function abrirCamaraHD(){
   var m=document.getElementById('camaraModal');m.style.display='flex';
   fotosCamaraAceptadas=[];fotoCamaraTemporal=null;flashEncendido=false;actualizarBotonFlash();
   var pp=document.getElementById('previewCamaraNueva');if(pp)pp.style.display='none';pintarHistorialCamara();
@@ -378,111 +348,262 @@ function cerrarCamaraHD(){
   try{if(streamHD)streamHD.getTracks().forEach(function(t){t.stop()});}catch(e){}
   flashEncendido=false;actualizarBotonFlash();
   var p=document.getElementById('previewCamaraNueva');if(p)p.style.display='none';fotoCamaraTemporal=null;
-  // ===== AQUI ESTA EL ARREGLO: SEGUN EL DESTINO, SE VA A SU LUGAR =====
-  if(destinoCamara==='salida'){ fotosBitacoraSalida=fotosBitacoraSalida.concat(fotosCamaraAceptadas); renderFotosBitacora('salida'); }
-  else if(destinoCamara==='descarga'){ fotosBitacoraDescarga=fotosBitacoraDescarga.concat(fotosCamaraAceptadas); renderFotosBitacora('descarga'); }
-  else if(destinoCamara==='firmadas'){ fotosBitacoraFirmadas=fotosBitacoraFirmadas.concat(fotosCamaraAceptadas); renderFotosBitacora('firmadas'); }
-  else if(destinoCamara==='evidencia'){ fotosBitacoraEvidencia=fotosBitacoraEvidencia.concat(fotosCamaraAceptadas); renderFotosBitacora('evidencia'); }
-  else { fotosFinalesArr.forEach(function(src){}); fotosCamaraAceptadas.forEach(function(src){if(fotosFinalesArr.length<10)fotosFinalesArr.push(src);}); renderFotos(); }
-  fotosCamaraAceptadas=[];pintarHistorialCamara();
-  document.getElementById('camaraModal').style.display='none';
-  destinoCamara=null;
-  guardarBorrador(); guardarBorradorBitacora();
+  fotosCamaraAceptadas.forEach(function(src){if(fotosFinalesArr.length<10)fotosFinalesArr.push(src);});
+  fotosCamaraAceptadas=[];pintarHistorialCamara();renderFotos();document.getElementById('camaraModal').style.display='none';
+  guardarBorrador();
 }
-function renderFotos(){
-  var pv=document.getElementById('previewFotos');if(!pv)return;pv.innerHTML='';
-  fotosFinalesArr.forEach(function(data,idx){var wrap=document.createElement('div');wrap.className='foto-item';var img=document.createElement('img');img.src=data;img.className='preview-foto';var btn=document.createElement('button');btn.className='btn-borrar-foto';btn.innerHTML='×';btn.type='button';btn.onclick=function(){fotosFinalesArr.splice(idx,1);renderFotos();};wrap.appendChild(img);wrap.appendChild(btn);pv.appendChild(wrap);});
-}
+function renderFotos(){var pv=document.getElementById('previewFotos');pv.innerHTML='';fotosFinalesArr.forEach(function(data,idx){var wrap=document.createElement('div');wrap.className='foto-item';var img=document.createElement('img');img.src=data;img.className='preview-foto';var btn=document.createElement('button');btn.className='btn-borrar-foto';btn.innerHTML='×';btn.type='button';btn.onclick=function(){fotosFinalesArr.splice(idx,1);renderFotos();};wrap.appendChild(img);wrap.appendChild(btn);pv.appendChild(wrap);});}
 function tomarFotoHD(){
   try{
     var v=document.getElementById('videoHD');if(!v.videoWidth){alert('Por favor, espera a que cargue la cámara.');return;}
     if(fotosCamaraAceptadas.length>=10){alert('Ya cuentas con 10 fotos.');return;}
-    if(!destinoCamara && fotosFinalesArr.length>=10){alert('Ya cuentas con 10 fotos.');return;}
+    if(fotosFinalesArr.length>=10){alert('Ya cuentas con 10 fotos.');return;}
     var c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;var ctx=c.getContext('2d');ctx.drawImage(v,0,0,c.width,c.height);
     var data=c.toDataURL('image/jpeg',0.82);
     fotoCamaraTemporal=data;var imgEl=document.getElementById('imgPreviewCamara');if(imgEl)imgEl.src=data;var prev=document.getElementById('previewCamaraNueva');if(prev)prev.style.display='flex';
   }catch(e){alert('No se pudo tomar la foto: '+e.message);}
 }
-
-// ===== CHECKLIST =====
-var fotoTableroData=null, fotoTableroTemporal=null;
-function pintarCuadritoNumero(el,estado){
-  if(!el)return;
-  if(estado==='ok'){el.style.border='2px solid #22C55E';el.style.background='#DCFCE7';}
-  else if(estado==='mal'){el.style.border='2px solid #EF4444';el.style.background='#FEE2E2';}
-  else {el.style.border='';el.style.background='';}
-}
-function actualizarTipo(){
-  var tipo=document.getElementById('dTipo')?document.getElementById('dTipo').value:'Gas';
-  var boxC=document.getElementById('boxCombustible'),boxB=document.getElementById('boxBateria');
-  if(boxC)boxC.classList.toggle('hidden',tipo==='Electrico');
-  if(boxB)boxB.classList.toggle('hidden',tipo!=='Electrico');
-}
-function actualizarTipoCombustibleVehiculo(){
-  var tipo=document.getElementById('vTipoCombustible')?document.getElementById('vTipoCombustible').value:'';
-  var boxComb=document.getElementById('boxNivelCombustibleVehiculo'),boxBat=document.getElementById('boxNivelBateriaVehiculo');
-  if(!boxComb||!boxBat)return;
-  if(tipo==='Eléctrico'){boxComb.classList.add('hidden');boxBat.classList.remove('hidden');}
-  else if(tipo==='Híbrido'){boxComb.classList.remove('hidden');boxBat.classList.remove('hidden');}
-  else {boxComb.classList.remove('hidden');boxBat.classList.add('hidden');}
-}
-function getItemsChecklist(tipo, tipoVehiculo){
-  if(tipo==='montacargas'){
-    return ['Llantas','Frenos','Claxon','Luces','Espejos','Cinturón','Horómetro','Nivel de aceite','Nivel de agua','Batería','Mástil','Cadenas','Horquillas','Dirección','Fugas','Extintor','Alarma de reversa','Asiento','Tablero','Palanca','Freno de mano','Radiador','Ventilador','Filtro','Banda','Bujías','Mangueras','Tanque de gas','Válvula','Documentos','Limpieza general'];
+function cargarDatosGuardados(){try{var op=JSON.parse(localStorage.getItem('wms_op_login')||'null');if(op){document.getElementById('opEmpresa').value=op.empresa||'';document.getElementById('opUsuario').value=op.usuario||'';}}catch(e){}try{var ad=JSON.parse(localStorage.getItem('wms_admin_login')||'null');if(ad){document.getElementById('loginCorreo').value=ad.correo||'';}}catch(e){}}
+function mostrarPrueba(){if(!empresaActual)return;try{document.getElementById('estadoEmpresa').innerText=empresaActual.estado||'prueba';var fin=new Date(empresaActual.fin_prueba);var dias=Math.ceil((fin-new Date())/(1000*60*60*24));document.getElementById('diasPrueba').innerText=empresaActual.estado==='activo'?'Suscripción activa - $99 / mes':dias>0?'Te quedan '+dias+' días gratis, después $99 / mes':'Tu prueba terminó';}catch(e){}}
+function soloDigitos(t){return (t||'').replace(/\D/g,'');}
+function enmascararTelefono(tel){var d=soloDigitos(tel);if(d.length>=10) d=d.slice(-10);if(d.length<2) return '+52 *******--';return '+52 *******' + d.slice(-2);}
+function esPinValido(pin){if(!/^\d{4}$/.test(pin)) return false;if(['0000','1111','1234','4321','9999','0001'].indexOf(pin)>=0) return false;return true;}
+async function registrar(){
+  var p1=document.getElementById('pass1').value,p2=document.getElementById('pass2').value;
+  if(!passEsValida()){alert('Tu contraseña debe tener 8 caracteres, 1 mayúscula, 1 minúscula y 1 caracter especial @$#%&');return}
+  if(p1!==p2){alert('Las contraseñas no coinciden');return}
+  if(!document.getElementById('aceptoTerminos').checked || !document.getElementById('aceptoPrivacidad').checked){alert('Por favor, acepta Términos y Aviso de Privacidad para continuar.');return}
+  var emp=document.getElementById('empresa').value||'', nombre=document.getElementById('regNombre').value||'', correo=document.getElementById('regCorreo').value, telefono=soloDigitos(document.getElementById('regTelefono').value);
+  if(!emp||!nombre){alert('Por favor, ingresa nombre de empresa y tu nombre');return}
+  if(!correo){alert('Por favor, ingresa tu correo');return}
+  if(telefono.length<10){alert('Por favor, ingresa tu teléfono de 10 dígitos para SMS');return}
+  var telefonoCompleto='+52'+telefono.slice(-10);
+  var codigo=Math.floor(100000+Math.random()*900000).toString();
+  var salt=generarSalt(); var pass_hash=await hashConSalt(p1, salt);
+  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono,telefonoCompleto:telefonoCompleto,pass_hash:pass_hash,pass_salt:salt,codigo:codigo,expira:Date.now()+120000};
+  try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}
+  if(!SMS_ACTIVO){
+    if(!supabaseClient){alert('Sin internet'); return;}
+    var resDirecto=await crearEmpresaEnSupabase(datosPendientes);
+    if(resDirecto.error){alert('No se pudo crear: '+resDirecto.error.message); return;}
+    try{localStorage.removeItem('wms_pendiente');}catch(e){}
+    empresaActual=resDirecto.data; window.sesionActiva=true;
+    ponerNombreAdmin(nombre, emp);
+    mostrarPrueba(); aplicarLogo();
+    show('p-felicidades');
+    return;
   }
-  var base=['Llantas delanteras','Llantas traseras','Frenos','Claxon','Luces delanteras','Luces traseras','Espejos','Cinturón','Tablero','Nivel de aceite','Nivel de agua','Batería','Dirección','Fugas','Extintor','Documentos','Limpieza general','Carrocería','Puertas','Vidrios','Limpiaparabrisas','Aire acondicionado','Radio','Gato / Refacción','Triángulos'];
-  if(tipoVehiculo==='Tráiler'||tipoVehiculo==='Torton'||tipoVehiculo==='Rabón') base.push('Quinta rueda','Frenos de aire','Suspensión neumática');
-  return base;
+  try{await enviarSMS(telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){alert('No se pudo enviar el SMS: '+e.message);return;}
+  document.getElementById('textoVerificacion').innerText='Te enviamos un código por SMS a '+enmascararTelefono(telefono);
+  document.getElementById('codigoVerif').value='';
+  var m=document.getElementById('msgVerif'); m.classList.remove('hidden'); m.innerHTML='✅ Te mandamos tu código por SMS a <b>'+enmascararTelefono(telefono)+'</b>';
+  iniciarTimer();
+  show('p-verificacion');
 }
-function renderItemsChecklist(){
-  var box=document.getElementById('itemsChecklist');if(!box)return;box.innerHTML='';
-  var tipo=tipoChecklistActual==='camiones'?'camiones':'montacargas';
-  var tv=document.getElementById('vTipoVehiculo')?document.getElementById('vTipoVehiculo').value:'';
-  var items=getItemsChecklist(tipo,tv);
-  items.forEach(function(nombre,idx){
-    var fila=document.createElement('div');fila.className='fila-check';
-    fila.innerHTML='<span style="text-align:left;font-size:13px">'+nombre+'</span><label><input type="radio" name="chk_'+idx+'" value="BUEN" checked> ✅</label><label><input type="radio" name="chk_'+idx+'" value="MAL"> ❌</label>';
-    box.appendChild(fila);
-  });
+async function iniciarSesion(){
+  var correo=document.getElementById('loginCorreo').value,pass=document.getElementById('loginPass').value;
+  if(!correo||!pass){alert('Por favor, ingresa tu correo y tu contraseña');return}
+  if(!supabaseClient){alert('Sin internet. Por favor, revisa tu conexión.');return}
+  var res=await supabaseClient.from('empresas').select('*').eq('correo',correo).single();
+  if(res.error||!res.data){alert('Correo o contraseña incorrectos.');return}
+  var hashIntento=await hashConSalt(pass, res.data.pass_salt||'');
+  if(hashIntento!==res.data.pass){alert('Correo o contraseña incorrectos.');return}
+  var fin=new Date(res.data.fin_prueba);
+  if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $99 / mes.');show('p-suscripcion');return}
+  try{localStorage.setItem('wms_admin_login',JSON.stringify({correo:correo}))}catch(e){}
+  empresaActual=res.data;window.sesionActiva=true;
+  var nomAdmin = res.data.nombre_admin || '';
+  if(!nomAdmin){ try{nomAdmin=localStorage.getItem('wms_admin_nombre')||'';}catch(e){} }
+  if(nomAdmin && !res.data.nombre_admin && supabaseClient){
+    try{await supabaseClient.from('empresas').update({nombre_admin:nomAdmin}).eq('correo',correo);}catch(e){}
+  }
+  ponerNombreAdmin(nomAdmin, res.data.nombre_empresa);
+  mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu')
+}
+function activarSuscripcionGoogle(){alert('Aquí Google Play va a abrir su ventana de pago. Suscripción: $99 / mes. Escríbenos a '+CORREO_SOPORTE)}
+async function enviarRecuperacion(){
+  var telefono=soloDigitos(document.getElementById('telefonoOlvido').value);
+  if(telefono.length<10){alert('Por favor, ingresa tu número de 10 dígitos');return}
+  if(!supabaseClient){alert('Sin internet');return}
+  var telefonoCompleto='+52'+telefono.slice(-10);
+  var res=await supabaseClient.from('empresas').select('*').eq('telefono',telefono).single();
+  var m=document.getElementById('msgOlvido');m.classList.remove('hidden');
+  m.innerHTML='⏳ Enviando tu código por SMS...';
+  if(res.data){
+    document.getElementById('nuevoPassCorreo').value=res.data.correo||'';
+    var codigo=Math.floor(100000+Math.random()*900000).toString();
+    try{localStorage.setItem('wms_codigo_recuperacion', JSON.stringify({codigo:codigo, correo:res.data.correo, expira:Date.now()+10*60*1000}));}catch(e){}
+    if(!SMS_ACTIVO){ m.innerHTML='✅ Verificación pausada. Ya puedes ingresar tu contraseña nueva.'; setTimeout(function(){show('p-nueva-pass')}, 800); return; }
+    try{ await enviarSMS(telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 10 minutos para usarlo.'); m.innerHTML='✅ ¡Listo! Te enviamos tu código por SMS a <b>'+enmascararTelefono(telefono)+'</b>.<br>1. Por favor, ingresa tu código de 6 dígitos<br>2. Crear contraseña nueva y Actualizar'; }catch(e){ m.innerHTML='❌ No se pudo enviar el SMS: '+e.message; return; }
+    setTimeout(function(){show('p-nueva-pass')}, 1200);
+  } else { m.innerHTML='✅ ¡Listo! Si ese número está registrado, te enviamos tu código por SMS a <b>'+enmascararTelefono(telefono)+'</b>.'; }
+}
+async function actualizarPass(){
+  var correo=document.getElementById('nuevoPassCorreo').value, codigoIngresado=document.getElementById('codigoRecuperacion').value, n1=document.getElementById('nuevoPass1').value, n2=document.getElementById('nuevoPass2').value;
+  if(n1!==n2){alert('Las contraseñas no coinciden');return}
+  if(n1.length<8){alert('Mínimo 8 caracteres, con mayúscula, minúscula y @$#%&');return}
+  var guardado=null; try{guardado=JSON.parse(localStorage.getItem('wms_codigo_recuperacion')||'null');}catch(e){}
+  if(SMS_ACTIVO){ if(!guardado || guardado.codigo!==codigoIngresado || Date.now()>guardado.expira || guardado.correo!==correo){alert('Código incorrecto o vencido. Por favor, solicita otro código.');return} }
+  if(!supabaseClient){alert('Sin internet');return}
+  var salt2=generarSalt(); var hash2=await hashConSalt(n1, salt2);
+  var res=await supabaseClient.from('empresas').update({pass:hash2, pass_salt:salt2}).eq('correo',correo);
+  if(res.error){alert('No se pudo: '+res.error.message);return}
+  try{localStorage.removeItem('wms_codigo_recuperacion');}catch(e){}
+  alert('¡Listo! Tu contraseña nueva ya quedó.');show('p2-admin')
+}
+async function cargarUsuarios(){if(!empresaActual||!supabaseClient)return;var res=await supabaseClient.from('usuarios').select('id,nombre,usuario,rol,telefono,empresa_correo,debe_cambiar_pin,reset_permitido').eq('empresa_correo',empresaActual.correo);usuarios=res.data||[];renderUsuarios()}
+async function loginOperador(){
+  var emp=document.getElementById('opEmpresa').value,usu=document.getElementById('opUsuario').value,pass=document.getElementById('opPass').value;
+  if(!emp||!usu||!pass){alert('Por favor, completa empresa, usuario y PIN');return}
+  if(!/^\d{4}$/.test(pass)){alert('Tu PIN debe ser de 4 dígitos.');return}
+  if(!supabaseClient){alert('Sin internet. Por favor, revisa tu conexión.');return}
+  var res=await supabaseClient.from('usuarios').select('*').eq('usuario',usu).single();
+  if(res.error||!res.data){alert('Usuario o PIN incorrectos. Por favor, informa a tu administrador para que te apoye.');return}
+  var hashPin=await hashConSalt(pass, res.data.pass_salt||'');
+  if(hashPin!==res.data.pass){alert('Usuario o PIN incorrectos.');return}
+  if(res.data.debe_cambiar_pin===true || res.data.reset_permitido===true){
+    usuarioCambiandoPin=res.data;
+    try{document.getElementById('nuevoPin1').value='';document.getElementById('nuevoPin2').value='';}catch(e){}
+    try{document.getElementById('tituloCambiarPin').innerText = res.data.reset_permitido===true ? 'Crea tu PIN nuevo' : 'Crea tu PIN nuevo';}catch(e){}
+    try{document.getElementById('textoCambiarPin').innerText='Hola '+res.data.nombre+', por favor, actualiza el PIN temporal por uno propio de 4 dígitos.';}catch(e){}
+    window.sesionActiva=true;
+    show('p-cambiar-pin');
+    return;
+  }
+  try{localStorage.setItem('wms_op_login',JSON.stringify({empresa:emp,usuario:usu}))}catch(e){}
+  operadorActual=res.data;document.getElementById('nombreEmpresa').innerText=res.data.nombre||usu;window.sesionActiva=true;
+  try{localStorage.setItem('wms_sesion_operador', JSON.stringify({nombre:res.data.nombre||usu, usuario:usu, empresa:emp}));}catch(e){}
+  aplicarLogo();show('p4');
+}
+async function olvidoPinOperador(){
+  var usu=document.getElementById('opUsuario').value;
+  if(!usu){alert('Por favor, ingresa primero tu usuario');return}
+  if(!supabaseClient){alert('Sin internet');return}
+  var res=await supabaseClient.from('usuarios').select('*').eq('usuario',usu).single();
+  if(res.error||!res.data){alert('No encontramos ese usuario. Por favor, informa a tu administrador para que lo revise.');return}
+  if(res.data.reset_permitido!==true){
+    alert('🔒 Candado activado.\nPor favor, informa a tu administrador para que te habilite el Restablecer PIN y puedas crear uno nuevo.');
+    return;
+  }
+  usuarioCambiandoPin=res.data;
+  try{document.getElementById('nuevoPin1').value='';document.getElementById('nuevoPin2').value='';}catch(e){}
+  try{document.getElementById('textoCambiarPin').innerText='Tu administrador te habilitó el cambio, '+res.data.nombre+'. Por favor, crea tu PIN nuevo de 4 dígitos.';}catch(e){}
+  window.sesionActiva=true;
+  show('p-cambiar-pin');
+}
+async function guardarNuevoPin(){
+  if(!usuarioCambiandoPin){alert('Por favor, vuelve a entrar con tu PIN temporal');show('p1');return}
+  var p1=document.getElementById('nuevoPin1').value||'';
+  var p2=document.getElementById('nuevoPin2').value||'';
+  if(!esPinValido(p1)){alert('PIN de 4 dígitos. Por favor, evita usar 1234 ni 0000.');return}
+  if(p1!==p2){alert('Los PIN no coinciden. Por favor, ingrésalos iguales.');return}
+  var hashViejo=await hashConSalt(p1, usuarioCambiandoPin.pass_salt||'');
+  if(hashViejo===usuarioCambiandoPin.pass){alert('Ese es el mismo PIN temporal. Por favor, elige uno diferente, que solo tú conozcas.');return}
+  if(!supabaseClient){alert('Sin internet');return}
+  var saltNuevo=generarSalt(); var hashNuevo=await hashConSalt(p1, saltNuevo);
+  var res=await supabaseClient.from('usuarios').update({pass:hashNuevo, pass_salt:saltNuevo, debe_cambiar_pin:false, reset_permitido:false}).eq('id', usuarioCambiandoPin.id);
+  if(res.error){alert('No se pudo guardar: '+res.error.message);return}
+  var empresaGuardada=''; var usuarioGuardado=usuarioCambiandoPin.usuario||'';
+  try{empresaGuardada=document.getElementById('opEmpresa').value||'';}catch(e){}
+  usuarioCambiandoPin=null;
+  window.sesionActiva=false; operadorActual=null;
+  try{document.getElementById('opPass').value='';}catch(e){}
+  try{document.getElementById('opEmpresa').value=empresaGuardada;}catch(e){}
+  try{document.getElementById('opUsuario').value=usuarioGuardado;}catch(e){}
+  alert('¡Listo! Ya quedó tu PIN nuevo.\nAhora por favor, ingresa empresa, usuario y tu PIN nuevo para entrar a trabajar.');
+  show('p1');
+  setTimeout(function(){show('p2-operador');},100);
+}
+async function guardarEmpleado(){
+  var nombre=document.getElementById('empNombre').value,usuario=document.getElementById('empUsuario').value,pass=document.getElementById('empPass').value,rol=document.getElementById('empRol').value,tel=document.getElementById('empTel').value;
+  if(!nombre||!usuario||!pass){alert('Por favor, completa nombre, usuario y PIN');return}
+  if(!esPinValido(pass)){alert('PIN de 4 dígitos. Por favor, evita usar 1234 ni 0000.');return}
+  if(!supabaseClient){alert('Sin internet');return}
+  var saltPin=generarSalt(); var hashPin=await hashConSalt(pass, saltPin);
+  var res=await supabaseClient.from('usuarios').insert([{empresa_correo:empresaActual.correo,nombre:nombre,usuario:usuario,pass:hashPin,pass_salt:saltPin,rol:rol,telefono:tel,debe_cambiar_pin:true,reset_permitido:false}]);
+  if(res.error){alert('No se pudo: '+res.error.message);return}
+  alert('¡Listo! '+nombre+' creado con PIN temporal '+pass+'\nPor favor, coméntale: "Este es tu PIN temporal, por favor entra y cámbialo por el tuyo"');
+  ['empNombre','empUsuario','empPass','empRol','empTel'].forEach(function(i){document.getElementById(i).value=''});await cargarUsuarios();show('p-consulta-usuarios')
+}
+function renderUsuarios(){var l=document.getElementById('listaUsuarios');document.getElementById('totalUsuarios').innerText=usuarios.length;document.getElementById('sinUsuarios').style.display=usuarios.length?'none':'block';l.innerHTML='';usuarios.forEach(function(u){var esTemporal = u.debe_cambiar_pin===true; var desbloqueado = u.reset_permitido===true; l.innerHTML+='<div class="usuario-card"><div><b>'+u.nombre+'</b><span>Usuario: '+u.usuario+'</span><span>PIN: **** '+(esTemporal?'• PIN temporal - pendiente de cambio':desbloqueado?'• Habilitado para cambiar PIN':'• PIN propio')+'</span><span>Rol: '+(u.rol||'Sin rol')+' '+(u.telefono?'• Tel: '+u.telefono:'')+'</span></div><div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end"><button class="btn-trash" onclick="eliminarUsuario(\''+u.id+'\',\''+u.nombre+'\')">🗑️</button><button onclick="restablecerPIN(\''+u.id+'\',\''+u.nombre+'\')" style="background:none;border:none;color:#2563eb;text-decoration:underline;font-size:11px;cursor:pointer">Restablecer PIN</button></div></div>'});}
+async function restablecerPIN(id,nombre){
+  if(!confirm('¿Deseas habilitar a '+nombre+' para que cree su PIN nuevo?'))return;
+  if(!supabaseClient){alert('Sin internet');return}
+  var res=await supabaseClient.from('usuarios').update({reset_permitido:true}).eq('id',id);
+  if(res.error){alert('No se pudo: '+res.error.message);return}
+  alert('¡Listo! Ya se habilitó el cambio para '+nombre+'.\nPor favor, coméntale que seleccione ¿Olvidaste tu PIN? y cree su PIN nuevo.');
+  await cargarUsuarios();
+}
+async function eliminarUsuario(id,nombre){if(!confirm('¿Deseas eliminar a '+nombre+'?'))return;if(supabaseClient)await supabaseClient.from('usuarios').delete().eq('id',id);await cargarUsuarios();}
+function actualizarTipo(){var t=document.getElementById('dTipo').value,esGas=t==='Gas';document.getElementById('boxCombustible').classList.toggle('hidden',!esGas);document.getElementById('boxBateria').classList.toggle('hidden',esGas);document.getElementById('dClase').value=esGas?'Montacargas Gas':'Montacargas Eléctrico'; renderItemsChecklist();}
+function actualizarTipoCombustibleVehiculo(){
+  var tipo='';
+  try{tipo=document.getElementById('vTipoCombustible').value||'';}catch(e){}
+  var boxComb=document.getElementById('boxNivelCombustibleVehiculo');
+  var boxBat=document.getElementById('boxNivelBateriaVehiculo');
+  if(!boxComb||!boxBat) return;
+  if(tipo==='Eléctrico'){ boxComb.classList.add('hidden'); boxBat.classList.remove('hidden'); }
+  else if(tipo==='Híbrido'){ boxComb.classList.remove('hidden'); boxBat.classList.remove('hidden'); }
+  else { boxComb.classList.remove('hidden'); boxBat.classList.add('hidden'); }
+}
+function pintarCuadritoNumero(el, estado){
+  if(!el) return;
+  if(estado==='ok'){ el.style.border='2px solid #22C55E'; el.style.background='#F0FDF4'; el.style.boxShadow='0 0 0 2px rgba(34,197,94,.15)'; }
+  else if(estado==='mal'){ el.style.border='2px solid #EF4444'; el.style.background='#FEF2F2'; el.style.boxShadow='0 0 0 2px rgba(239,68,68,.15)'; }
+  else { el.style.border=''; el.style.background=''; el.style.boxShadow=''; }
 }
 function buscarVehiculoPorNumero(){
-  var numEl=document.getElementById('vNumEconomico');if(!numEl)return null;
+  var numEl=document.getElementById('vNumEconomico');
+  if(!numEl) return null;
   var num=(numEl.value||'').trim();
-  var msgOk=document.getElementById('msgVehiculoEncontrado'),msgNo=document.getElementById('msgVehiculoNoEncontrado');
-  if(msgOk)msgOk.style.display='none';if(msgNo)msgNo.style.display='none';
-  if(!num){pintarCuadritoNumero(numEl,'');return null;}
+  var msgOk=document.getElementById('msgVehiculoEncontrado');
+  var msgNo=document.getElementById('msgVehiculoNoEncontrado');
+  if(msgOk) msgOk.style.display='none';
+  if(msgNo) msgNo.style.display='none';
+  if(!num){ pintarCuadritoNumero(numEl,''); return null; }
   var lista=window.listaVehiculos||[];
-  var encontrado=lista.find(function(v){return String(v.num||'').trim()===num;});
+  var encontrado=lista.find(function(v){ return String(v.num||'').trim()===num; });
   if(encontrado){
-    try{document.getElementById('vTipoVehiculo').value=encontrado.tipo||'Carro';}catch(e){}
-    try{document.getElementById('vTipoCombustible').value=encontrado.combustible||'Gasolina';}catch(e){}
-    if(typeof actualizarTipoCombustibleVehiculo==='function') actualizarTipoCombustibleVehiculo();
+    try{ if(encontrado.tipo) document.getElementById('vTipoVehiculo').value=encontrado.tipo; }catch(e){}
+    try{ if(encontrado.combustible) document.getElementById('vTipoCombustible').value=encontrado.combustible; }catch(e){}
+    actualizarTipoCombustibleVehiculo();
     if(tipoChecklistActual==='camiones') renderItemsChecklist();
-    pintarCuadritoNumero(numEl,'ok');if(msgOk)msgOk.style.display='block';return encontrado;
-  } else { pintarCuadritoNumero(numEl,'mal');if(msgNo)msgNo.style.display='block';return null; }
+    pintarCuadritoNumero(numEl,'ok');
+    if(msgOk) msgOk.style.display='block';
+    return encontrado;
+  } else {
+    pintarCuadritoNumero(numEl,'mal');
+    if(msgNo) msgNo.style.display='block';
+    return null;
+  }
 }
 function buscarMontacargasPorNumero(){
-  var numEl=document.getElementById('dUnidad');if(!numEl)return null;
+  var numEl=document.getElementById('dUnidad');
+  if(!numEl) return null;
   var num=(numEl.value||'').trim();
-  var msgOk=document.getElementById('msgMontacargasEncontrado'),msgNo=document.getElementById('msgMontacargasNoEncontrado');
-  if(msgOk)msgOk.style.display='none';if(msgNo)msgNo.style.display='none';
-  if(!num){pintarCuadritoNumero(numEl,'');return null;}
+  var msgOk=document.getElementById('msgMontacargasEncontrado');
+  var msgNo=document.getElementById('msgMontacargasNoEncontrado');
+  if(msgOk) msgOk.style.display='none';
+  if(msgNo) msgNo.style.display='none';
+  if(!num){ pintarCuadritoNumero(numEl,''); return null; }
   var lista=window.listaMontacargas||[];
-  var encontrado=lista.find(function(m){return String(m.num||'').trim()===num;});
+  var encontrado=lista.find(function(m){ return String(m.num||'').trim()===num; });
   if(encontrado){
     var comb=(encontrado.combustible||'').toLowerCase();
     var tipoCheck = comb.indexOf('elect')>=0 ? 'Electrico' : 'Gas';
     try{ document.getElementById('dTipo').value=tipoCheck; }catch(e){}
     try{ if(encontrado.clase) document.getElementById('dClase').value=encontrado.clase; }catch(e){}
     if(typeof actualizarTipo==='function') actualizarTipo();
-    pintarCuadritoNumero(numEl,'ok');if(msgOk)msgOk.style.display='block';return encontrado;
-  } else { pintarCuadritoNumero(numEl,'mal');if(msgNo)msgNo.style.display='block';return null; }
+    pintarCuadritoNumero(numEl,'ok');
+    if(msgOk) msgOk.style.display='block';
+    return encontrado;
+  } else {
+    pintarCuadritoNumero(numEl,'mal');
+    if(msgNo) msgNo.style.display='block';
+    return null;
+  }
 }
-
-// ===== ABRIR CHECKLIST / BITACORA - AQUI ESTA EL ARREGLO #1 =====
 function abrirChecklist(tipo, desdeBorrador){
-  // Si es bitacora, NO va a p-checklist, va a su propia pantalla
-  if(tipo==='bitacora'){ abrirBitacora(desdeBorrador); return; }
   tipoChecklistActual=tipo;
   var tit={camiones:'🚚 Checklist Camión',montacargas:'🏗️ Checklist Montacargas - 31 puntos',bitacora:'🗺️ Bitácora de Ruta'};
   document.getElementById('tituloChecklist').innerText=tit[tipo];
@@ -491,10 +612,31 @@ function abrirChecklist(tipo, desdeBorrador){
   var esVehiculo=(tipo==='camiones');
   if(boxM) boxM.classList.toggle('hidden', esVehiculo);
   if(boxV) boxV.classList.toggle('hidden', !esVehiculo);
-  if(!desdeBorrador){
-    var hoy=new Date().toISOString().slice(0,10);
-    if(!esVehiculo){ document.getElementById('dFecha').value=hoy; document.getElementById('dOperador').value=operadorActual?operadorActual.nombre:''; actualizarTipo(); document.getElementById('dCombustible').value=''; document.getElementById('dBateria').value=''; try{var m3=document.getElementById('msgMontacargasEncontrado'); if(m3) m3.style.display='none';}catch(e){} try{var m4=document.getElementById('msgMontacargasNoEncontrado'); if(m4) m4.style.display='none';}catch(e){} }
-    else { document.getElementById('vFecha').value=hoy; document.getElementById('vOperador').value=operadorActual?operadorActual.nombre:''; actualizarTipoCombustibleVehiculo(); }
+  if(!desdeBorrador){ fotoTableroData=null; fotoTableroTemporal=null; }
+  if(esVehiculo){
+    try{document.getElementById('vFecha').value=hoyISO();}catch(e){}
+    try{document.getElementById('vOperador').value=operadorActual?operadorActual.nombre:'';}catch(e){}
+    if(!desdeBorrador){ try{document.getElementById('vNumEconomico').value=''; pintarCuadritoNumero(document.getElementById('vNumEconomico'),'');}catch(e){} }
+    try{document.getElementById('vKilometraje').value='';}catch(e){}
+    try{document.getElementById('vTurno').value='Matutino';}catch(e){}
+    try{document.getElementById('vTipoVehiculo').value='Carro';}catch(e){}
+    try{document.getElementById('vTipoCombustible').value='Gasolina';}catch(e){}
+    try{document.getElementById('vNivelCombustible').value='';}catch(e){}
+    try{document.getElementById('vNivelBateria').value='';}catch(e){}
+    try{var m1=document.getElementById('msgVehiculoEncontrado'); if(m1) m1.style.display='none';}catch(e){}
+    try{var m2=document.getElementById('msgVehiculoNoEncontrado'); if(m2) m2.style.display='none';}catch(e){}
+    actualizarTipoCombustibleVehiculo();
+  } else {
+    document.getElementById('dFecha').value=hoyISO();
+    document.getElementById('dOperador').value=operadorActual?operadorActual.nombre:'';
+    if(!desdeBorrador){ document.getElementById('dUnidad').value=''; try{pintarCuadritoNumero(document.getElementById('dUnidad'),'');}catch(e){} }
+    document.getElementById('dHorometro').value='';
+    document.getElementById('dTipo').value='Gas';
+    actualizarTipo();
+    document.getElementById('dCombustible').value='';
+    document.getElementById('dBateria').value='';
+    try{var m3=document.getElementById('msgMontacargasEncontrado'); if(m3) m3.style.display='none';}catch(e){}
+    try{var m4=document.getElementById('msgMontacargasNoEncontrado'); if(m4) m4.style.display='none';}catch(e){}
   }
   if(!desdeBorrador){
     document.getElementById('comentarioFinal').value='';
@@ -509,220 +651,157 @@ function abrirChecklist(tipo, desdeBorrador){
       var b=JSON.parse(localStorage.getItem('wms_borrador')||'null');
       if(b && b.tipo===tipo){
         setTimeout(function(){
-          if(confirm('¿Quieres seguir donde te quedaste? Tienes un checklist sin guardar.')){ cargarBorrador(); } else { limpiarBorrador(); }
+          if(confirm('¿Quieres seguir donde te quedaste? Tienes un checklist sin guardar.')){
+            // Solo restaurar, sin volver a abrir, para no borrar lo restaurado
+            cargarBorrador();
+          } else {
+            limpiarBorrador();
+          }
         }, 300);
       }
     }catch(e){}
   }
 }
 try{document.getElementById('fotosFinales').addEventListener('change',function(e){var files=Array.from(e.target.files||[]);files.slice(0,10).forEach(function(f){var r=new FileReader();r.onload=function(){if(fotosFinalesArr.length<10){fotosFinalesArr.push(r.result);renderFotos();}};r.readAsDataURL(f)});document.getElementById('fotosFinales').value='';});}catch(e){}
-
 function getLibro(){try{return JSON.parse(localStorage.getItem('wms_libro')||'{}')}catch(e){return{}}}
 function setLibro(d){try{localStorage.setItem('wms_libro',JSON.stringify(d))}catch(e){}}
 async function guardarChecklist(){
   if(tipoChecklistActual==='camiones'){
     var numEco=document.getElementById('vNumEconomico').value.trim();
-    if(!numEco){alert('Por favor, ingresa el Número económico. Ej. 05');document.getElementById('vNumEconomico').focus();return;}
-    var radios=[];document.querySelectorAll('#itemsChecklist input[type=radio]:checked').forEach(function(r){radios.push(r.value);});
-    var datos={tipo:'camiones',fecha:document.getElementById('vFecha').value,operador:document.getElementById('vOperador').value,turno:document.getElementById('vTurno').value,num:numEco,km:document.getElementById('vKilometraje').value,tipoVehiculo:document.getElementById('vTipoVehiculo').value,combustible:document.getElementById('vTipoCombustible').value,nivelComb:document.getElementById('vNivelCombustible').value,nivelBat:document.getElementById('vNivelBateria')?document.getElementById('vNivelBateria').value:'',comentario:document.getElementById('comentarioFinal').value,radios:radios,fotos:fotosFinalesArr.length,guardado:new Date().toISOString()};
-  } else {
-    var numEq=document.getElementById('dUnidad').value.trim();
-    if(!numEq){alert('Por favor, ingresa el Numero de equipo.');document.getElementById('dUnidad').focus();return;}
-    var radios2=[];document.querySelectorAll('#itemsChecklist input[type=radio]:checked').forEach(function(r){radios2.push(r.value);});
-    var datos={tipo:'montacargas',fecha:document.getElementById('dFecha').value,operador:document.getElementById('dOperador').value,turno:document.getElementById('dTurno').value,num:numEq,tipo:document.getElementById('dTipo').value,horometro:document.getElementById('dHorometro').value,combustible:document.getElementById('dCombustible').value,bateria:document.getElementById('dBateria').value,comentario:document.getElementById('comentarioFinal').value,radios:radios2,fotos:fotosFinalesArr.length,guardado:new Date().toISOString()};
+    if(!numEco){alert('Por favor, ingresa el Número económico. Ej. 05');document.getElementById('vNumEconomico').focus();return}
+    var vehEncontrado=buscarVehiculoPorNumero();
+    var fechaV=document.getElementById('vFecha').value||hoyISO();
+    var mesV=fechaV.slice(0,7);
+    var tipoCombV=document.getElementById('vTipoCombustible').value;
+    var nivelCombV=document.getElementById('vNivelCombustible').value||'';
+    var nivelBatV=document.getElementById('vNivelBateria').value||'';
+    var nivelMostrarV='';
+    if(tipoCombV==='Eléctrico') nivelMostrarV=nivelBatV;
+    else if(tipoCombV==='Híbrido') nivelMostrarV='Comb: '+nivelCombV+' | Bat: '+nivelBatV;
+    else nivelMostrarV=nivelCombV;
+    var datosV={fecha:fechaV,operador:document.getElementById('vOperador').value,turno:document.getElementById('vTurno').value,unidad:numEco,numero_economico:numEco,clase:'Vehículo',tipoUnidad:document.getElementById('vTipoVehiculo').value,tipoVehiculo:document.getElementById('vTipoVehiculo').value,tipoCombustible:tipoCombV,combustible:nivelCombV,bateria:nivelBatV,kilometraje:document.getElementById('vKilometraje').value,horometro:document.getElementById('vKilometraje').value,tipo:tipoChecklistActual,guardado:new Date().toISOString(),vehiculo_id:vehEncontrado? (vehEncontrado.num||numEco) : numEco, fotoTablero: fotoTableroData ? 'SI' : 'NO'};
+    datosV.filas=puntosVisibles().map(function(item,i){
+      if(item.indexOf('Foto del Tablero')>=0) return {punto:item,estado: fotoTableroData ? 'FOTO GUARDADA' : 'SIN FOTO',comentario:'',tieneFoto: fotoTableroData ? 'SI' : 'NO',ligaFoto:''};
+      var s=document.querySelector('input[name="chk'+i+'"]:checked'); return {punto:item,estado:s?s.value:'',comentario:'',tieneFoto:'NO',ligaFoto:''};
+    });
+    datosV.comentarioFinal=document.getElementById('comentarioFinal').value||'';datosV.fotosFinales=fotosFinalesArr.length+' fotos';datosV.ligasFotos=fotosFinalesArr.map(function(_,idx){return 'foto_'+numEco+'_'+fechaV+'_'+(idx+1)});
+    var libroV=getLibro();if(!libroV[mesV])libroV[mesV]={};if(!libroV[mesV][tipoChecklistActual])libroV[mesV][tipoChecklistActual]={};if(!libroV[mesV][tipoChecklistActual][numEco])libroV[mesV][tipoChecklistActual][numEco]=[];
+    var idxV=libroV[mesV][tipoChecklistActual][numEco].findIndex(function(d){return d.fecha===fechaV});if(idxV>=0)libroV[mesV][tipoChecklistActual][numEco][idxV]=datosV;else libroV[mesV][tipoChecklistActual][numEco].push(datosV);
+    libroV[mesV][tipoChecklistActual][numEco].sort(function(a,b){return a.fecha.localeCompare(b.fecha)});setLibro(libroV);
+    try{if(supabaseClient)await supabaseClient.from('checklists').insert([{tipo:tipoChecklistActual,unidad:numEco,operador:datosV.operador,resultados:datosV.filas.map(function(f){return f.punto+': '+f.estado}).join(' || '),observaciones:'Tipo Vehículo:'+datosV.tipoVehiculo+' Turno:'+datosV.turno+' Km:'+datosV.kilometraje+' Tipo Combustible:'+tipoCombV+' Nivel Comb:'+nivelCombV+' Nivel Bat:'+nivelBatV+' Foto Tablero:'+datosV.fotoTablero+' | GOLPES: '+datosV.comentarioFinal+' | FOTOS: '+datosV.fotosFinales,tiene_foto:fotosFinalesArr.length?'SI':'NO',fecha:new Date(fechaV).toISOString()}])}catch(e){}
+    limpiarBorrador();
+    alert('¡Guardado! ✅\nVehículo '+numEco+' ('+datosV.tipoVehiculo+' - '+tipoCombV+')\nFecha: '+fechaV+'\nNivel: '+nivelMostrarV);show('p4');
+    return;
   }
-  var libro=getLibro();var key=datos.fecha||new Date().toISOString().slice(0,10);
-  if(!libro[key])libro[key]=[];libro[key].push(datos);setLibro(libro);
-  limpiarBorrador();alert('¡Listo! Checklist guardado.');show('p4');
+  var unidad=document.getElementById('dUnidad').value.trim();if(!unidad){alert('Por favor, ingresa el Número de equipo. Ej. 03');document.getElementById('dUnidad').focus();return}
+  var fecha=document.getElementById('dFecha').value||hoyISO(),mes=fecha.slice(0,7),tipoUnidad=document.getElementById('dTipo').value,esGas=tipoUnidad==='Gas';
+  var nivel=esGas?document.getElementById('dCombustible').value:document.getElementById('dBateria').value;
+  var datos={fecha:fecha,operador:document.getElementById('dOperador').value,turno:document.getElementById('dTurno').value,unidad:unidad,clase:document.getElementById('dClase').value,tipoUnidad:tipoUnidad,horometro:document.getElementById('dHorometro').value,combustible:esGas?nivel:'',bateria:!esGas?nivel:'',tipo:tipoChecklistActual,guardado:new Date().toISOString()};
+  datos.filas=puntosVisibles().map(function(item,i){var s=document.querySelector('input[name="chk'+i+'"]:checked');return{punto:item,estado:s?s.value:'',comentario:'',tieneFoto:'NO',ligaFoto:''}});
+  datos.comentarioFinal=document.getElementById('comentarioFinal').value||'';datos.fotosFinales=fotosFinalesArr.length+' fotos';datos.ligasFotos=fotosFinalesArr.map(function(_,idx){return 'foto_'+unidad+'_'+fecha+'_'+(idx+1)});
+  var libro=getLibro();if(!libro[mes])libro[mes]={};if(!libro[mes][tipoChecklistActual])libro[mes][tipoChecklistActual]={};if(!libro[mes][tipoChecklistActual][unidad])libro[mes][tipoChecklistActual][unidad]=[];
+  var idx=libro[mes][tipoChecklistActual][unidad].findIndex(function(d){return d.fecha===fecha});if(idx>=0)libro[mes][tipoChecklistActual][unidad][idx]=datos;else libro[mes][tipoChecklistActual][unidad].push(datos);
+  libro[mes][tipoChecklistActual][unidad].sort(function(a,b){return a.fecha.localeCompare(b.fecha)});setLibro(libro);
+  try{if(supabaseClient)await supabaseClient.from('checklists').insert([{tipo:tipoChecklistActual,unidad:unidad,operador:datos.operador,resultados:datos.filas.map(function(f){return f.punto+': '+f.estado}).join(' || '),observaciones:'Tipo:'+tipoUnidad+' Turno:'+datos.turno+' Horometro:'+datos.horometro+' Combustible:'+datos.combustible+' Bateria:'+datos.bateria+' | GOLPES: '+datos.comentarioFinal+' | FOTOS: '+datos.fotosFinales,tiene_foto:fotosFinalesArr.length?'SI':'NO',fecha:new Date(fecha).toISOString()}])}catch(e){}
+  limpiarBorrador();
+  alert('¡Guardado! ✅\nUnidad '+unidad+' ('+tipoUnidad+')\nFecha: '+fecha+'\nNivel: '+nivel);show('p4');
 }
-function guardarBorrador(){
-  try{
-    // Solo si está en p-checklist, para no mezclar con bitácora
-    var enCheck=document.getElementById('p-checklist') && !document.getElementById('p-checklist').classList.contains('hidden');
-    if(!enCheck) return;
-    var radios=[];document.querySelectorAll('#itemsChecklist input[type=radio]:checked').forEach(function(r){radios.push(r.value);});
-    var b={tipo:tipoChecklistActual,
-      dFecha:document.getElementById('dFecha')?document.getElementById('dFecha').value:'',dOperador:document.getElementById('dOperador')?document.getElementById('dOperador').value:'',dTurno:document.getElementById('dTurno')?document.getElementById('dTurno').value:'',dUnidad:document.getElementById('dUnidad')?document.getElementById('dUnidad').value:'',dTipo:document.getElementById('dTipo')?document.getElementById('dTipo').value:'',dHorometro:document.getElementById('dHorometro')?document.getElementById('dHorometro').value:'',dCombustible:document.getElementById('dCombustible')?document.getElementById('dCombustible').value:'',dBateria:document.getElementById('dBateria')?document.getElementById('dBateria').value:'',
-      vFecha:document.getElementById('vFecha')?document.getElementById('vFecha').value:'',vOperador:document.getElementById('vOperador')?document.getElementById('vOperador').value:'',vTurno:document.getElementById('vTurno')?document.getElementById('vTurno').value:'',vNum:document.getElementById('vNumEconomico')?document.getElementById('vNumEconomico').value:'',vKm:document.getElementById('vKilometraje')?document.getElementById('vKilometraje').value:'',vTipo:document.getElementById('vTipoVehiculo')?document.getElementById('vTipoVehiculo').value:'',vComb:document.getElementById('vTipoCombustible')?document.getElementById('vTipoCombustible').value:'',vNivelComb:document.getElementById('vNivelCombustible')?document.getElementById('vNivelCombustible').value:'',vNivelBat:document.getElementById('vNivelBateria')?document.getElementById('vNivelBateria').value:'',
-      comentario:document.getElementById('comentarioFinal')?document.getElementById('comentarioFinal').value:'',radios:radios,tablero:fotoTableroData?'SI':'NO',fotos:fotosFinalesArr
-    };
-    localStorage.setItem('wms_borrador', JSON.stringify(b));
-  }catch(e){}
+function renderLibro(tipo){try{var mesEl=document.getElementById(tipo==='montacargas'?'mesMontacargas':'mesReporte');if(!mesEl) return;var mes=mesEl.value||'2026-11',sel=document.getElementById('selUnidadMontacargas'),libro=getLibro(),hojas=(libro[mes]&&libro[mes][tipo])||{},unidades=Object.keys(hojas);if(sel&&sel.options.length<=1){sel.innerHTML='<option value="">Todas las unidades</option>'+unidades.map(function(u){return '<option value="'+u+'">Unidad '+u+'</option>'}).join('')}var filtro=sel?sel.value:'',cont=document.getElementById('libroMontacargas');if(!cont) return;if(!unidades.length){cont.innerHTML='<div class="card"><p>No hay registros en '+mes+' todavía.</p></div>';return}var html='';unidades.filter(function(u){return !filtro||u===filtro}).forEach(function(unidad){var dias=hojas[unidad];html+='<div class="card"><b>📄 Hoja Unidad '+unidad+'</b> <span class="badge">'+dias.length+' día(s) en '+mes+'</span></div>';html+='<div class="libro-wrap"><table><tr><th>A - Datos / B - Punto</th>'+dias.map(function(d){return '<th>'+d.fecha+'<br>'+d.operador+'<br>'+(d.tipoUnidad||'')+' - Turno '+d.turno+'<br>Horom '+d.horometro+'<br>'+(d.tipoUnidad==='Electrico'?'Bat '+d.bateria:'Comb '+d.combustible)+'<br><small>'+(d.comentarioFinal||'')+'<br>Fotos: '+(d.fotosFinales||'0 fotos')+'</small></th>'}).join('')+'</tr>';puntosDe(tipo).forEach(function(punto,pi){html+='<tr><td>'+(pi+1)+'. '+punto+'</td>'+dias.map(function(d){var f=(d.filas||[]).find(function(x){return x.punto===punto})||{};return '<td>'+(f.estado==='MAL ESTADO'?'❌ MAL':f.estado==='BUEN ESTADO'?'✅ BUEN':'—')+'</td>'}).join('')+'</tr>'});html+='</table></div>'});cont.innerHTML=html;}catch(e){}}
+function verReporteMes(){var mes=document.getElementById('mesReporte').value,libro=getLibro(),hojas=(libro[mes]&&libro[mes]['montacargas'])||{},cont=document.getElementById('contenidoReporte'),unidades=Object.keys(hojas);if(!unidades.length){cont.innerHTML='<div class="card"><p>No hay registros en '+mes+' todavía.</p></div>';return}cont.innerHTML=unidades.map(function(u){return '<div class="card"><b>Unidad '+u+'</b> - '+hojas[u].length+' día(s)<br><span style="font-size:12px">'+hojas[u].map(function(d){return d.fecha+' ('+d.operador+')'}).join(' • ')+'</span></div>'}).join('')}
+function descargarMes(tipo){var el=document.getElementById('mesMontacargas');var mes=el?el.value:'2026-11';exportarCSVPorMes(mes||'2026-11',tipo)}
+function exportarCSVPorMes(mes,tipo){var libro=getLibro(),hojas=(libro[mes]&&libro[mes][tipo])||{},unidades=Object.keys(hojas);if(!unidades.length){alert('Aún no hay datos en '+mes);return}var csv='Libro '+mes+' - '+tipo+'\n';unidades.forEach(function(u){var dias=hojas[u];csv+='\nHoja Unidad '+u+'\nA - Datos / B - Punto,'+dias.map(function(d){return d.fecha+' - '+d.operador+' - Tipo '+(d.tipoUnidad||'')+' - Turno '+d.turno+' - Horometro '+d.horometro+' - Combustible '+d.combustible+' - Bateria '+d.bateria+' - GOLPES: '+(d.comentarioFinal||'')+' - FOTOS: '+(d.fotosFinales||'')}).join(',')+'\n';puntosDe(tipo).forEach(function(punto,pi){csv+='"'+(pi+1)+'. '+punto.replace(/"/g,'')+'",'+dias.map(function(d){var f=(d.filas||[]).find(function(x){return x.punto===punto})||{};return '"'+(f.estado||'')+'"'}).join(',')+'\n'})});var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wms_libro_'+mes+'_'+tipo+'_por_unidad.csv';a.click();alert('¡Listo! Se descargó todo el mes '+mes+'.')}
+function exportarCSV(){var mes=document.getElementById('mesReporte').value||'2026-11';exportarCSVPorMes(mes,'montacargas')}
+window.listaMontacargas = JSON.parse(localStorage.getItem('wms_montacargas')||'[]');
+window.listaVehiculos = JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');
+var LIMITE_EQUIPOS = 20;
+function actualizarContadoresEquipos(){
+  var totalM = window.listaMontacargas.length;
+  var totalV = window.listaVehiculos.length;
+  var ids = {'contadorMontacargas':totalM+' / 20','contadorVehiculos':totalV+' / 20','totalMontacargas':totalM,'totalVehiculos':totalV,'totalAltaMontacargas':totalM,'totalAltaVehiculos':totalV};
+  for(var id in ids){ var el=document.getElementById(id); if(el) el.innerText=ids[id]; }
+  var bM=document.getElementById('btnAgregarMontacargas');
+  var bV=document.getElementById('btnAgregarVehiculo');
+  if(bM){ bM.disabled = totalM>=20; bM.style.opacity = totalM>=20?'0.5':'1'; bM.innerText = totalM>=20?'LÍMITE ALCANZADO (20 / 20)':'+ AGREGAR MONTACARGAS'; }
+  if(bV){ bV.disabled = totalV>=20; bV.style.opacity = totalV>=20?'0.5':'1'; bV.innerText = totalV>=20?'LÍMITE ALCANZADO (20 / 20)':'+ AGREGAR VEHÍCULO'; }
+  var mM=document.getElementById('msgLimiteMontacargas'); if(mM) mM.style.display = totalM>=20?'block':'none';
+  var mV=document.getElementById('msgLimiteVehiculos'); if(mV) mV.style.display = totalV>=20?'block':'none';
+  renderListaMontacargas(); renderListaVehiculos();
 }
-function cargarBorrador(){
-  try{
-    var b=JSON.parse(localStorage.getItem('wms_borrador')||'null');if(!b)return false;if(b.tipo!==tipoChecklistActual)return false;
-    function set(id,val){ var el=document.getElementById(id); if(el && val!==undefined && val!=='') el.value=val; }
-    set('dFecha',b.dFecha); set('dOperador',b.dOperador); set('dTurno',b.dTurno); set('dUnidad',b.dUnidad); set('dTipo',b.dTipo); set('dHorometro',b.dHorometro); set('dCombustible',b.dCombustible); set('dBateria',b.dBateria);
-    set('vFecha',b.vFecha); set('vOperador',b.vOperador); set('vTurno',b.vTurno); set('vNumEconomico',b.vNum); set('vKilometraje',b.vKm); set('vTipoVehiculo',b.vTipo); set('vTipoCombustible',b.vComb); set('vNivelCombustible',b.vNivelComb); set('vNivelBateria',b.vNivelBat);
-    set('comentarioFinal',b.comentario);
-    actualizarTipo();actualizarTipoCombustibleVehiculo();renderItemsChecklist();
-    if(b.radios){document.querySelectorAll('#itemsChecklist input[type=radio]').forEach(function(r,i){var idx=Math.floor(i/2);if(b.radios[idx]){if(r.value===b.radios[idx])r.checked=true;}});}
-    if(b.fotos){fotosFinalesArr=b.fotos||[];renderFotos();}
-    if(b.tipo==='camiones' && b.vNum) buscarVehiculoPorNumero();
-    if(b.tipo==='montacargas' && b.dUnidad) buscarMontacargasPorNumero();
-    return true;
-  }catch(e){ return false; }
+function agregarMontacargas(){
+  if(window.listaMontacargas.length>=20){ alert('Se alcanzó el número máximo de montacargas registrados (20)'); return; }
+  actualizarContadoresEquipos();
+  try{ document.getElementById('montFecha').value = new Date().toISOString().slice(0,10); }catch(e){}
+  show('p-alta-montacargas');
 }
-function limpiarBorrador(){ try{localStorage.removeItem('wms_borrador');}catch(e){} }
-function limpiarChecklist(){
-  if(!confirm('¿Deseas limpiar todo y empezarlo de nuevo?')) return;
-  limpiarBorrador();fotoTableroData=null;fotoTableroTemporal=null;fotosFinalesArr=[];
-  try{document.getElementById('previewFotos').innerHTML='';}catch(e){}
-  try{document.getElementById('comentarioFinal').value='';}catch(e){}
-  var t=tipoChecklistActual;abrirChecklist(t, true);
-  try{document.getElementById('dUnidad').value=''; pintarCuadritoNumero(document.getElementById('dUnidad'),'');}catch(e){}
-  try{document.getElementById('vNumEconomico').value=''; pintarCuadritoNumero(document.getElementById('vNumEconomico'),'');}catch(e){}
-  limpiarBorrador();alert('¡Listo! Ya quedó limpio, puedes empezarlo de nuevo.');
+function agregarVehiculo(){
+  if(window.listaVehiculos.length>=20){ alert('Se alcanzó el número máximo de vehículos registrados (20)'); return; }
+  actualizarContadoresEquipos();
+  try{ document.getElementById('vehFecha').value = new Date().toISOString().slice(0,10); }catch(e){}
+  show('p-alta-vehiculo');
 }
-setInterval(function(){ guardarBorrador(); guardarBorradorBitacora(); }, 2000);
-document.addEventListener('change', function(){ guardarBorrador(); guardarBorradorBitacora(); });
-document.addEventListener('input', function(){ guardarBorrador(); guardarBorradorBitacora(); });
-
-// ===== REPORTES / LIBRO =====
-function verReporteMes(){
-  var mes=document.getElementById('mesReporte').value;var libro=getLibro();var box=document.getElementById('contenidoReporte');box.innerHTML='';
-  var total=0;Object.keys(libro).forEach(function(fecha){if(fecha.indexOf(mes)===0){libro[fecha].forEach(function(r){total++;var d=document.createElement('div');d.className='card';d.innerHTML='<b>'+fecha+'</b> • '+(r.tipo||'')+' • Equipo '+r.num+'<br><span style="font-size:13px">Operador: '+(r.operador||'')+' • Turno: '+(r.turno||'')+'</span><br><span style="font-size:12px;opacity:.8">'+(r.comentario||'')+'</span>';box.appendChild(d);});}});
-  if(!total)box.innerHTML='<div class="card"><p>No hay registros este mes.</p></div>';
-}
-function exportarCSV(){
-  var libro=getLibro();var csv='Fecha,Tipo,Equipo,Operador,Turno,Comentario\n';
-  Object.keys(libro).forEach(function(fecha){libro[fecha].forEach(function(r){csv+=fecha+','+(r.tipo||'')+','+(r.num||'')+','+(r.operador||'')+','+(r.turno||'')+','+String(r.comentario||'').replace(/,/g,' ')+'\n';});});
-  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='libro_'+document.getElementById('mesReporte').value+'.csv';a.click();
-}
-
-// ===== BITACORA DE RUTA - MISMA DOSIS, GUARDADO POR FASES =====
-var fotosBitacoraSalida=[], fotosBitacoraDescarga=[], fotosBitacoraFirmadas=[], fotosBitacoraEvidencia=[];
-
-function abrirBitacora(desdeBorrador){
-  tipoChecklistActual='bitacora';
-  if(!desdeBorrador){
-    var hoy=new Date().toISOString().slice(0,10);
-    var f=document.getElementById('bFecha');if(f && !f.value) f.value=hoy;
-    var op=document.getElementById('bOperador');if(op && !op.value && operadorActual) op.value=operadorActual.nombre;
-  }
-  show('p-bitacora');
-  // Restaurar lo que ya había guardado, aunque se haya cerrado la sesión
-  cargarBorradorBitacora();
-  if(!desdeBorrador){
-    try{
-      var b=JSON.parse(localStorage.getItem('wms_borrador_bitacora')||'null');
-      if(b && b.ultimaFase && b.ultimaFase!=='ruta'){
-        setTimeout(function(){
-          if(!confirm('¿Quieres seguir donde te quedaste? Tienes una ruta en curso, fase: '+b.ultimaFase+'.')){ /* no borramos, el usuario decide con LIMPIAR */ }
-        }, 300);
-      }
-    }catch(e){}
-  }
-}
-function marcarHoraBitacora(inputId){
-  var el=document.getElementById(inputId);if(!el)return;
-  var ahora=new Date();
-  var hora=ahora.toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
-  el.value=hora;
-  guardarBorradorBitacora();
-}
-function getDatosBitacoraPantalla(){
-  function v(id){var e=document.getElementById(id);return e?e.value:'';}
-  return {fecha:v('bFecha'),operador:v('bOperador'),placas:v('bPlacas'),kmSalida:v('bKmSalida'),combSalida:v('bCombSalida'),cliente:v('bCliente'),remisiones:v('bRemisiones'),horaSalida:v('bHoraSalida'),horaLlegada:v('bHoraLlegada'),horaSalidaCliente:v('bHoraSalidaCliente'),horaAlmacen:v('bHoraAlmacen'),kmFinal:v('bKmFinal'),combFinal:v('bCombFinal'),comentarios:v('bComentarios')};
-}
-function guardarBorradorBitacora(){
-  try{
-    var enBit=document.getElementById('p-bitacora') && !document.getElementById('p-bitacora').classList.contains('hidden');
-    // También guardamos aunque no esté visible, porque marcarHora y guardarFase lo llaman
-    var d=getDatosBitacoraPantalla();
-    var anterior={};try{anterior=JSON.parse(localStorage.getItem('wms_borrador_bitacora')||'{}');}catch(e){}
-    d.fotosSalida=fotosBitacoraSalida; d.fotosDescarga=fotosBitacoraDescarga; d.fotosFirmadas=fotosBitacoraFirmadas; d.fotosEvidencia=fotosBitacoraEvidencia;
-    d.ultimaFase=anterior.ultimaFase||d.ultimaFase||'';
-    d.actualizado=new Date().toISOString();
-    // Si no hay nada escrito, no sobreescribimos con vacío
-    if(!d.fecha && !d.operador && !d.placas && !d.horaSalida && !anterior.fecha) return;
-    localStorage.setItem('wms_borrador_bitacora', JSON.stringify(d));
-  }catch(e){}
-}
-function cargarBorradorBitacora(){
-  try{
-    var b=JSON.parse(localStorage.getItem('wms_borrador_bitacora')||'null');if(!b)return false;
-    function set(id,val){var el=document.getElementById(id);if(el && val!==undefined && val!==null) el.value=val;}
-    set('bFecha',b.fecha);set('bOperador',b.operador);set('bPlacas',b.placas);set('bKmSalida',b.kmSalida);set('bCombSalida',b.combSalida);set('bCliente',b.cliente);set('bRemisiones',b.remisiones);set('bHoraSalida',b.horaSalida);set('bHoraLlegada',b.horaLlegada);set('bHoraSalidaCliente',b.horaSalidaCliente);set('bHoraAlmacen',b.horaAlmacen);set('bKmFinal',b.kmFinal);set('bCombFinal',b.combFinal);set('bComentarios',b.comentarios);
-    fotosBitacoraSalida=b.fotosSalida||[];fotosBitacoraDescarga=b.fotosDescarga||[];fotosBitacoraFirmadas=b.fotosFirmadas||[];fotosBitacoraEvidencia=b.fotosEvidencia||[];
-    renderFotosBitacora('salida');renderFotosBitacora('descarga');renderFotosBitacora('firmadas');renderFotosBitacora('evidencia');
-    return true;
-  }catch(e){return false;}
-}
-function limpiarBorradorBitacora(){try{localStorage.removeItem('wms_borrador_bitacora');}catch(e){}}
-function renderFotosBitacora(tipo){
-  var mapa={salida:{arr:'fotosBitacoraSalida',box:'previewBSalida'},descarga:{arr:'fotosBitacoraDescarga',box:'previewBDescarga'},firmadas:{arr:'fotosBitacoraFirmadas',box:'previewBFirmadas'},evidencia:{arr:'fotosBitacoraEvidencia',box:'previewBEvidencia'}};
-  var cfg=mapa[tipo];if(!cfg)return;
-  var pv=document.getElementById(cfg.box);if(!pv)return;pv.innerHTML='';
-  var arr = tipo==='salida'?fotosBitacoraSalida:tipo==='descarga'?fotosBitacoraDescarga:tipo==='firmadas'?fotosBitacoraFirmadas:fotosBitacoraEvidencia;
-  arr.forEach(function(data,idx){
-    var wrap=document.createElement('div');wrap.className='foto-item';
-    var img=document.createElement('img');img.src=data;img.className='preview-foto';
-    var btn=document.createElement('button');btn.className='btn-borrar-foto';btn.innerHTML='×';btn.type='button';
-    btn.onclick=function(){
-      if(tipo==='salida')fotosBitacoraSalida.splice(idx,1);
-      if(tipo==='descarga')fotosBitacoraDescarga.splice(idx,1);
-      if(tipo==='firmadas')fotosBitacoraFirmadas.splice(idx,1);
-      if(tipo==='evidencia')fotosBitacoraEvidencia.splice(idx,1);
-      renderFotosBitacora(tipo);guardarBorradorBitacora();
-    };
-    wrap.appendChild(img);wrap.appendChild(btn);pv.appendChild(wrap);
+function guardarMontacargas(){
+  if(window.listaMontacargas.length>=20){ alert('Se alcanzó el número máximo de montacargas registrados (20)'); return; }
+  var num=document.getElementById('montNum').value.trim();
+  if(!num){ alert('Por favor, ingresa el número de unidad'); return; }
+  window.listaMontacargas.push({
+    num:num,
+    fecha:document.getElementById('montFecha').value || new Date().toISOString().slice(0,10),
+    marca:document.getElementById('montMarca').value,
+    modelo:document.getElementById('montModelo').value,
+    clase:document.getElementById('montClase').value,
+    horometro:document.getElementById('montHorometro').value,
+    capacidad:document.getElementById('montCapacidad').value,
+    combustible:document.getElementById('montCombustible').value
   });
+  localStorage.setItem('wms_montacargas', JSON.stringify(window.listaMontacargas));
+  document.getElementById('montNum').value=''; document.getElementById('montMarca').value=''; document.getElementById('montModelo').value=''; document.getElementById('montClase').value=''; document.getElementById('montHorometro').value=''; document.getElementById('montCapacidad').value='';
+  actualizarContadoresEquipos(); show('p-consulta-montacargas');
 }
-function guardarFaseBitacora(fase){
-  var d=getDatosBitacoraPantalla();
-  d.fotosSalida=fotosBitacoraSalida; d.fotosDescarga=fotosBitacoraDescarga; d.fotosFirmadas=fotosBitacoraFirmadas; d.fotosEvidencia=fotosBitacoraEvidencia;
-  d.ultimaFase=fase; d.actualizado=new Date().toISOString();
-  try{localStorage.setItem('wms_borrador_bitacora', JSON.stringify(d));}catch(e){}
-  if(fase==='salida'){
-    if(!d.operador||!d.placas){alert('Por favor, llena Operador y Placas antes de Guardar Salida.');return;}
-    if(!d.horaSalida){alert('Por favor, primero pica MARCAR HORA de salida.');return;}
-  }
-  if(fase==='llegada' && !d.horaLlegada){alert('Por favor, primero pica MARCAR HORA de llegada.');return;}
-  if(fase==='regreso' && !d.horaAlmacen){alert('Por favor, primero pica MARCAR HORA de llegada al almacén.');return;}
-  if(fase==='ruta'){
-    // Guardado final en el libro de bitácora
-    var libro=[];try{libro=JSON.parse(localStorage.getItem('wms_libro_bitacora')||'[]');}catch(e){libro=[];}
-    d.guardadoFinal=new Date().toISOString();
-    libro.push(d);
-    try{localStorage.setItem('wms_libro_bitacora', JSON.stringify(libro));}catch(e){alert('Ruta guardada, pero las fotos pesan mucho para este dispositivo.');}
-    alert('✅ ¡Listo! Ruta guardada completa.');
-    // No borramos el borrador hasta que el operador le dé LIMPIAR, así si se cierra, sigue ahí
-    show('p4');return;
-  }
-  var nombre={salida:'SALIDA',llegada:'LLEGADA',salidaCliente:'SALIDA CON CLIENTE',regreso:'REGRESO',ruta:'RUTA'}[fase]||fase;
-  alert('✅ '+nombre+' guardada. Si se cierra la app, sigue ahí.');
-}
-function limpiarBitacora(){
-  if(!confirm('¿Deseas limpiar todo y empezarlo de nuevo? Esto borra la ruta en curso.')) return;
-  limpiarBorradorBitacora();
-  fotosBitacoraSalida=[];fotosBitacoraDescarga=[];fotosBitacoraFirmadas=[];fotosBitacoraEvidencia=[];
-  document.querySelectorAll('#p-bitacora input, #p-bitacora textarea, #p-bitacora select').forEach(function(e){e.value='';});
-  ['previewBSalida','previewBDescarga','previewBFirmadas','previewBEvidencia'].forEach(function(id){var el=document.getElementById(id);if(el)el.innerHTML='';});
-  alert('¡Listo! Ya quedó limpia, puedes empezarla de nuevo.');
-}
-function renderLibroBitacora(){
-  var box=document.getElementById('libroBitacora');if(!box)return;box.innerHTML='';
-  var libro=[];try{libro=JSON.parse(localStorage.getItem('wms_libro_bitacora')||'[]');}catch(e){libro=[];}
-  if(!libro.length){box.innerHTML='<div class="card"><p>Aún no hay bitácoras guardadas.</p></div>';return;}
-  libro.slice().reverse().forEach(function(r){
-    var d=document.createElement('div');d.className='card';
-    d.innerHTML='<b>'+(r.fecha||'')+'</b> • '+(r.operador||'')+' • Placas '+(r.placas||'')+'<br><span style="font-size:13px">Cliente: '+(r.cliente||'')+'</span><br><span style="font-size:13px">Salida: '+(r.horaSalida||'-')+' • Llegada cliente: '+(r.horaLlegada||'-')+' • Salida cliente: '+(r.horaSalidaCliente||'-')+' • Almacén: '+(r.horaAlmacen||'-')+'</span><br><span style="font-size:13px">Km: '+(r.kmSalida||'')+' → '+(r.kmFinal||'')+' • Comb: '+(r.combSalida||'')+' → '+(r.combFinal||'')+'</span><br><span style="font-size:12px;opacity:.8">'+(r.comentarios||'')+'</span><br><span style="font-size:12px">Fotos: Salida '+(r.fotosSalida?r.fotosSalida.length:0)+' • Descarga '+(r.fotosDescarga?r.fotosDescarga.length:0)+' • Firmadas '+(r.fotosFirmadas?r.fotosFirmadas.length:0)+' • Evidencia '+(r.fotosEvidencia?r.fotosEvidencia.length:0)+'</span>';
-    box.appendChild(d);
+function guardarVehiculo(){
+  if(window.listaVehiculos.length>=20){ alert('Se alcanzó el número máximo de vehículos registrados (20)'); return; }
+  var num=document.getElementById('vehNum').value.trim();
+  var placas=document.getElementById('vehPlacas').value.trim();
+  if(!num){ alert('Por favor, ingresa el número económico'); return; }
+  if(!placas){ alert('Por favor, ingresa las placas'); return; }
+  window.listaVehiculos.push({
+    num:num,
+    placas:placas,
+    fecha:document.getElementById('vehFecha').value || new Date().toISOString().slice(0,10),
+    marca:document.getElementById('vehMarca').value,
+    modelo:document.getElementById('vehModelo').value,
+    tipo:document.getElementById('vehTipo').value,
+    km:document.getElementById('vehKm').value,
+    combustible:document.getElementById('vehCombustible').value
   });
+  localStorage.setItem('wms_vehiculos', JSON.stringify(window.listaVehiculos));
+  document.getElementById('vehNum').value=''; document.getElementById('vehPlacas').value=''; document.getElementById('vehMarca').value=''; document.getElementById('vehModelo').value=''; document.getElementById('vehKm').value='';
+  actualizarContadoresEquipos(); show('p-consulta-camiones');
 }
-// Galería de bitácora - igual que fotosFinales, pero a su lugar
-try{document.getElementById('bFotoSalida').addEventListener('change',function(e){var files=Array.from(e.target.files||[]);files.slice(0,5).forEach(function(f){var r=new FileReader();r.onload=function(){fotosBitacoraSalida.push(r.result);renderFotosBitacora('salida');guardarBorradorBitacora();};r.readAsDataURL(f)});document.getElementById('bFotoSalida').value='';});}catch(e){}
-try{document.getElementById('bFotoDescarga').addEventListener('change',function(e){var files=Array.from(e.target.files||[]);files.slice(0,10).forEach(function(f){var r=new FileReader();r.onload=function(){fotosBitacoraDescarga.push(r.result);renderFotosBitacora('descarga');guardarBorradorBitacora();};r.readAsDataURL(f)});document.getElementById('bFotoDescarga').value='';});}catch(e){}
-try{document.getElementById('bFotoFirmadas').addEventListener('change',function(e){var files=Array.from(e.target.files||[]);files.slice(0,10).forEach(function(f){var r=new FileReader();r.onload=function(){fotosBitacoraFirmadas.push(r.result);renderFotosBitacora('firmadas');guardarBorradorBitacora();};r.readAsDataURL(f)});document.getElementById('bFotoFirmadas').value='';});}catch(e){}
-try{document.getElementById('bFotoEvidencia').addEventListener('change',function(e){var files=Array.from(e.target.files||[]);files.slice(0,10).forEach(function(f){var r=new FileReader();r.onload=function(){fotosBitacoraEvidencia.push(r.result);renderFotosBitacora('evidencia');guardarBorradorBitacora();};r.readAsDataURL(f)});document.getElementById('bFotoEvidencia').value='';});}catch(e){}
-
-// ===== INICIO =====
+function renderListaMontacargas(){
+  var c=document.getElementById('listaMontacargas'); if(!c) return;
+  c.innerHTML = window.listaMontacargas.map(function(e,i){
+    return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>🏗️ Unidad '+(e.num||'')+'</b><br><span style="font-size:12px;opacity:.8">Fecha: '+(e.fecha||'')+' • '+(e.marca||'')+' '+(e.modelo||'')+'<br>Clase: '+(e.clase||'')+' • Horómetro: '+(e.horometro||'')+' • Capacidad: '+(e.capacidad||'')+'<br>Combustible: '+(e.combustible||'')+'</span></div><span onclick="eliminarMontacargas('+i+')" style="color:#EF4444;font-size:20px;cursor:pointer">❌</span></div>'
+  }).join('');
+}
+function renderListaVehiculos(){
+  var c=document.getElementById('listaVehiculos'); if(!c) return;
+  c.innerHTML = window.listaVehiculos.map(function(e,i){
+    return '<div class="card" style="display:flex;justify-content:space-between;align-items:center"><div><b>🚚 Unidad '+(e.num||'')+' - '+(e.placas||'')+'</b><br><span style="font-size:12px;opacity:.8">Fecha: '+(e.fecha||'')+' • '+(e.marca||'')+' '+(e.modelo||'')+'<br>Tipo: '+(e.tipo||'')+' • Km: '+(e.km||'')+'<br>Combustible: '+(e.combustible||'')+'</span></div><span onclick="eliminarVehiculo('+i+')" style="color:#EF4444;font-size:20px;cursor:pointer">❌</span></div>'
+  }).join('');
+}
+function eliminarMontacargas(i){
+  if(!confirm('¿Deseas eliminar este montacargas?')) return;
+  window.listaMontacargas.splice(i,1); localStorage.setItem('wms_montacargas', JSON.stringify(window.listaMontacargas)); actualizarContadoresEquipos();
+}
+function eliminarVehiculo(i){
+  if(!confirm('¿Deseas eliminar este vehículo?')) return;
+  window.listaVehiculos.splice(i,1); localStorage.setItem('wms_vehiculos', JSON.stringify(window.listaVehiculos)); actualizarContadoresEquipos();
+}
+try{if(window.location.hash==='#nueva-pass'){show('p-nueva-pass')}}catch(e){}
+try{cargarDatosGuardados();aplicarLogo();actualizarContadoresEquipos();}catch(e){}
 try{
   var sesOp=JSON.parse(localStorage.getItem('wms_sesion_operador')||'null');
   if(sesOp && sesOp.nombre){ window.sesionActiva=true; operadorActual={nombre:sesOp.nombre, usuario:sesOp.usuario||''}; try{document.getElementById('nombreEmpresa').innerText=sesOp.nombre;}catch(e){} setTimeout(function(){ show('p4'); }, 200); }
 }catch(e){}
 try{document.getElementById('btnAdmin').addEventListener('click',function(){show('p2-admin')});}catch(e){}
 try{document.getElementById('pass1').addEventListener('input', validarPass);document.getElementById('pass2').addEventListener('input', validarPass);}catch(e){}
-try{cargarDatosGuardados();cargarUsuarios();actualizarContadoresEquipos();aplicarLogo();}catch(e){}
