@@ -58,3 +58,52 @@ select option{color:#000;background:#fff}label{font-size:13px;opacity:.85;displa
 .modal-legal h3{font-size:17px;margin-bottom:10px}.modal-legal p,.modal-legal li{font-size:13px;line-height:1.6;color:#334155}.modal-legal ul{padding-left:18px;margin:8px 0}
 .codigo-input{text-align:center;font-size:28px;letter-spacing:8px;font-weight:900}
 .timer{font-size:26px;font-weight:900;color:#FBBF24;text-align:center;margin:10px 0}
+/* FIX FINAL - PIN centrado y botones delgaditos */
+#p2-operador input, #p2-admin input, #p-cambiar-pin input, #p-alta-empleado input {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 430px !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+.btn-ver-pass {
+  position: absolute !important;
+  right: 10px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  background: none !important;
+  border: none !important;
+  color: #2563EB !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  padding: 4px !important;
+  width: auto !important;
+  min-width: 52px !important;
+}
+
+/* Capturar Foto - más angostito, más delgadito, como el verde */
+.btn-foto-mini {
+  width: 68% !important;
+  max-width: 220px !important;
+  display: block !important;
+  margin: 8px auto 0 !important;
+  padding: 8px 8px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border-radius: 10px !important;
+  height: 36px !important;
+  line-height: 1 !important;
+}
+
+/* Fijar Hora - chiquito, igual que donde va la hora */
+.fila-hora-bitacora { align-items: center !important; }
+.fila-hora-bitacora input { height: 36px !important; padding: 8px !important; }
+.btn-hora-bitacora {
+  width: 84px !important;
+  min-width: 84px !important;
+  max-width: 84px !important;
+  height: 36px !important;
+  padding: 6px 4px !important;
+  font-size: 11px !important;
+  border-radius: 10px !important;
+}
