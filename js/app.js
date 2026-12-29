@@ -245,19 +245,41 @@ function cerrarLegal(){document.getElementById('modalTerminos').style.display='n
 function marcarReq(id, ok, texto){var el=document.getElementById(id); if(!el) return;el.classList.toggle('ok', ok);el.textContent = texto;}
 function validarPass(){var p1=document.getElementById('pass1').value||'';var p2=document.getElementById('pass2').value||'';marcarReq('req8', p1.length>=8, '8 caracteres');marcarReq('reqMay', /[A-Z]/.test(p1), '1 Mayúscula');marcarReq('reqMin', /[a-z]/.test(p1), '1 Minúscula');marcarReq('reqEsp', /[@$#%&]/.test(p1), '1 Caracter especial @$#%&');var inp1=document.getElementById('pass1'), inp2=document.getElementById('pass2');var passValida = p1.length>=8 && /[A-Z]/.test(p1) && /[a-z]/.test(p1) && /[@$#%&]/.test(p1);inp1.classList.toggle('input-ok', passValida);inp1.classList.toggle('input-mal', p1.length>0 && !passValida);if(p2.length>0){var coincide = p1===p2 && passValida;inp2.classList.toggle('input-ok', coincide);inp2.classList.toggle('input-mal', !coincide);inp1.classList.toggle('input-ok', coincide);} else {inp2.classList.remove('input-ok','input-mal');}return passValida;}
 function passEsValida(){var p=document.getElementById('pass1').value||'';return p.length>=8 && /[A-Z]/.test(p) && /[a-z]/.test(p) && /[@$#%&]/.test(p);}
-var timerInterval=null, tiempoRestante=120, datosPendientes=null;
-function iniciarTimer(){clearInterval(timerInterval);tiempoRestante=120;var el=document.getElementById('timerVerif');el.textContent='2:00';timerInterval=setInterval(function(){tiempoRestante--;var m=Math.floor(tiempoRestante/60), s=tiempoRestante%60;el.textContent=m+':'+(s<10?'0'+s:s);if(tiempoRestante<=0){clearInterval(timerInterval); el.textContent='0:00'; alert('Se acabó el tiempo. Por favor, solicita otro código con REENVIAR CÓDIGO.');}},1000);}
-async function enviarSMS(to, message){var res = await fetch('/api/send-sms', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ to: to, message: message }) });var data = await res.json().catch(function(){return {}});if(!res.ok) throw new Error((data.error || 'No se pudo enviar SMS') + ' | ' + (data.details || data.message || 'sin detalle'));return data;}
-async function reenviarCodigoVerificacion(){if(!SMS_ACTIVO){alert('Verificación pausada por ahora. Ya puedes entrar directo.'); return;}if(!datosPendientes){alert('Por favor, vuelve a Activar Suscripción'); return;}var codigo=Math.floor(100000+Math.random()*900000).toString();datosPendientes.codigo=codigo; datosPendientes.expira=Date.now()+120000;try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}try{await enviarSMS(datosPendientes.telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){alert('No se pudo reenviar SMS: '+e.message); return;}iniciarTimer();var m=document.getElementById('msgVerif'); m.classList.remove('hidden'); m.innerHTML='✅ Te reenviamos el código por SMS a <b>'+enmascararTelefono(datosPendientes.telefono)+'</b>';}
-async function crearEmpresaEnSupabase(datos){
-  var conNombre={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'prueba',nombre_admin:datos.nombre||''};
-  var res=await supabaseClient.from('empresas').insert([conNombre]).select().single();
-  if(res.error && (res.error.message||'').indexOf('nombre_admin')>=0){
-    var sinNombre={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'prueba'};
-    res=await supabaseClient.from('empresas').insert([sinNombre]).select().single();
-  }
-  return res;
+var datosPendientes=null;
+function generarToken(){var a=new Uint8Array(32);crypto.getRandomValues(a);return Array.from(a).map(function(b){return b.toString(16).padStart(2,'0')}).join('');}
+async function enviarCorreoVerificacion(correo,nombre,token){var res=await fetch('/api/send-email',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to:correo,nombre:nombre,token:token})});var data=await res.json().catch(function(){return{}});if(!res.ok)throw new Error((data.error||'No se pudo enviar el correo')+' | '+(data.details||'sin detalle'));return data;}
+async function reenviarCorreoVerificacion(){
+  if(!datosPendientes){try{datosPendientes=JSON.parse(localStorage.getItem('wms_pendiente')||'null');}catch(e){}}
+  if(!datosPendientes||!datosPendientes.correo){alert('Por favor, vuelve a Activar Suscripción');return;}
+  if(!supabaseClient){alert('Sin internet');return;}
+  var token=generarToken();var expira=new Date(Date.now()+30*60*1000).toISOString();
+  var up=await supabaseClient.from('empresas').update({verificacion_token:token,verificacion_expira:expira}).eq('correo',datosPendientes.correo).eq('estado','pendiente');
+  if(up.error){alert('No se pudo reenviar: '+up.error.message);return;}
+  try{await enviarCorreoVerificacion(datosPendientes.correo,datosPendientes.nombre,token);}catch(e){alert('No se pudo reenviar el correo: '+e.message);return;}
+  var m=document.getElementById('msgVerif');m.classList.remove('hidden');m.innerHTML='✅ Te reenviamos la liga a <b>'+datosPendientes.correo+'</b>. La liga anterior ya no sirve.';
 }
+async function crearEmpresaEnSupabase(datos){
+  var fila={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'pendiente',fin_prueba:null,correo_verificado:false,verificacion_token:datos.token,verificacion_expira:datos.expira,nombre_admin:datos.nombre||''};
+  return await supabaseClient.from('empresas').insert([fila]).select().single();
+}
+async function verificarLigaCorreo(){
+  var token=new URLSearchParams(window.location.search).get('verificar');
+  if(!token)return;
+  if(!supabaseClient){alert('Sin internet');return;}
+  var res=await supabaseClient.from('empresas').select('*').eq('verificacion_token',token).single();
+  if(res.error||!res.data){alert('Esta liga ya no sirve. Por favor, solicita otra con REENVIAR CORREO.');show('p-verificacion');return;}
+  if(new Date(res.data.verificacion_expira)<new Date()){alert('Esta liga venció. Por favor, solicita otra con REENVIAR CORREO.');try{localStorage.setItem('wms_pendiente',JSON.stringify({correo:res.data.correo,nombre:res.data.nombre_admin||''}));}catch(e){}datosPendientes={correo:res.data.correo,nombre:res.data.nombre_admin||''};show('p-verificacion');return;}
+  var fin=new Date(Date.now()+7*24*60*60*1000).toISOString();
+  var up=await supabaseClient.from('empresas').update({estado:'prueba',fin_prueba:fin,correo_verificado:true,verificacion_token:null,verificacion_expira:null}).eq('correo',res.data.correo).select().single();
+  if(up.error){alert('No se pudo confirmar: '+up.error.message);return;}
+  try{localStorage.removeItem('wms_pendiente');}catch(e){}
+  empresaActual=up.data;window.sesionActiva=true;
+  ponerNombreAdmin(up.data.nombre_admin,up.data.nombre_empresa);
+  mostrarPrueba();aplicarLogo();
+  try{history.replaceState({pantalla:'p-felicidades'},'','#p-felicidades');}catch(e){}
+  show('p-felicidades');
+}
+setTimeout(verificarLigaCorreo,600);
 function ponerNombreAdmin(nombre, empresa){
   try{var el=document.getElementById('nombreEmpresa2'); if(el) el.innerText=nombre||'Administrador';}catch(e){}
   try{var topE=document.getElementById('nombreEmpresaTop'); if(topE) topE.innerText=empresa||'';}catch(e){}
@@ -373,31 +395,27 @@ async function registrar(){
   if(!passEsValida()){alert('Tu contraseña debe tener 8 caracteres, 1 mayúscula, 1 minúscula y 1 caracter especial @$#%&');return}
   if(p1!==p2){alert('Las contraseñas no coinciden');return}
   if(!document.getElementById('aceptoTerminos').checked || !document.getElementById('aceptoPrivacidad').checked){alert('Por favor, acepta Términos y Aviso de Privacidad para continuar.');return}
-  var emp=document.getElementById('empresa').value||'', nombre=document.getElementById('regNombre').value||'', correo=document.getElementById('regCorreo').value, telefono=soloDigitos(document.getElementById('regTelefono').value);
+  var emp=document.getElementById('empresa').value||'', nombre=document.getElementById('regNombre').value||'', correo=(document.getElementById('regCorreo').value||'').trim().toLowerCase(), telefono=soloDigitos(document.getElementById('regTelefono').value);
   if(!emp||!nombre){alert('Por favor, ingresa nombre de empresa y tu nombre');return}
   if(!correo){alert('Por favor, ingresa tu correo');return}
-  if(telefono.length<10){alert('Por favor, ingresa tu teléfono de 10 dígitos para SMS');return}
-  var telefonoCompleto='+52'+telefono.slice(-10);
-  var codigo=Math.floor(100000+Math.random()*900000).toString();
+  if(telefono.length<10){alert('Por favor, ingresa tu teléfono de 10 dígitos');return}
+  if(!supabaseClient){alert('Sin internet');return}
   var salt=generarSalt(); var pass_hash=await hashConSalt(p1, salt);
-  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono,telefonoCompleto:telefonoCompleto,pass_hash:pass_hash,pass_salt:salt,codigo:codigo,expira:Date.now()+120000};
-  try{localStorage.setItem('wms_pendiente', JSON.stringify(datosPendientes));}catch(e){}
-  if(!SMS_ACTIVO){
-    if(!supabaseClient){alert('Sin internet'); return;}
-    var resDirecto=await crearEmpresaEnSupabase(datosPendientes);
-    if(resDirecto.error){alert('No se pudo crear: '+resDirecto.error.message); return;}
-    try{localStorage.removeItem('wms_pendiente');}catch(e){}
-    empresaActual=resDirecto.data; window.sesionActiva=true;
-    ponerNombreAdmin(nombre, emp);
-    mostrarPrueba(); aplicarLogo();
-    show('p-felicidades');
-    return;
+  var token=generarToken(); var expira=new Date(Date.now()+30*60*1000).toISOString();
+  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira};
+  var ya=await supabaseClient.from('empresas').select('correo,estado').eq('correo',correo).maybeSingle();
+  if(ya.data && ya.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta. Por favor, inicia sesión.');show('p2-admin');return;}
+  var res;
+  if(ya.data){
+    res=await supabaseClient.from('empresas').update({nombre_empresa:emp,nombre_admin:nombre,telefono:telefono.slice(-10),pass:pass_hash,pass_salt:salt,verificacion_token:token,verificacion_expira:expira}).eq('correo',correo);
+  }else{
+    res=await crearEmpresaEnSupabase(datosPendientes);
   }
-  try{await enviarSMS(telefonoCompleto, 'Tu codigo WMS Check List es: '+codigo+'. Tienes 2 minutos para usarlo.');}catch(e){alert('No se pudo enviar el SMS: '+e.message);return;}
-  document.getElementById('textoVerificacion').innerText='Te enviamos un código por SMS a '+enmascararTelefono(telefono);
-  document.getElementById('codigoVerif').value='';
-  var m=document.getElementById('msgVerif'); m.classList.remove('hidden'); m.innerHTML='✅ Te mandamos tu código por SMS a <b>'+enmascararTelefono(telefono)+'</b>';
-  iniciarTimer();
+  if(res.error){alert('No se pudo registrar: '+res.error.message);return;}
+  try{localStorage.setItem('wms_pendiente',JSON.stringify({correo:correo,nombre:nombre}));}catch(e){}
+  try{await enviarCorreoVerificacion(correo,nombre,token);}catch(e){alert('Tu cuenta quedó pendiente, pero no se pudo enviar el correo: '+e.message);return;}
+  document.getElementById('textoVerificacion').innerText='Te enviamos una liga a '+correo;
+  var m=document.getElementById('msgVerif');m.classList.remove('hidden');m.innerHTML='✅ Revisa tu correo <b>'+correo+'</b> y presiona CONFIRMAR MI CUENTA';
   show('p-verificacion');
 }
 async function iniciarSesion(){
@@ -408,6 +426,7 @@ async function iniciarSesion(){
   if(res.error||!res.data){alert('Correo o contraseña incorrectos.');return}
   var hashIntento=await hashConSalt(pass, res.data.pass_salt||'');
   if(hashIntento!==res.data.pass){alert('Correo o contraseña incorrectos.');return}
+    if(res.data.estado==='pendiente'){datosPendientes={correo:res.data.correo,nombre:res.data.nombre_admin||''};try{localStorage.setItem('wms_pendiente',JSON.stringify(datosPendientes));}catch(e){}document.getElementById('textoVerificacion').innerText='Tu cuenta sigue pendiente. Te enviamos una liga a '+res.data.correo;show('p-verificacion');return;}
   var fin=new Date(res.data.fin_prueba);
   if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $99 / mes.');show('p-suscripcion');return}
   try{localStorage.setItem('wms_admin_login',JSON.stringify({correo:correo}))}catch(e){}
