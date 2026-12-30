@@ -707,7 +707,7 @@ async function guardarChecklist(){
     var libroV=getLibro();if(!libroV[mesV])libroV[mesV]={};if(!libroV[mesV][tipoChecklistActual])libroV[mesV][tipoChecklistActual]={};if(!libroV[mesV][tipoChecklistActual][numEco])libroV[mesV][tipoChecklistActual][numEco]=[];
     var idxV=libroV[mesV][tipoChecklistActual][numEco].findIndex(function(d){return d.fecha===fechaV});if(idxV>=0)libroV[mesV][tipoChecklistActual][numEco][idxV]=datosV;else libroV[mesV][tipoChecklistActual][numEco].push(datosV);
     libroV[mesV][tipoChecklistActual][numEco].sort(function(a,b){return a.fecha.localeCompare(b.fecha)});setLibro(libroV);
-    try{if(supabaseClient)await supabaseClient.from('checklists').insert([{tipo:tipoChecklistActual,unidad:numEco,operador:datosV.operador,resultados:datosV.filas.map(function(f){return f.punto+': '+f.estado}).join(' || '),observaciones:'Tipo Vehículo:'+datosV.tipoVehiculo+' Turno:'+datosV.turno+' Km:'+datosV.kilometraje+' Tipo Combustible:'+tipoCombV+' Nivel Comb:'+nivelCombV+' Nivel Bat:'+nivelBatV+' Foto Tablero:'+datosV.fotoTablero+' | GOLPES: '+datosV.comentarioFinal+' | FOTOS: '+datosV.fotosFinales,tiene_foto:fotosFinalesArr.length?'SI':'NO',fecha:new Date(fechaV).toISOString()}])}catch(e){}
+try{if(supabaseClient){var rV=await supabaseClient.from('checklist_camiones').insert([{empresa_correo:(operadorActual&&operadorActual.empresa_correo)||(empresaActual&&empresaActual.correo)||null,fecha:fechaV,operador:datosV.operador,turno:datosV.turno,num_economico:numEco,kilometraje:datosV.kilometraje,tipo_vehiculo:datosV.tipoVehiculo,tipo_combustible:tipoCombV,nivel_combustible:nivelCombV,nivel_bateria:nivelBatV,items:datosV.filas,comentario:datosV.comentarioFinal,fotos:fotosFinalesArr}]);if(rV.error)alert('No se guardó en Supabase: '+rV.error.message);}}catch(e){alert('No se guardó en Supabase: '+e.message)}
     limpiarBorrador();
     alert('¡Guardado! ✅\nVehículo '+numEco+' ('+datosV.tipoVehiculo+' - '+tipoCombV+')\nFecha: '+fechaV+'\nNivel: '+nivelMostrarV);show('p4');
     return;
@@ -721,7 +721,7 @@ async function guardarChecklist(){
   var libro=getLibro();if(!libro[mes])libro[mes]={};if(!libro[mes][tipoChecklistActual])libro[mes][tipoChecklistActual]={};if(!libro[mes][tipoChecklistActual][unidad])libro[mes][tipoChecklistActual][unidad]=[];
   var idx=libro[mes][tipoChecklistActual][unidad].findIndex(function(d){return d.fecha===fecha});if(idx>=0)libro[mes][tipoChecklistActual][unidad][idx]=datos;else libro[mes][tipoChecklistActual][unidad].push(datos);
   libro[mes][tipoChecklistActual][unidad].sort(function(a,b){return a.fecha.localeCompare(b.fecha)});setLibro(libro);
-  try{if(supabaseClient)await supabaseClient.from('checklists').insert([{tipo:tipoChecklistActual,unidad:unidad,operador:datos.operador,resultados:datos.filas.map(function(f){return f.punto+': '+f.estado}).join(' || '),observaciones:'Tipo:'+tipoUnidad+' Turno:'+datos.turno+' Horometro:'+datos.horometro+' Combustible:'+datos.combustible+' Bateria:'+datos.bateria+' | GOLPES: '+datos.comentarioFinal+' | FOTOS: '+datos.fotosFinales,tiene_foto:fotosFinalesArr.length?'SI':'NO',fecha:new Date(fecha).toISOString()}])}catch(e){}
+try{if(supabaseClient){var rM=await supabaseClient.from('checklist_montacargas').insert([{empresa_correo:(operadorActual&&operadorActual.empresa_correo)||(empresaActual&&empresaActual.correo)||null,fecha:fecha,operador:datos.operador,turno:datos.turno,unidad:unidad,tipo_unidad:tipoUnidad,horometro:datos.horometro,combustible:datos.combustible,bateria:datos.bateria,items:datos.filas,comentario:datos.comentarioFinal,fotos:fotosFinalesArr}]);if(rM.error)alert('No se guardó en Supabase: '+rM.error.message);}}catch(e){alert('No se guardó en Supabase: '+e.message)}
   limpiarBorrador();
   alert('¡Guardado! ✅\nUnidad '+unidad+' ('+tipoUnidad+')\nFecha: '+fecha+'\nNivel: '+nivel);show('p4');
 }
@@ -1047,7 +1047,7 @@ async function guardarBitacora(){
         hora_salida_almacen: d.horaSalidaAlmacen, hora_llegada_cliente: d.horaLlegadaCliente,
         hora_salida_cliente: d.horaSalidaCliente, hora_llegada_almacen: d.horaLlegadaAlmacen,
         km_final: d.kmFinal, nivel_final: d.nivelFinal, comentarios: d.comentarios,
-        empresa_correo: (empresaActual && empresaActual.correo) || null,
+               empresa_correo: (operadorActual && operadorActual.empresa_correo) || (empresaActual && empresaActual.correo) || null,
         fotos_count: (d.fotos.salida.length + d.fotos.descarga.length + d.fotos.remisiones.length + d.fotos.final.length)
       }]);
       if(res && res.error){
