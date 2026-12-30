@@ -234,7 +234,7 @@ function renderItemsChecklist(){
       +'<input type="file" id="inputFotoTablero" accept="image/*" capture="environment" style="display:none" onchange="onFotoTableroChange(event)">';
       return;
     }
-    c.innerHTML+='<div class="fila-check"><b>'+(i+1)+'. '+item+'</b><label class="check-mini"><input type="radio" name="chk'+i+'" value="BUEN ESTADO" checked></label><label class="check-mini mal"><input type="radio" name="chk'+i+'" value="MAL ESTADO"></label></div>';
+    c.innerHTML+='<div class="fila-check"><b>'+(i+1)+'. '+item+'</b><label class="check-mini"><input type="radio" name="chk'+i+'" value="BUEN ESTADO"></label><label class="check-mini mal"><input type="radio" name="chk'+i+'" value="MAL ESTADO"></label></div>';
   });
   try{var n=puntosVisibles().length; if(tipoChecklistActual==='montacargas') document.getElementById('tituloChecklist').innerText='🏗️ Checklist Montacargas - '+n+' puntos'; if(tipoChecklistActual==='camiones') document.getElementById('tituloChecklist').innerText='🚚 Checklist Vehículo - '+n+' puntos';}catch(e){}
 }
@@ -685,6 +685,7 @@ try{document.getElementById('fotosFinales').addEventListener('change',function(e
 function getLibro(){try{return JSON.parse(localStorage.getItem('wms_libro')||'{}')}catch(e){return{}}}
 function setLibro(d){try{localStorage.setItem('wms_libro',JSON.stringify(d))}catch(e){}}
 async function guardarChecklist(){
+  var faltan=[];puntosVisibles().forEach(function(item,i){if(item.indexOf('Foto del Tablero')>=0){if(!fotoTableroData)faltan.push(i+1);return;}if(!document.querySelector('input[name="chk'+i+'"]:checked'))faltan.push(i+1);});if(faltan.length){alert('Te faltan puntos por marcar: '+faltan.join(', '));var fila=document.querySelectorAll('.fila-check')[faltan[0]-1];if(fila)fila.scrollIntoView({behavior:'smooth',block:'center'});return;}
   if(tipoChecklistActual==='camiones'){
     var numEco=document.getElementById('vNumEconomico').value.trim();
     if(!numEco){alert('Por favor, ingresa el Número económico. Ej. 05');document.getElementById('vNumEconomico').focus();return}
