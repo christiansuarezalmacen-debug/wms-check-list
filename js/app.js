@@ -439,7 +439,7 @@ async function iniciarSesion(){
   ponerNombreAdmin(nomAdmin, res.data.nombre_empresa);
   mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu')
 }
-function activarSuscripcionGoogle(){alert('Aquí Google Play va a abrir su ventana de pago. Suscripción: $169 / mes. Escríbenos a '+CORREO_SOPORTE)}
+function activarSuscripcionGoogle(){alert('Aquí Google Play va a abrir su ventana de pago. Suscripción: $'+((PLANES[(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)]||PLANES.crecimiento_40).precio)+' / mes. Escríbenos a '+CORREO_SOPORTE)}
 async function enviarRecuperacion(){
   var telefono=soloDigitos(document.getElementById('telefonoOlvido').value);
   if(telefono.length<10){alert('Por favor, ingresa tu número de 10 dígitos');return}
