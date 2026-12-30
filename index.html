@@ -66,11 +66,13 @@
   .btn-ver-pass { position:absolute !important; right:8px !important; top:50% !important; transform:translateY(-50%) !important; background:none !important; border:none !important; color:#2563EB !important; font-size:12px !important; font-weight:800 !important; cursor:pointer !important; padding:6px 4px !important; letter-spacing:.3px !important; }
 </style>
   <script>
-if(localStorage.getItem('volver_registro') === '1'){
-  document.documentElement.style.background = '#0A1E3C';
-  document.documentElement.style.visibility = 'hidden';
-}
+    if(localStorage.getItem('volver_registro')==='1'){document.documentElement.style.background='#0A1E3C';document.documentElement.style.visibility='hidden';}
 </script>
+<style>
+#p2-admin-registro label::before{content:none!important}
+#p2-admin-registro input[type="checkbox"]{width:18px!important;height:18px!important;min-height:0!important;padding:0!important;margin:0!important;flex:0 0 auto!important;accent-color:#22C55E}
+#p2-admin-registro .check-terminos{flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;text-align:left!important}
+</style>
 </head>
 <body>
 <div class="container" id="p1">
@@ -80,10 +82,10 @@ if(localStorage.getItem('volver_registro') === '1'){
 </div>
 <div class="container hidden" id="p2-admin" style="background:#0A1E3C">
 <div class="top"><span onclick="show('p1')" style="cursor:pointer">←</span><b>Soy Administrador</b><span></span></div>
-<div class="saludo"><h2>Bienvenido de nuevo</h2><p>Por favor, inicia sesión para continuar</p></div>
+<div class="saludo"><h2>Bienvenido de Nuevo</h2><p>Ingresa correo y contraseña para continuar</p></div>
 <form onsubmit="event.preventDefault();iniciarSesion()">
-<label>Correo</label><input id="loginCorreo" type="email" placeholder="tu@correo.com" required autocomplete="email">
-<label>Contraseña</label>
+<label>Tu Correo</label><input id="loginCorreo" type="email" placeholder="tu@correo.com" required autocomplete="email">
+<label>Tu Contraseña</label>
 <div style="position:relative;max-width:430px;margin:0 auto">
 <input id="loginPass" type="password" placeholder="••••••••" required autocomplete="current-password" style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('loginPass', this)">Ver</button>
@@ -112,23 +114,23 @@ if(localStorage.getItem('volver_registro') === '1'){
   <option value="empresarial_ilimitado">Empresarial — Ilimitados — $499/mes</option>
 </select>
 </div><form onsubmit="event.preventDefault();registrar()">
-<label>*Nombre de la empresa</label><input id="empresa" required autocomplete="organization" placeholder="Ej. Industrias Suarez" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
+<label>Nombre de la Empresa</label><input id="empresa" required autocomplete="organization" placeholder="" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
 <p id="msgEmpresaDisponible" class="cuadrito-verde">✅ Empresa disponible</p>
 <p id="msgEmpresaOcupada" class="cuadrito-rojo">⚠️ Esa empresa ya existe, selecciona otro nombre</p>
 <div id="sugerenciasEmpresa" style="display:none;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
-<label>*Nombre y Apellido</label><input id="regNombre" required autocomplete="name">
-<label>*Numero celular para SMS</label><input id="regTelefono" type="tel" inputmode="numeric" required maxlength="14">
-<label>*Correo electrónico</label><input id="regCorreo" type="email" required autocomplete="email">
-<label>*Contraseña</label><input id="pass1" type="password" required autocomplete="new-password">
+<label>Nombre y Apellido</label><input id="regNombre" required autocomplete="name">
+<label>Numero celular para SMS</label><input id="regTelefono" type="tel" inputmode="numeric" required maxlength="14">
+<label>Correo electrónico</label><input id="regCorreo" type="email" required autocomplete="email">
+<label>Contraseña</label><input id="pass1" type="password" required autocomplete="new-password">
 <ul class="req-list" id="reqList"><li id="req8">8 caracteres</li><li id="reqMay">1 Mayúscula</li><li id="reqMin">1 Minúscula</li><li id="reqEsp">1 Caracter especial @$#%&</li></ul>
-<label>*Confirma tu contraseña</label><input id="pass2" type="password" required autocomplete="new-password">
+<label>Confirma tu contraseña</label><input id="pass2" type="password" required autocomplete="new-password">
 <label style="display:flex;align-items:center;gap:8px;justify-content:center"><input type="checkbox" id="verPass" onclick="verContrasena()" style="width:18px;margin:0"> Ver contraseña</label>
-<p style="font-size:12px;opacity:.8;margin:10px 0 4px;text-align:center">Los campos marcados con * son obligatorios</p>
+<p style="font-size:12px;opacity:.8;margin:10px 0 4px;text-align:center">Todos los campos son Obligatorios</p>
 <label class="check-terminos" style="justify-content:center"><input type="checkbox" id="aceptoTerminos" required><span>Acepto términos y condiciones <b class="ver-link" onclick="abrirLegal('terminos')">Ver</b></span></label>
 <label class="check-terminos" style="justify-content:center"><input type="checkbox" id="aceptoPrivacidad" required><span>He leído aviso de privacidad <b class="ver-link" onclick="abrirLegal('privacidad')">Ver</b></span></label>
 <p style="font-size:12px;opacity:.8;text-align:center;margin:6px 0 12px">No compartiremos tus datos con terceros.</p>
 <button class="btn btn-blue" type="submit">ACTIVAR SUSCRIPCIÓN - 7 DÍAS GRATIS</button></form>
-<p class="terminos" style="text-align:center">Al activar tu suscripción aceptas que después de tus 7 días gratis se cobrarán $99 MXN al mes en automático hasta que canceles. Tu teléfono solo se usa para verificar tu cuenta por SMS.</p>
+<p class="terminos" style="text-align:center">Al activar tu suscripción aceptas que después de tus 7 días gratis se cobrará el plan que elegiste, y en automático cada mes hasta que canceles.</p>
 <div class="link">¿Ya tienes cuenta? <b onclick="show('p2-admin')">Inicia Sesión</b></div>
 </div>
 <div class="container hidden" id="p-verificacion" style="background:#0A1E3C">
