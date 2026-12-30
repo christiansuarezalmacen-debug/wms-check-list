@@ -305,7 +305,7 @@ async function confirmarCodigoVerificacion(){
   show('p-felicidades');
 }
 function irAlPanelDespuesRegistro(){ if(empresaActual){ show('p-admin-menu'); } else { show('p2-admin'); } }
-function cerrarSesion(){window.sesionActiva=false;empresaActual=null;operadorActual=null;usuarioCambiandoPin=null;navStack=['p1'];try{localStorage.removeItem('wms_sesion_operador');}catch(e){}try{localStorage.removeItem('wms_borrador');}catch(e){}cerrarMenuAdmin();show('p1')}
+  try{localStorage.setItem('wms_sesion_operador', JSON.stringify({nombre:res.data.nombre||usu, usuario:usu, empresa:emp, empresa_correo:res.data.empresa_correo||''}));}catch(e){}
 function aplicarLogo(){
   try{
     var la=document.getElementById('logoAdmin'); if(la) la.src=logoEmpresaURL;
@@ -824,7 +824,7 @@ try{if(window.location.hash==='#nueva-pass'){show('p-nueva-pass')}}catch(e){}
 try{cargarDatosGuardados();aplicarLogo();actualizarContadoresEquipos();}catch(e){}
 try{
   var sesOp=JSON.parse(localStorage.getItem('wms_sesion_operador')||'null');
-  if(sesOp && sesOp.nombre){ window.sesionActiva=true; operadorActual={nombre:sesOp.nombre, usuario:sesOp.usuario||''}; try{document.getElementById('nombreEmpresa').innerText=sesOp.nombre;}catch(e){} setTimeout(function(){ show('p4'); }, 200); }
+  if(sesOp && sesOp.nombre){ window.sesionActiva=true; operadorActual={nombre:sesOp.nombre, usuario:sesOp.usuario||'', empresa_correo:sesOp.empresa_correo||''}; try{document.getElementById('nombreEmpresa').innerText=sesOp.nombre;}catch(e){} setTimeout(function(){ show('p4'); }, 200); }
 }catch(e){}
 try{document.getElementById('btnAdmin').addEventListener('click',function(){show('p2-admin')});}catch(e){}
 try{document.getElementById('pass1').addEventListener('input', validarPass);document.getElementById('pass2').addEventListener('input', validarPass);}catch(e){}
