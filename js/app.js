@@ -259,7 +259,7 @@ async function reenviarCorreoVerificacion(){
   var m=document.getElementById('msgVerif');m.classList.remove('hidden');m.innerHTML='✅ Te reenviamos la liga a <b>'+datosPendientes.correo+'</b>. La liga anterior ya no sirve.';
 }
 async function crearEmpresaEnSupabase(datos){
-  var fila={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'pendiente',fin_prueba:null,correo_verificado:false,verificacion_token:datos.token,verificacion_expira:datos.expira,nombre_admin:datos.nombre||''};
+  var fila={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'pendiente',fin_prueba:null,correo_verificado:false,verificacion_token:datos.token,verificacion_expira:datos.expira,nombre_admin:datos.nombre||'',plan:datos.plan||localStorage.getItem('plan_elegido')||'basico_20'};
   return await supabaseClient.from('empresas').insert([fila]).select().single();
 }
 async function verificarLigaCorreo(){
@@ -402,12 +402,12 @@ async function registrar(){
   if(!supabaseClient){alert('Sin internet');return}
   var salt=generarSalt(); var pass_hash=await hashConSalt(p1, salt);
   var token=generarToken(); var expira=new Date(Date.now()+30*60*1000).toISOString();
-  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira};
+  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira,plan:localStorage.getItem('plan_elegido')||'basico_20'};
   var ya=await supabaseClient.from('empresas').select('correo,estado').eq('correo',correo).maybeSingle();
   if(ya.data && ya.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta. Por favor, inicia sesión.');show('p2-admin');return;}
   var res;
   if(ya.data){
-    res=await supabaseClient.from('empresas').update({nombre_empresa:emp,nombre_admin:nombre,telefono:telefono.slice(-10),pass:pass_hash,pass_salt:salt,verificacion_token:token,verificacion_expira:expira}).eq('correo',correo);
+    res=await supabaseClient.from('empresas').update({nombre_empresa:emp,nombre_admin:nombre,telefono:telefono.slice(-10),pass:pass_hash,pass_salt:salt,verificacion_token:token,verificacion_expira:expira,plan:datosPendientes.plan}).eq('correo',correo);
   }else{
     res=await crearEmpresaEnSupabase(datosPendientes);
   }
@@ -732,34 +732,38 @@ function exportarCSVPorMes(mes,tipo){var libro=getLibro(),hojas=(libro[mes]&&lib
 function exportarCSV(){var mes=document.getElementById('mesReporte').value||'2026-11';exportarCSVPorMes(mes,'montacargas')}
 window.listaMontacargas = JSON.parse(localStorage.getItem('wms_montacargas')||'[]');
 window.listaVehiculos = JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');
-var LIMITE_EQUIPOS = 20;
+function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:20,crecimiento_40:40,empresa_60:60,flotilla_100:100,empresarial_ilimitado:Infinity};return m[p]||20;}
+function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
+function avisoLimite(t){alert('Llegaste al límite de tu plan ('+limiteTxt()+' '+t+'). Te sugerimos ampliar tu plan.');location.href='planes.html';}
 function actualizarContadoresEquipos(){
   var totalM = window.listaMontacargas.length;
   var totalV = window.listaVehiculos.length;
-  var ids = {'contadorMontacargas':totalM+' / 20','contadorVehiculos':totalV+' / 20','totalMontacargas':totalM,'totalVehiculos':totalV,'totalAltaMontacargas':totalM,'totalAltaVehiculos':totalV};
+  var lim = limiteEquipos();
+  var ids = {'contadorMontacargas':totalM+' / '+limiteTxt(),'contadorVehiculos':totalV+' / '+limiteTxt(),'totalMontacargas':totalM,'totalVehiculos':totalV,'totalAltaMontacargas':totalM,'totalAltaVehiculos':totalV};
   for(var id in ids){ var el=document.getElementById(id); if(el) el.innerText=ids[id]; }
+  document.querySelectorAll('#p-consulta-montacargas p,#p-consulta-camiones p,#p-alta-montacargas p,#p-alta-vehiculo p').forEach(function(p){p.innerHTML=p.innerHTML.replace(/\/ (20|40|60|100|Ilimitado)/g,'/ '+limiteTxt());});
   var bM=document.getElementById('btnAgregarMontacargas');
   var bV=document.getElementById('btnAgregarVehiculo');
-  if(bM){ bM.disabled = totalM>=20; bM.style.opacity = totalM>=20?'0.5':'1'; bM.innerText = totalM>=20?'LÍMITE ALCANZADO (20 / 20)':'+ AGREGAR MONTACARGAS'; }
-  if(bV){ bV.disabled = totalV>=20; bV.style.opacity = totalV>=20?'0.5':'1'; bV.innerText = totalV>=20?'LÍMITE ALCANZADO (20 / 20)':'+ AGREGAR VEHÍCULO'; }
-  var mM=document.getElementById('msgLimiteMontacargas'); if(mM) mM.style.display = totalM>=20?'block':'none';
-  var mV=document.getElementById('msgLimiteVehiculos'); if(mV) mV.style.display = totalV>=20?'block':'none';
+  if(bM){ bM.disabled = totalM>=lim; bM.style.opacity = totalM>=lim?'0.5':'1'; bM.innerText = totalM>=lim?'LÍMITE ALCANZADO ('+limiteTxt()+' / '+limiteTxt()+')':'+ AGREGAR MONTACARGAS'; }
+  if(bV){ bV.disabled = totalV>=lim; bV.style.opacity = totalV>=lim?'0.5':'1'; bV.innerText = totalV>=lim?'LÍMITE ALCANZADO ('+limiteTxt()+' / '+limiteTxt()+')':'+ AGREGAR VEHÍCULO'; }
+  var mM=document.getElementById('msgLimiteMontacargas'); if(mM){ mM.style.display = totalM>=lim?'block':'none'; mM.innerText='Llegaste al límite de tu plan ('+limiteTxt()+' montacargas). Te sugerimos ampliar tu plan.'; }
+  var mV=document.getElementById('msgLimiteVehiculos'); if(mV){ mV.style.display = totalV>=lim?'block':'none'; mV.innerText='Llegaste al límite de tu plan ('+limiteTxt()+' vehículos). Te sugerimos ampliar tu plan.'; }
   renderListaMontacargas(); renderListaVehiculos();
 }
 function agregarMontacargas(){
-  if(window.listaMontacargas.length>=20){ alert('Se alcanzó el número máximo de montacargas registrados (20)'); return; }
+  if(window.listaMontacargas.length>=limiteEquipos()){ avisoLimite('montacargas'); return; }
   actualizarContadoresEquipos();
   try{ document.getElementById('montFecha').value = new Date().toISOString().slice(0,10); }catch(e){}
   show('p-alta-montacargas');
 }
 function agregarVehiculo(){
-  if(window.listaVehiculos.length>=20){ alert('Se alcanzó el número máximo de vehículos registrados (20)'); return; }
+  if(window.listaVehiculos.length>=limiteEquipos()){ avisoLimite('vehículos'); return; }
   actualizarContadoresEquipos();
   try{ document.getElementById('vehFecha').value = new Date().toISOString().slice(0,10); }catch(e){}
   show('p-alta-vehiculo');
 }
 function guardarMontacargas(){
-  if(window.listaMontacargas.length>=20){ alert('Se alcanzó el número máximo de montacargas registrados (20)'); return; }
+  if(window.listaMontacargas.length>=limiteEquipos()){ avisoLimite('montacargas'); return; }
   var num=document.getElementById('montNum').value.trim();
   if(!num){ alert('Por favor, ingresa el número de unidad'); return; }
   window.listaMontacargas.push({
@@ -777,7 +781,7 @@ function guardarMontacargas(){
   actualizarContadoresEquipos(); show('p-consulta-montacargas');
 }
 function guardarVehiculo(){
-  if(window.listaVehiculos.length>=20){ alert('Se alcanzó el número máximo de vehículos registrados (20)'); return; }
+  if(window.listaVehiculos.length>=limiteEquipos()){ avisoLimite('vehículos'); return; }
   var num=document.getElementById('vehNum').value.trim();
   var placas=document.getElementById('vehPlacas').value.trim();
   if(!num){ alert('Por favor, ingresa el número económico'); return; }
