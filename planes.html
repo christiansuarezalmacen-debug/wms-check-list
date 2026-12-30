@@ -59,7 +59,8 @@ document.getElementById('planes').innerHTML = PLANES.map(p => `
 
 function elegirPlan(id){
   localStorage.setItem('plan_elegido', id);
-  location.href = 'index.html#p2-admin-registro';
+  localStorage.setItem('volver_registro', '1');
+  location.href = 'index.html';
 }
 </script>
 </body>
