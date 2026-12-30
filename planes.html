@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planes</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+  body{background:#0a1628;color:#fff;padding:24px 16px 40px}
+  h1{text-align:center;font-size:26px}
+  .sub{text-align:center;color:#9fb3c8;margin:8px 0 6px}
+  .prueba{text-align:center;color:#22c55e;font-weight:bold;margin-bottom:24px}
+  .plan{background:#12233d;border:1px solid #1e3a5f;border-radius:16px;
+        padding:20px;margin-bottom:14px;position:relative}
+  .plan.destacado{border:2px solid #22c55e}
+  .etiqueta{position:absolute;top:-11px;right:16px;background:#22c55e;color:#04150a;
+            font-size:12px;font-weight:bold;padding:3px 10px;border-radius:20px}
+  .nombre{font-size:18px;font-weight:bold}
+  .precio{font-size:32px;font-weight:bold;margin:6px 0}
+  .precio span{font-size:14px;color:#9fb3c8;font-weight:normal}
+  .detalle{color:#c7d5e4;font-size:14px;line-height:1.7}
+  button{width:100%;margin-top:14px;padding:13px;border:none;border-radius:10px;
+         background:#1e3a5f;color:#fff;font-size:15px;font-weight:bold;cursor:pointer}
+  .destacado button{background:#22c55e;color:#04150a}
+  .nota{text-align:center;color:#7d93ab;font-size:12px;margin-top:18px;line-height:1.6}
+</style>
+</head>
+<body>
+  <h1>Elige tu plan</h1>
+  <p class="sub">Formatos digitales para tu flotilla</p>
+  <p class="prueba">7 días gratis en todos los planes</p>
+  <div id="planes"></div>
+  <p class="nota">El cobro lo hace Google Play. Puedes cancelar cuando quieras
+     desde tu cuenta de Google, sin cargos escondidos.</p>
+
+<script>
+const PLANES = [
+  {id:'basico_20',           nombre:'Básico',      camiones:'20',         montacargas:'20',         precio:99},
+  {id:'crecimiento_40',      nombre:'Crecimiento', camiones:'40',         montacargas:'40',         precio:169, destacado:true},
+  {id:'empresa_60',          nombre:'Empresa',     camiones:'60',         montacargas:'60',         precio:229},
+  {id:'flotilla_100',        nombre:'Flotilla',    camiones:'100',        montacargas:'100',        precio:349},
+  {id:'empresarial_ilimitado',nombre:'Empresarial',camiones:'Ilimitados', montacargas:'Ilimitados', precio:499},
+];
+
+document.getElementById('planes').innerHTML = PLANES.map(p => `
+  <div class="plan ${p.destacado ? 'destacado' : ''}">
+    ${p.destacado ? '<div class="etiqueta">MÁS ELEGIDO</div>' : ''}
+    <div class="nombre">${p.nombre}</div>
+    <div class="precio">$${p.precio} <span>MXN / mes</span></div>
+    <div class="detalle">
+      🚛 ${p.camiones} camiones<br>
+      🏗️ ${p.montacargas} montacargas<br>
+      📋 Formatos e historial por 60 días<br>
+      📄 Descarga en PDF y Excel
+    </div>
+    <button onclick="elegirPlan('${p.id}')">Empezar 7 días gratis</button>
+  </div>
+`).join('');
+
+function elegirPlan(id){
+  // Aquí va la conexión con Google Play cuando pagues la consola
+  alert('Plan elegido: ' + id + '\nPronto se activa el pago con Google Play.');
+}
+</script>
+</body>
+</html>
