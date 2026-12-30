@@ -93,7 +93,7 @@
 <form onsubmit="event.preventDefault();iniciarSesion()">
 <label>Tu Correo</label><input id="loginCorreo" type="email" placeholder="" required autocomplete="email">
 <label>Tu Contraseña</label>
-<div style="position:relative;max-width:430px;margin:0 auto">
+<div style="position:relative">
 <input id="loginPass" type="password" placeholder="" required autocomplete="current-password" style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('loginPass', this)">Ver</button>
 </div>
@@ -182,7 +182,7 @@
 <label>Nombre de la empresa</label><input id="opEmpresa" name="organization" required autocomplete="organization">
 <label>Tu usuario</label><input id="opUsuario" name="username" required autocomplete="username">
 <label>Tu PIN de 4 dígitos</label>
-<div style="position:relative;max-width:430px;margin:0 auto">
+<div style="position:relative">
 <input id="opPass" name="password" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required autocomplete="current-password" style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('opPass', this)">Ver</button>
 </div>
@@ -194,12 +194,12 @@
 <div class="saludo"><h2 id="tituloCambiarPin">Crea tu PIN nuevo</h2><p id="textoCambiarPin">Por favor, actualiza tu PIN temporal, crea uno nuevo de 4 dígitos y por favor, no lo compartas con nadie.</p></div>
 <form onsubmit="event.preventDefault();guardarNuevoPin()">
 <label>PIN nuevo de 4 dígitos</label>
-<div style="position:relative;max-width:430px;margin:0 auto">
+<div style="position:relative">
 <input id="nuevoPin1" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('nuevoPin1', this)">Ver</button>
 </div>
 <label>Repite tu PIN nuevo</label>
-<div style="position:relative;max-width:430px;margin:0 auto">
+<div style="position:relative">
 <input id="nuevoPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" required style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('nuevoPin2', this)">Ver</button>
 </div>
@@ -256,7 +256,7 @@
 <p id="msgUsuarioDisponible" class="cuadrito-verde">✅ Usuario disponible</p>
 <p id="msgUsuarioOcupado" class="cuadrito-rojo">⚠️ No puedes tener dos usuarios con el mismo nombre<br>No puedes tener dos usuarios escritos igual</p>
 <label>PIN temporal de 4 dígitos</label>
-<div style="position:relative;max-width:430px;margin:0 auto">
+<div style="position:relative">
 <input id="empPass" type="password" inputmode="numeric" maxlength="4" style="padding-right:62px">
 <button type="button" class="btn-ver-pass" onclick="verOjito('empPass', this)">Ver</button>
 </div>
