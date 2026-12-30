@@ -65,6 +65,12 @@
   /* ===== VER / OCULTAR CONTRASEÑA - EMPRESARIAL ===== */
   .btn-ver-pass { position:absolute !important; right:8px !important; top:50% !important; transform:translateY(-50%) !important; background:none !important; border:none !important; color:#2563EB !important; font-size:12px !important; font-weight:800 !important; cursor:pointer !important; padding:6px 4px !important; letter-spacing:.3px !important; }
 </style>
+  <script>
+if(localStorage.getItem('volver_registro') === '1'){
+  document.documentElement.style.background = '#0A1E3C';
+  document.documentElement.style.visibility = 'hidden';
+}
+</script>
 </head>
 <body>
 <div class="container" id="p1">
@@ -571,14 +577,17 @@ function actualizarPrecioPlan(){
   actualizarPrecioPlan();
   var r = document.getElementById('planResumen');
   if(r && s){ r.textContent = s.options[s.selectedIndex].textContent; }
-  if(localStorage.getItem('volver_registro') === '1'){
+    if(localStorage.getItem('volver_registro') === '1'){
     localStorage.removeItem('volver_registro');
-    [100, 500, 1200].forEach(function(t){
+    [50, 250, 500].forEach(function(t){
       setTimeout(function(){
         if(typeof show === 'function'){ show('p2-admin-registro'); }
         actualizarPrecioPlan();
       }, t);
     });
+    setTimeout(function(){
+      document.documentElement.style.visibility = 'visible';
+    }, 600);
   }
 })();
 </script>
