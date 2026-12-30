@@ -571,8 +571,14 @@ function actualizarPrecioPlan(){
   actualizarPrecioPlan();
   var r = document.getElementById('planResumen');
   if(r && s){ r.textContent = s.options[s.selectedIndex].textContent; }
-  if(location.hash === '#registro' && typeof show === 'function'){
-    show('p2-admin-registro');
+  if(localStorage.getItem('volver_registro') === '1'){
+    localStorage.removeItem('volver_registro');
+    [100, 500, 1200].forEach(function(t){
+      setTimeout(function(){
+        if(typeof show === 'function'){ show('p2-admin-registro'); }
+        actualizarPrecioPlan();
+      }, t);
+    });
   }
 })();
 </script>
