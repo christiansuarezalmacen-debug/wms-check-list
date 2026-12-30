@@ -88,8 +88,19 @@
 </div>
 <div class="container hidden" id="p2-admin-registro" style="background:#0A1E3C">
 <div class="top"><span onclick="show('p2-admin')" style="cursor:pointer">←</span><b>Activar Suscripción</b><span></span></div>
-<div class="precio"><b>7 DÍAS GRATIS</b><span>Después $99 / mes • Cancela cuando quieras</span><span>Usuarios ilimitados</span></div>
-<form onsubmit="event.preventDefault();registrar()">
+<div class="precio">
+  <b>7 DÍAS GRATIS</b>
+  <span id="precioPlan">Después $99 / mes • Cancela cuando quieras</span>
+  <span id="detallePlan">20 camiones • 20 montacargas</span>
+</div>
+<label>Elige tu plan</label>
+<select id="planElegido" onchange="actualizarPrecioPlan()" style="width:100%;padding:16px;border-radius:14px;border:1px solid #334155;background:#132A4D;color:#fff;margin-bottom:14px;font-size:15px">
+  <option value="basico_20">Básico — 20 y 20 — $99/mes</option>
+  <option value="crecimiento_40">Crecimiento — 40 y 40 — $169/mes</option>
+  <option value="empresa_60">Empresa — 60 y 60 — $229/mes</option>
+  <option value="flotilla_100">Flotilla — 100 y 100 — $349/mes</option>
+  <option value="empresarial_ilimitado">Empresarial — Ilimitados — $499/mes</option>
+</select><form onsubmit="event.preventDefault();registrar()">
 <label>*Nombre de la empresa</label><input id="empresa" required autocomplete="organization" placeholder="Ej. Industrias Suarez" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
 <p id="msgEmpresaDisponible" class="cuadrito-verde">✅ Empresa disponible</p>
 <p id="msgEmpresaOcupada" class="cuadrito-rojo">⚠️ Esa empresa ya existe, selecciona otro nombre</p>
@@ -529,6 +540,24 @@ function verOjito(id, btn){
   const mostrar = input.type === 'password';
   input.type = mostrar ? 'text' : 'password';
   if(btn) btn.textContent = mostrar ? 'Ocultar' : 'Ver';
+}
+</script>
+  <script>
+const PLANES = {
+  basico_20:            {precio:99,  detalle:'20 camiones • 20 montacargas'},
+  crecimiento_40:       {precio:169, detalle:'40 camiones • 40 montacargas'},
+  empresa_60:           {precio:229, detalle:'60 camiones • 60 montacargas'},
+  flotilla_100:         {precio:349, detalle:'100 camiones • 100 montacargas'},
+  empresarial_ilimitado:{precio:499, detalle:'Camiones y montacargas ilimitados'}
+};
+function actualizarPrecioPlan(){
+  const p = PLANES[document.getElementById('planElegido').value];
+  document.getElementById('precioPlan').innerText =
+    'Después $' + p.precio + ' / mes • Cancela cuando quieras';
+  document.getElementById('detallePlan').innerText = p.detalle;
+  document.querySelector('#p2-admin-registro .terminos').innerText =
+    'Al activar tu suscripción aceptas que después de tus 7 días gratis se cobrarán $' +
+    p.precio + ' MXN al mes en automático hasta que canceles. Tu teléfono solo se usa para verificar tu cuenta por SMS.';
 }
 </script>
 </body>
