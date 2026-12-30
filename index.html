@@ -171,8 +171,8 @@
 <div class="container hidden" id="p-suscripcion" style="background:#0A1E3C">
 <div class="top"><span onclick="show('p1')" style="cursor:pointer">←</span><b>Suscripción</b><span></span></div>
 <div class="saludo"><h2>Se acabaron tus 7 días gratis 😔</h2><p>Activa tu suscripción</p></div>
-<div class="precio"><b>$169 / MES</b><span>Usuarios ilimitados • Cancela cuando quieras</span></div>
-<button class="btn btn-yellow" onclick="activarSuscripcionGoogle()">ACTIVAR SUSCRIPCIÓN - $169 / MES</button>
+<div class="precio"><b id="precioBloqueo">$169 / MES</b><span id="detalleBloqueo">Usuarios ilimitados • Cancela cuando quieras</span></div>
+<button class="btn btn-yellow" id="btnBloqueo" onclick="activarSuscripcionGoogle()">ACTIVAR SUSCRIPCIÓN - $169 / MES</button>
 <button class="btn btn-outline" onclick="show('p1')">Regresar</button>
 </div>
 <div class="container hidden operador-centrado" id="p2-operador" style="background:#0A1E3C">
@@ -580,7 +580,7 @@ function actualizarPrecioPlan(){
     p.precio + ' MXN al mes en automático hasta que canceles. Tu teléfono solo se usa para verificar tu cuenta por SMS.';
 }
     (function(){
-  var s = document.getElementById('planElegido');
+  function actualizarPrecioBloqueo(){var plan=(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'crecimiento_40';var p=PLANES[plan]||PLANES.crecimiento_40;document.getElementById('precioBloqueo').innerText='$'+p.precio+' / MES';document.getElementById('detalleBloqueo').innerText=p.detalle+' • Cancela cuando quieras';document.getElementById('btnBloqueo').innerText='ACTIVAR SUSCRIPCIÓN - $'+p.precio+' / MES';} if(typeof show==='function'&&!window._showOriginal){window._showOriginal=show;show=function(id){if(id==='p-suscripcion')actualizarPrecioBloqueo();window._showOriginal(id);};} var s = document.getElementById('planElegido');
   var g = localStorage.getItem('plan_elegido');
   if(s && g){ s.value = g; }
   actualizarPrecioPlan();
