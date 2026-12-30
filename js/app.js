@@ -1318,3 +1318,7 @@ function actualizarRemisiones(){
   var hidden = document.getElementById('rRemisiones');
   if(hidden) hidden.value = vals.join(', ');
 }
+var firmaData=null,firmando=false;
+function actualizarBotonFirma(){var b=document.getElementById('btnGuardarChecklist'),m=document.getElementById('msgFirma');if(b){b.disabled=!firmaData;b.style.opacity=firmaData?'1':'0.45';}if(m){m.textContent=firmaData?'✅ Firmado':'⚠️ Falta firmar';m.style.color=firmaData?'#16A34A':'#DC2626';}}
+function limpiarFirma(){var c=document.getElementById('firmaCanvas');if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);firmaData=null;actualizarBotonFirma();}
+(function(){var c=document.getElementById('firmaCanvas');if(!c)return;var ctx=c.getContext('2d');ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#000';function pos(e){var r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height};}c.addEventListener('pointerdown',function(e){e.preventDefault();firmando=true;var p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y);try{c.setPointerCapture(e.pointerId);}catch(err){}});c.addEventListener('pointermove',function(e){if(!firmando)return;e.preventDefault();var p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke();firmaData=c.toDataURL('image/png');actualizarBotonFirma();});c.addEventListener('pointerup',function(){firmando=false;});c.addEventListener('pointercancel',function(){firmando=false;});actualizarBotonFirma();})();
