@@ -386,7 +386,7 @@ function tomarFotoHD(){
   }catch(e){alert('No se pudo tomar la foto: '+e.message);}
 }
 function cargarDatosGuardados(){try{var op=JSON.parse(localStorage.getItem('wms_op_login')||'null');if(op){document.getElementById('opEmpresa').value=op.empresa||'';document.getElementById('opUsuario').value=op.usuario||'';}}catch(e){}try{var ad=JSON.parse(localStorage.getItem('wms_admin_login')||'null');if(ad){document.getElementById('loginCorreo').value=ad.correo||'';}}catch(e){}}
-function mostrarPrueba(){if(!empresaActual)return;try{document.getElementById('estadoEmpresa').innerText=empresaActual.estado||'prueba';var fin=new Date(empresaActual.fin_prueba);var dias=Math.ceil((fin-new Date())/(1000*60*60*24));document.getElementById('diasPrueba').innerText=empresaActual.estado==='activo'?'Suscripción activa - $99 / mes':dias>0?'Te quedan '+dias+' días gratis, después $99 / mes':'Tu prueba terminó';}catch(e){}}
+function mostrarPrueba(){if(!empresaActual)return;try{document.getElementById('estadoEmpresa').innerText=empresaActual.estado||'prueba';var fin=new Date(empresaActual.fin_prueba);var dias=Math.ceil((fin-new Date())/(1000*60*60*24));document.getElementById('diasPrueba').innerText=empresaActual.estado==='activo'?'Suscripción activa - $'+precioPlan()+' / mes':dias>0?'Te quedan '+dias+' días gratis, después $'+precioPlan()+' / mes':'Tu prueba terminó';}catch(e){}}
 function soloDigitos(t){return (t||'').replace(/\D/g,'');}
 function enmascararTelefono(tel){var d=soloDigitos(tel);if(d.length>=10) d=d.slice(-10);if(d.length<2) return '+52 *******--';return '+52 *******' + d.slice(-2);}
 function esPinValido(pin){if(!/^\d{4}$/.test(pin)) return false;if(['0000','1111','1234','4321','9999','0001'].indexOf(pin)>=0) return false;return true;}
@@ -733,7 +733,7 @@ function exportarCSV(){var mes=document.getElementById('mesReporte').value||'202
 window.listaMontacargas = JSON.parse(localStorage.getItem('wms_montacargas')||'[]');
 window.listaVehiculos = JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');
 function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:20,crecimiento_40:40,empresa_60:60,flotilla_100:100,empresarial_ilimitado:Infinity};return m[p]||20;}
-function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
+function precioPlan(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:99,crecimiento_40:169,empresa_60:229,flotilla_100:349,empresarial_ilimitado:499};return m[p]||99;} function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
 function avisoLimite(t){alert('Llegaste al límite de tu plan ('+limiteTxt()+' '+t+'). Te sugerimos ampliar tu plan.');location.href='planes.html';}
 function actualizarContadoresEquipos(){
   var totalM = window.listaMontacargas.length;
