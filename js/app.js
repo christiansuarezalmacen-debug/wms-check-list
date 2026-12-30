@@ -305,7 +305,7 @@ async function confirmarCodigoVerificacion(){
   show('p-felicidades');
 }
 function irAlPanelDespuesRegistro(){ if(empresaActual){ show('p-admin-menu'); } else { show('p2-admin'); } }
-  try{localStorage.setItem('wms_sesion_operador', JSON.stringify({nombre:res.data.nombre||usu, usuario:usu, empresa:emp, empresa_correo:res.data.empresa_correo||''}));}catch(e){}
+function cerrarSesion(){window.sesionActiva=false;empresaActual=null;operadorActual=null;usuarioCambiandoPin=null;navStack=['p1'];try{localStorage.removeItem('wms_sesion_operador');}catch(e){}try{localStorage.removeItem('wms_borrador');}catch(e){}try{document.getElementById('opPass').value='';}catch(e){}try{cerrarMenuAdmin();}catch(e){}show('p1');}
 function aplicarLogo(){
   try{
     var la=document.getElementById('logoAdmin'); if(la) la.src=logoEmpresaURL;
