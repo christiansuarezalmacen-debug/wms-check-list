@@ -93,19 +93,19 @@
   <span id="precioPlan">Después $99 / mes • Cancela cuando quieras</span>
   <span id="detallePlan">20 camiones • 20 montacargas</span>
 </div>
-<label>Tu plan</label>
-<div id="planResumen" style="text-align:center;font-weight:800;margin-bottom:10px">Básico — 20 y 20 — $99/mes</div>
 <button type="button" onclick="location.href='planes.html'"
-  style="width:100%;max-width:430px;display:block;margin:0 auto 14px;padding:15px;border-radius:999px;border:none;background:linear-gradient(180deg,#FDE68A,#F59E0B);color:#451A03;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 16px rgba(245,158,11,.35)">
+  style="width:100%;max-width:430px;display:block;margin:14px auto;padding:15px;border-radius:999px;border:none;background:linear-gradient(180deg,#FDE68A,#F59E0B);color:#451A03;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 16px rgba(245,158,11,.35)">
   VER PLANES&nbsp;&nbsp;›
 </button>
-<select id="planElegido" onchange="actualizarPrecioPlan()" style="display:none">
+<div style="display:none">
+<select id="planElegido" onchange="actualizarPrecioPlan()">
   <option value="basico_20">Básico — 20 y 20 — $99/mes</option>
   <option value="crecimiento_40">Crecimiento — 40 y 40 — $169/mes</option>
   <option value="empresa_60">Empresa — 60 y 60 — $229/mes</option>
   <option value="flotilla_100">Flotilla — 100 y 100 — $349/mes</option>
   <option value="empresarial_ilimitado">Empresarial — Ilimitados — $499/mes</option>
-</select><form onsubmit="event.preventDefault();registrar()">
+</select>
+</div><form onsubmit="event.preventDefault();registrar()">
 <label>*Nombre de la empresa</label><input id="empresa" required autocomplete="organization" placeholder="Ej. Industrias Suarez" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
 <p id="msgEmpresaDisponible" class="cuadrito-verde">✅ Empresa disponible</p>
 <p id="msgEmpresaOcupada" class="cuadrito-rojo">⚠️ Esa empresa ya existe, selecciona otro nombre</p>
