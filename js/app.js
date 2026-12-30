@@ -428,7 +428,7 @@ async function iniciarSesion(){
   if(hashIntento!==res.data.pass){alert('Correo o contraseña incorrectos.');return}
     if(res.data.estado==='pendiente'){datosPendientes={correo:res.data.correo,nombre:res.data.nombre_admin||''};try{localStorage.setItem('wms_pendiente',JSON.stringify(datosPendientes));}catch(e){}document.getElementById('textoVerificacion').innerText='Tu cuenta sigue pendiente. Te enviamos una liga a '+res.data.correo;show('p-verificacion');return;}
   var fin=new Date(res.data.fin_prueba);
-  if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $169 / mes.');show('p-suscripcion');return}
+  if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $'+((PLANES[empresaActual.plan]||PLANES.crecimiento_40).precio)+' / mes.');show('p-suscripcion');return}
   try{localStorage.setItem('wms_admin_login',JSON.stringify({correo:correo}))}catch(e){}
   empresaActual=res.data;window.sesionActiva=true;
   var nomAdmin = res.data.nombre_admin || '';
