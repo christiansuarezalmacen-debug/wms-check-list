@@ -58,8 +58,8 @@ document.getElementById('planes').innerHTML = PLANES.map(p => `
 `).join('');
 
 function elegirPlan(id){
-  // Aquí va la conexión con Google Play cuando pagues la consola
-  alert('Plan elegido: ' + id + '\nPronto se activa el pago con Google Play.');
+  localStorage.setItem('plan_elegido', id);
+  location.href = 'index.html#registro';
 }
 </script>
 </body>
