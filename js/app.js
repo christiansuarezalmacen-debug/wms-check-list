@@ -1447,3 +1447,91 @@ try{
     return _showOriginal(id, push);
   };
 }catch(e){}
+// ===== PARCHE 2: TICKETS DE MANTENIMIENTO =====
+var ticketsNuevosAntes=-1;
+function pitarTickets(){
+  try{var ctx=new (window.AudioContext||window.webkitAudioContext)();
+  [0,350,700].forEach(function(d){var o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.frequency.value=880;g.gain.value=.15;o.start(ctx.currentTime+d/1000);o.stop(ctx.currentTime+d/1000+.25);});}catch(e){}
+}
+async function contarTickets(pitar){
+  try{
+    if(!supabaseClient||!empresaActual||!empresaActual.correo)return;
+    var r=await supabaseClient.from('tickets_mantenimiento').select('id').eq('empresa_correo',empresaActual.correo).eq('estado','Nuevo');
+    if(r.error)return;
+    var n=(r.data||[]).length;
+    var b=document.getElementById('badgeTickets');
+    if(b){b.textContent=n;b.style.display=n?'inline-block':'none';}
+    if(pitar&&ticketsNuevosAntes>=0&&n>ticketsNuevosAntes)pitarTickets();
+    ticketsNuevosAntes=n;
+  }catch(e){}
+}
+setInterval(function(){contarTickets(true);},15000);
+
+function inyectarBotonTickets(){
+  if(document.getElementById('btnTickets'))return;
+  var btns=document.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent.indexOf('Ver Usuarios')>=0){
+      var b=document.createElement('button');
+      b.id='btnTickets';b.className=btns[i].className;
+      b.innerHTML='🔔 Tickets de Mantenimiento <span id="badgeTickets" style="display:none;background:#EF4444;color:#fff;border-radius:999px;padding:2px 9px;font-size:13px;font-weight:900">0</span><br><small style="font-weight:400;opacity:.75">Fallas reportadas en checklist</small>';
+      b.onclick=abrirTickets;
+      btns[i].parentNode.insertBefore(b,btns[i].nextSibling);
+      contarTickets(false);
+      break;
+    }
+  }
+}
+setInterval(inyectarBotonTickets,1000);
+
+async function abrirTickets(){
+  try{cerrarMenuAdmin();}catch(e){}
+  var old=document.getElementById('pantallaTickets');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaTickets';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  d.innerHTML='<div style="max-width:480px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:14px 0 4px">🔔 Tickets de Mantenimiento</h2><p style="opacity:.85;margin-bottom:16px">Fallas reportadas en checklist</p><div id="listaTickets">Cargando…</div></div>';
+  document.body.appendChild(d);
+  var r=await supabaseClient.from('tickets_mantenimiento').select('*').eq('empresa_correo',empresaActual.correo).order('creado_en',{ascending:false}).limit(100);
+  var cont=document.getElementById('listaTickets');
+  if(r.error){cont.textContent='Error: '+r.error.message;return;}
+  if(!r.data.length){cont.innerHTML='<div style="background:#132A4D;border-radius:16px;padding:18px">✅ Sin tickets. Todo en buen estado.</div>';return;}
+  cont.innerHTML=r.data.map(function(t){
+    var fallas=(t.fallas||[]).map(function(f){return '<li>❌ '+(f.punto||f)+'</li>';}).join('');
+    var fotos=(t.fotos||[]).map(function(f){return '<img src="'+f+'" style="width:100%;border-radius:12px;margin-top:10px">';}).join('');
+    var color=t.estado==='Nuevo'?'#EF4444':t.estado==='En proceso'?'#F59E0B':'#10B981';
+    return '<div style="background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-bottom:12px"><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+color+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><div style="opacity:.85;font-size:14px;margin-top:6px">'+(t.fecha||'')+' · '+(t.operador||'')+' · Turno '+(t.turno||'')+'</div><ul style="margin:10px 0 0 18px">'+fallas+'</ul>'+(t.comentario?'<p style="margin-top:10px">💬 '+t.comentario+'</p>':'')+fotos+'<div style="display:flex;gap:8px;margin-top:14px"><button onclick="cambiarEstadoTicket('+t.id+',\'En proceso\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#FBBF24;font-weight:800">En proceso</button><button onclick="cambiarEstadoTicket('+t.id+',\'Resuelto\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#10B981;color:#fff;font-weight:800">Resuelto ✅</button></div></div>';
+  }).join('');
+}
+async function cambiarEstadoTicket(id,estado){
+  var r=await supabaseClient.from('tickets_mantenimiento').update({estado:estado}).eq('id',id);
+  if(r.error){alert('Error: '+r.error.message);return;}
+  contarTickets(false);abrirTickets();
+}
+
+// Al guardar checklist con MAL ESTADO, crear ticket solo
+try{
+  var _guardarOriginal=guardarChecklist;
+  guardarChecklist=async function(){
+    var fallas=[];
+    try{puntosVisibles().forEach(function(item,i){var s=document.querySelector('input[name="chk'+i+'"]:checked');if(s&&s.value==='MAL ESTADO')fallas.push({punto:item,estado:s.value});});}catch(e){}
+    var esCamion=(typeof tipoChecklistActual!=='undefined'&&tipoChecklistActual==='camiones');
+    var datos={
+      empresa_correo:(typeof operadorActual!=='undefined'&&operadorActual&&operadorActual.empresa_correo)||(empresaActual&&empresaActual.correo)||null,
+      fecha:esCamion?document.getElementById('vFecha').value:document.getElementById('mFecha').value,
+      operador:esCamion?document.getElementById('vOperador').value:document.getElementById('mOperador').value,
+      turno:esCamion?document.getElementById('vTurno').value:document.getElementById('mTurno').value,
+      tipo:esCamion?'Vehículo':'Montacargas',
+      unidad:esCamion?document.getElementById('vNumEconomico').value:document.getElementById('mUnidad').value,
+      fallas:fallas,
+      comentario:document.getElementById('comentarioFinal').value||'',
+      fotos:(typeof fotosFinalesArr!=='undefined'?fotosFinalesArr.slice():[]),
+      estado:'Nuevo'
+    };
+    await _guardarOriginal();
+    if(fallas.length&&supabaseClient){
+      var r=await supabaseClient.from('tickets_mantenimiento').insert([datos]);
+      if(r.error)alert('Checklist guardado, pero no se creó el ticket: '+r.error.message);
+      else alert('🔔 Se creó ticket de mantenimiento con '+fallas.length+' falla(s)');
+    }
+  };
+}catch(e){}
