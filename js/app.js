@@ -1975,7 +1975,7 @@ function ampliarFoto(src){
   document.body.appendChild(d);
 }
 function esFotoBitacora(v){
-  return typeof v==='string'&&(v.indexOf('data:')===0||v.indexOf('http')===0);
+  return typeof v==='string'&&v.length>500&&v.indexOf('base64')>0;
 }
 var _htmlBonito201=htmlRegistroBonito;
 htmlRegistroBonito=function(r){
