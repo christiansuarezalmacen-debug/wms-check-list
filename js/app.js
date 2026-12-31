@@ -1556,3 +1556,17 @@ setInterval(function(){
     if(s)s.style.fontSize='14px';
   }
 },500);
+// ===== PARCHE 3: UNA SOLA PANTALLA A LA VEZ =====
+try{
+  var _showAnterior=show;
+  show=function(id,push){
+    var r=_showAnterior(id,push);
+    document.querySelectorAll('[id^="p-"],[id^="p2-"],#p1,#p4').forEach(function(el){
+      if(el.id!==id)el.classList.add('hidden');
+    });
+    var destino=document.getElementById(id);
+    if(destino)destino.classList.remove('hidden');
+    window.scrollTo(0,0);
+    return r;
+  };
+}catch(e){}
