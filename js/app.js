@@ -1,6 +1,13 @@
 // ===== WMS - LOGICA =====
 var SMS_ACTIVO = false;
 var navStack=['p1'];
+function actualizarBadgePlan(){
+  var b=document.getElementById('badgePlan'); if(!b) return;
+  var plan=(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'';
+  var nombres={basico_20:'⭐ PLAN BÁSICO · 20',crecimiento_40:'⭐ PLAN CRECIMIENTO · 40',empresa_60:'⭐ PLAN EMPRESA · 60',flotilla_100:'⭐ PLAN FLOTILLA · 100',empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
+  if(nombres[plan]) b.textContent=nombres[plan];
+}
+setInterval(actualizarBadgePlan,800);
 function show(id, push){
   try{
     if(push===undefined) push=true;
