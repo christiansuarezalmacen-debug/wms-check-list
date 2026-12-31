@@ -1822,3 +1822,35 @@ setInterval(function(){
     }
   });
 },600);
+// ===== PARCHE 15: DATOS BLOQUEADO + FIN DE RUTA + LIMPIAR TODO =====
+botonesBloque=function(raiz){
+  return [...raiz.querySelectorAll('button')].filter(function(b){
+    return ['GUARDAR SALIDA','GUARDAR LLEGADA','GUARDAR SALIDA CLIENTE','GUARDAR DESCARGA','GUARDAR REGRESO','GUARDAR FIN DE RUTA','🔒 CERRADO'].some(function(t){return b.textContent.indexOf(t)>=0;});
+  });
+};
+setInterval(function(){
+  document.querySelectorAll('*').forEach(function(e){
+    if(e.children.length===0&&e.textContent.trim()==='Regreso al Almacén')e.textContent='Fin de Ruta';
+    if(e.children.length===0&&e.textContent.trim()==='GUARDAR REGRESO')e.textContent='GUARDAR FIN DE RUTA';
+  });
+  var raiz=(typeof camposBitacora==='function')?camposBitacora():null;
+  if(!raiz||raiz.offsetParent===null)return;
+  var botones=botonesBloque(raiz);
+  var datos=[...raiz.querySelectorAll('div')].find(function(d){return d.textContent.indexOf('DATOS DE LA RUTA')>=0&&d.querySelector('input,select');});
+  if(datos&&botones[0]){
+    var cerrado=botones[0].dataset.cerrado==='1';
+    datos.style.opacity=cerrado?'0.45':'';
+    datos.style.filter=cerrado?'grayscale(1)':'';
+    datos.querySelectorAll('input,select,textarea,button').forEach(function(e){if(cerrado)e.disabled=true;});
+  }
+},500);
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');
+  if(!b||b.textContent.indexOf('REINICIAR BITÁCORA')<0)return;
+  ev.stopPropagation();ev.preventDefault();
+  if(!confirm('¿Limpiar todo? Se borran datos, remisiones y operador.'))return;
+  localStorage.removeItem('borradorBitacora');
+  Object.keys(localStorage).forEach(function(k){if(/bitacora|remision/i.test(k))localStorage.removeItem(k);});
+  document.querySelectorAll('input,select,textarea').forEach(function(e){e.value='';});
+  location.reload();
+},true);
