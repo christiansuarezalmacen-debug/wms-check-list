@@ -1940,3 +1940,29 @@ htmlRegistroBonito=function(r){
   return '<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2><p style="opacity:.8;margin-bottom:14px">Unidad '+(r.unidad||'')+' · '+(r.operador||'')+' · '+(r.fecha||'')+' '+(r.hora||'')+'</p>'+
     Object.keys(r).map(function(k){return bonito(k,r[k]);}).join('');
 };
+// ===== PARCHE 18: BITACORA COMPLETA AL CONSULTARLA =====
+var _htmlBonitoAnterior=htmlRegistroBonito;
+htmlRegistroBonito=function(r){
+  if(typeof descTipo==='undefined'||descTipo!=='bitacora')return _htmlBonitoAnterior(r);
+  function bonito(clave,valor){
+    if(valor===null||valor===undefined||valor===''||clave==='id'||clave==='empresa_correo')return '';
+    var etiqueta=clave.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+    if(typeof valor==='string'&&(valor.indexOf('data:image')===0||/\.(jpg|jpeg|png|webp)/i.test(valor)))
+      return '<div style="margin:10px 0"><b>'+etiqueta+'</b><br><img src="'+valor+'" style="width:100%;border-radius:12px;margin-top:6px"></div>';
+    if(Array.isArray(valor)){
+      if(!valor.length)return '';
+      var items=valor.map(function(v){
+        if(typeof v==='string'&&(v.indexOf('data:image')===0||/\.(jpg|jpeg|png|webp)/i.test(v)))
+          return '<img src="'+v+'" style="width:100%;border-radius:12px;margin:6px 0">';
+        if(typeof v==='object')return '<li>'+Object.keys(v).map(function(k){return bonito(k,v[k]);}).join('')+'</li>';
+        return '<li>'+v+'</li>';
+      }).join('');
+      return '<div style="margin:10px 0"><b>'+etiqueta+'</b><ul style="margin:6px 0 0 18px">'+items+'</ul></div>';
+    }
+    if(typeof valor==='object')
+      return '<div style="margin:10px 0"><b>'+etiqueta+'</b>'+Object.keys(valor).map(function(k){return bonito(k,valor[k]);}).join('')+'</div>';
+    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E2E8F0"><span style="opacity:.75">'+etiqueta+'</span><b style="text-align:right">'+valor+'</b></div>';
+  }
+  return '<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2><p style="opacity:.8;margin-bottom:14px">Unidad '+(r.unidad||'')+' · '+(r.operador||'')+' · '+(r.fecha||'')+' '+(r.hora||'')+'</p>'+
+    Object.keys(r).map(function(k){return bonito(k,r[k]);}).join('');
+};
