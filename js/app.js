@@ -1661,3 +1661,31 @@ try{
     }
   };
 }catch(e){}
+// ===== PARCHE 8: TICKETS MINIMIZADOS, UNO POR UNO =====
+var _ticketsLista=[];
+async function abrirTickets(){
+  try{cerrarMenuAdmin();}catch(e){}
+  var r=await supabaseClient.from('tickets_mantenimiento').select('*').eq('empresa_correo',empresaActual.correo).order('creado_en',{ascending:false}).limit(100);
+  if(r.error){alert('Error: '+r.error.message);return;}
+  _ticketsLista=r.data||[];
+  pintarListaTickets();
+}
+function colorEstadoTicket(e){return e==='Nuevo'?'#EF4444':e==='En proceso'?'#F59E0B':'#10B981';}
+function pintarListaTickets(){
+  var old=document.getElementById('pantallaTickets');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaTickets';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_ticketsLista.length?_ticketsLista.map(function(t,i){
+    return '<button onclick="abrirTicket('+i+')" style="width:100%;text-align:left;background:#132A4D;color:#fff;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-bottom:10px;font-size:15px"><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><br><span style="opacity:.85">'+(t.fecha||'')+' · '+(t.operador||'')+' · Turno '+(t.turno||'')+'</span><br><span style="color:#FCA5A5;font-weight:800">❌ '+(t.fallas||[]).length+' falla(s)</span></button>';
+  }).join(''):'<div style="background:#132A4D;border-radius:16px;padding:18px">✅ Sin tickets. Todo en buen estado.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 4px">🔔 Tickets de Mantenimiento</h2><p style="opacity:.85;margin-bottom:16px">Elige un ticket pa verlo</p>'+lista+'</div>';
+  document.body.appendChild(d);
+}
+function abrirTicket(i){
+  var t=_ticketsLista[i];
+  var d=document.getElementById('pantallaTickets');
+  var fallas=(t.fallas||[]).map(function(f){return '<li>❌ '+(f.punto||f)+'</li>';}).join('');
+  var fotos=(t.fotos||[]).map(function(f){return '<img src="'+f+'" style="width:100%;border-radius:12px;margin-top:10px">';}).join('');
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="pintarListaTickets()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver a la lista</button><div style="background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-top:14px"><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><div style="opacity:.85;font-size:14px;margin-top:6px">'+(t.fecha||'')+' · '+(t.operador||'')+' · Turno '+(t.turno||'')+'</div><ul style="margin:10px 0 0 18px">'+fallas+'</ul>'+(t.comentario?'<p style="margin-top:10px">💬 '+t.comentario+'</p>':'')+fotos+'<div style="display:flex;gap:8px;margin-top:14px"><button onclick="cambiarEstadoTicket('+t.id+',\'En proceso\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#FBBF24;font-weight:800">En proceso</button><button onclick="cambiarEstadoTicket('+t.id+',\'Resuelto\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#10B981;color:#fff;font-weight:800">Resuelto ✅</button></div></div></div>';
+  d.scrollTop=0;
+}
