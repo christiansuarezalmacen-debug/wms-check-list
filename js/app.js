@@ -2673,3 +2673,24 @@ async function limpieza7Dias(){
   }
 }
 setTimeout(limpieza7Dias,4000);
+// ===== PARCHE 46: BOTE ROJO EN TICKETS =====
+_tablasBuzon.tickets=['tickets_mantenimiento','tickets'];
+
+async function eliminarTicketBuzon(i){
+  if(!confirm('¿Deseas eliminar este ticket?'))return;
+  var t=_ticketsLista[i];
+  await borrarEnServidor('tickets',t&&t.id);
+  _ticketsLista.splice(i,1);
+  pintarListaTickets();
+}
+
+pintarListaTickets=function(){
+  var old=document.getElementById('pantallaTickets');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaTickets';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_ticketsLista.length?_ticketsLista.map(function(t,i){
+    return '<div onclick="abrirTicket('+i+')" style="display:flex;justify-content:space-between;align-items:center;background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer"><div><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><br><span style="opacity:.85">'+(t.fecha||'')+' · '+(t.operador||'')+'</span><br><span style="color:#FCA5A5;font-weight:800">❌ '+(t.fallas||[]).length+' falla(s)</span></div><div style="display:flex;gap:8px"><button onclick="event.stopPropagation();eliminarTicketBuzon('+i+')" style="background:#DC2626;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🗑</button><button onclick="event.stopPropagation();imprimirTicket('+i+')" style="background:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🖨</button></div></div>';
+  }).join(''):'<div style="background:#132A4D;border-radius:16px;padding:18px">✅ Sin tickets.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 16px">🔔 Tickets de Mantenimiento</h2>'+lista+'</div>';
+  document.body.appendChild(d);
+};
