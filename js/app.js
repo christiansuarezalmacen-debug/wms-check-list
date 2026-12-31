@@ -1570,3 +1570,51 @@ try{
     return r;
   };
 }catch(e){}
+// ===== PARCHE 4: HISTORIAL BONITO + VER EN LINEA =====
+function htmlRegistroBonito(d){
+  var unidad=d.unidad||d.num_economico||'';
+  var items=(d.items||[]).map(function(f){
+    var e=f.estado==='MAL ESTADO'?'❌ MAL ESTADO':f.estado==='BUEN ESTADO'?'✅ BUEN ESTADO':(f.estado||'—');
+    return '<tr><td>'+(f.punto||'')+'</td><td>'+e+'</td></tr>';
+  }).join('');
+  var fotos=(d.fotos||[]).map(function(f){return '<img src="'+f+'" style="width:100%;max-width:420px;border-radius:12px;margin:8px 0">';}).join('');
+  var firma=d.firma?'<p><b>Firma:</b></p><img src="'+d.firma+'" style="width:220px;background:#fff;border-radius:8px">':'';
+  return '<div style="page-break-after:always;margin-bottom:28px"><h3>'+(d.fecha||'')+' · Unidad '+unidad+'</h3><p><b>Operador:</b> '+(d.operador||d.chofer||'')+' &nbsp; <b>Turno:</b> '+(d.turno||'')+'</p>'+(items?'<table style="width:100%;border-collapse:collapse"><tr><th style="border:1px solid #ccc;padding:7px;background:#0A1E3C;color:#fff;text-align:left">Punto</th><th style="border:1px solid #ccc;padding:7px;background:#0A1E3C;color:#fff;text-align:left">Estado</th></tr>'+items+'</table>':'')+(d.comentario||d.observaciones?'<p><b>Comentario:</b> '+(d.comentario||d.observaciones)+'</p>':'')+fotos+firma+'</div>';
+}
+try{
+  var _descargarAnterior=descargarHistorial;
+  descargarHistorial=async function(formato){
+    if(formato==='excel')return _descargarAnterior(formato);
+    var datos=await obtenerRegistrosDescarga();
+    if(!datos.length){alert('No hay registros en ese periodo campeón');return;}
+    var r=rangoDescargas();
+    var w=window.open('','_blank');
+    w.document.write('<html><head><title>Historial</title><style>body{font-family:Arial;padding:20px}td{border:1px solid #ccc;padding:7px;font-size:13px}</style></head><body><h2>'+document.getElementById('descTitulo').textContent+'</h2><p>'+r.desde+' a '+r.hasta+' · '+datos.length+' registro(s)</p>'+datos.map(htmlRegistroBonito).join('')+'</body></html>');
+    w.document.close();setTimeout(function(){w.print();},600);
+  };
+}catch(e){}
+
+async function verHistorialEnLinea(){
+  var datos=await obtenerRegistrosDescarga();
+  if(!datos.length){alert('No hay registros en ese periodo campeón');return;}
+  var old=document.getElementById('pantallaVerLinea');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaVerLinea';
+  d.style.cssText='position:fixed;inset:0;background:#fff;color:#0A1E3C;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  d.innerHTML='<div style="max-width:560px;margin:0 auto"><button onclick="document.getElementById(\'pantallaVerLinea\').remove()" style="background:none;border:none;font-size:16px;font-weight:800;color:#0A1E3C">← Volver</button><h2 style="margin:12px 0 16px">👁 '+document.getElementById('descTitulo').textContent+'</h2>'+datos.map(htmlRegistroBonito).join('')+'</div>';
+  document.body.appendChild(d);
+}
+setInterval(function(){
+  if(document.getElementById('btnVerLinea'))return;
+  var btns=document.querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    if(btns[i].textContent.indexOf('PDF')>=0&&btns[i].offsetParent!==null){
+      var b=document.createElement('button');
+      b.id='btnVerLinea';b.className=btns[i].className;
+      b.textContent='👁 Ver en línea';
+      b.style.width='100%';b.style.marginTop='10px';
+      b.onclick=verHistorialEnLinea;
+      btns[i].parentNode.insertBefore(b,btns[i].nextSibling);
+      break;
+    }
+  }
+},1000);
