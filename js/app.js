@@ -568,6 +568,7 @@ async function loginOperador(){
   try{localStorage.setItem('wms_op_login',JSON.stringify({empresa:emp,usuario:usu}))}catch(e){}
   operadorActual=res.data;document.getElementById('nombreEmpresa').innerText=res.data.nombre||usu;window.sesionActiva=true;
   try{localStorage.setItem('wms_sesion_operador', JSON.stringify({nombre:res.data.nombre||usu, usuario:usu, empresa:emp}));}catch(e){}
+  await cargarMontacargasNube(res.data.empresa_correo);
   aplicarLogo();show('p4');
 }
 async function olvidoPinOperador(){
@@ -839,23 +840,36 @@ function agregarVehiculo(){
   try{ document.getElementById('vehFecha').value = new Date().toISOString().slice(0,10); }catch(e){}
   show('p-alta-vehiculo');
 }
-function guardarMontacargas(){
+async function guardarMontacargas(){
   if(window.listaMontacargas.length>=limiteEquipos()){ avisoLimite('montacargas'); return; }
   var num=document.getElementById('montNum').value.trim();
   if(!num){ alert('Por favor, ingresa el número de unidad'); return; }
-  window.listaMontacargas.push({
+  var nuevo={
     num:num,
     fecha:document.getElementById('montFecha').value || new Date().toISOString().slice(0,10),
     marca:document.getElementById('montMarca').value,
     modelo:document.getElementById('montModelo').value,
     clase:document.getElementById('montClase').value,
-    horometro:document.getElementById('montHorometro').value,
+    horometro:document.getElementById('montHorometro').value || null,
     capacidad:document.getElementById('montCapacidad').value,
     combustible:document.getElementById('montCombustible').value
-  });
+  };
+  if(supabaseClient && empresaActual){
+    var r=await supabaseClient.from('montacargas').insert([Object.assign({empresa_correo:empresaActual.correo}, nuevo)]);
+    if(r.error){ alert('No se pudo guardar en la nube: '+r.error.message); return; }
+  }
+  window.listaMontacargas.push(nuevo);
   localStorage.setItem('wms_montacargas', JSON.stringify(window.listaMontacargas));
   document.getElementById('montNum').value=''; document.getElementById('montMarca').value=''; document.getElementById('montModelo').value=''; document.getElementById('montClase').value=''; document.getElementById('montHorometro').value=''; document.getElementById('montCapacidad').value='';
   actualizarContadoresEquipos(); show('p-consulta-montacargas');
+}
+async function cargarMontacargasNube(correo){
+  if(!supabaseClient || !correo) return;
+  var r=await supabaseClient.from('montacargas').select('*').eq('empresa_correo',correo);
+  if(r.error){ console.log(r.error.message); return; }
+  window.listaMontacargas=r.data||[];
+  localStorage.setItem('wms_montacargas', JSON.stringify(window.listaMontacargas));
+  try{actualizarContadoresEquipos();}catch(e){}
 }
 function guardarVehiculo(){
   if(window.listaVehiculos.length>=limiteEquipos()){ avisoLimite('vehículos'); return; }
