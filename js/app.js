@@ -1757,3 +1757,35 @@ abrirTicket=function(i){
   b.onclick=function(){imprimirTicket(i);};
   document.querySelector('#pantallaTickets div').appendChild(b);
 };
+// ===== PARCHE 11: FOTOS IMPRESAS DE 2 x 1.5 PULGADAS =====
+imprimirHTML=function(titulo,html){
+  var w=window.open('','_blank');
+  w.document.write('<html><head><title>'+titulo+'</title><style>body{font-family:Arial;padding:20px}img{width:2in;height:1.5in;object-fit:cover;border-radius:8px;margin:6px 6px 6px 0}</style></head><body>'+html+'</body></html>');
+  w.document.close();setTimeout(function(){w.print();},600);
+};
+// ===== PARCHE 12: FLECHA ATRAS DEL TELEFONO + VOLVER GRANDE =====
+var _pantallasAbiertas={};
+setInterval(function(){
+  ['pantallaVerLinea','pantallaTickets'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el&&!_pantallasAbiertas[id]){
+      _pantallasAbiertas[id]=true;
+      history.pushState({pantalla:id},'');
+    }
+    if(!el)_pantallasAbiertas[id]=false;
+    if(el)el.querySelectorAll('button').forEach(function(b){
+      if(b.textContent.indexOf('Volver')>=0){
+        b.style.cssText='position:sticky;top:0;z-index:5;background:#F97316;color:#fff;border:none;border-radius:999px;padding:14px 22px;font-size:18px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.25);margin-bottom:8px';
+      }
+    });
+  });
+},400);
+window.addEventListener('popstate',function(){
+  var t=document.getElementById('pantallaTickets');
+  var v=document.getElementById('pantallaVerLinea');
+  // Si estás adentro de un ticket/registro, atrás te regresa a la lista
+  if(t&&t.innerHTML.indexOf('Volver a la lista')>=0){pintarListaTickets();history.pushState({pantalla:'pantallaTickets'},'');return;}
+  if(v&&v.innerHTML.indexOf('Volver a la lista')>=0){pintarListaVerLinea();history.pushState({pantalla:'pantallaVerLinea'},'');return;}
+  if(t){t.remove();return;}
+  if(v){v.remove();return;}
+});
