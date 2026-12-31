@@ -2003,3 +2003,13 @@ htmlRegistroBonito=function(r){
   }
   return '<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2><p style="opacity:.8;margin-bottom:14px">Unidad '+(r.unidad||'')+' · '+(r.operador||'')+' · '+(r.fecha||'')+'</p>'+Object.keys(r).map(function(k){return bonito(k,r[k]);}).join('');
 };
+// ===== PARCHE 21: LO MAS NUEVO ARRIBA =====
+var _fetchOriginal21=window.fetch;
+window.fetch=function(url,opciones){
+  if(typeof url==='string'&&url.indexOf('order=')>0){
+    url=url.replace('creado_en.asc','creado_en.desc')
+           .replace('fecha.asc','fecha.desc')
+           .replace('id.asc','id.desc');
+  }
+  return _fetchOriginal21(url,opciones);
+};
