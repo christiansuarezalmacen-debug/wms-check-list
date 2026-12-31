@@ -1966,3 +1966,40 @@ htmlRegistroBonito=function(r){
   return '<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2><p style="opacity:.8;margin-bottom:14px">Unidad '+(r.unidad||'')+' · '+(r.operador||'')+' · '+(r.fecha||'')+' '+(r.hora||'')+'</p>'+
     Object.keys(r).map(function(k){return bonito(k,r[k]);}).join('');
 };
+// ===== PARCHE 20: HORA BONITA + FOTOS MINIATURA =====
+function ampliarFoto(src){
+  var d=document.createElement('div');
+  d.id='fotoCompleta';
+  d.style.cssText='position:fixed;inset:0;background:#000;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px';
+  d.innerHTML='<button onclick="document.getElementById(\'fotoCompleta\').remove()" style="align-self:flex-start;background:#F97316;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:900;margin-bottom:12px">← Volver</button><img src="'+src+'" style="max-width:100%;max-height:85%;border-radius:12px">';
+  document.body.appendChild(d);
+}
+var _htmlBonito20=htmlRegistroBonito;
+htmlRegistroBonito=function(r){
+  if(typeof descTipo==='undefined'||descTipo!=='bitacora')return _htmlBonito20(r);
+  function esFoto(v){return typeof v==='string'&&(v.indexOf('data:[STRIPPED]
+  function bonito(clave,valor){
+    if(valor===null||valor===undefined||valor===''||clave==='id'||clave==='empresa_correo')return '';
+    if(clave==='creado_en'){
+      var f=new Date(valor);
+      var hora=f.toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true});
+      return '<div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #E2E8F0"><span style="opacity:.75">Hora</span><b>'+hora+'</b></div>';
+    }
+    var etiqueta=clave.replace(/_/g,' ').replace(/\b\w/g,function(c){return c.toUpperCase();});
+    if(esFoto(valor))
+      return '<div style="margin:8px 0"><b>'+etiqueta+'</b><br><img src="'+valor+'" onclick="ampliarFoto(this.src)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin-top:6px;cursor:pointer"></div>';
+    if(Array.isArray(valor)){
+      if(!valor.length)return '';
+      return '<div style="margin:10px 0"><b>'+etiqueta+'</b><ul style="margin:6px 0 0 18px">'+valor.map(function(v){
+        if(esFoto(v))return '<img src="'+v+'" onclick="ampliarFoto(this.src)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:4px;cursor:pointer">';
+        if(typeof v==='object')return '<li>'+Object.keys(v).map(function(k){return bonito(k,v[k]);}).join('')+'</li>';
+        return '<li>'+v+'</li>';
+      }).join('')+'</ul></div>';
+    }
+    if(typeof valor==='object')
+      return '<div style="margin:12px 0;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:14px;padding:12px"><b style="font-size:17px">'+etiqueta+'</b>'+Object.keys(valor).map(function(k){return bonito(k,valor[k]);}).join('')+'</div>';
+    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E2E8F0"><span style="opacity:.75">'+etiqueta+'</span><b style="text-align:right">'+valor+'</b></div>';
+  }
+  return '<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2><p style="opacity:.8;margin-bottom:14px">Unidad '+(r.unidad||'')+' · '+(r.operador||'')+' · '+(r.fecha||'')+'</p>'+
+    Object.keys(r).map(function(k){return bonito(k,r[k]);}).join('');
+};
