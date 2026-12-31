@@ -2134,3 +2134,72 @@ htmlRegistroBonito=function(r){
   if(r.firma)html+='<p style="margin-top:12px"><b>Firma:</b></p><img src="'+r.firma+'" style="width:220px;background:#fff;border-radius:8px">';
   return html;
 };
+// ===== PARCHE 29: RECUPERAR CONTRASEÑA POR CORREO =====
+setInterval(function(){
+  var inp=document.getElementById('telefonoOlvido');
+  if(inp&&inp.type!=='email'){inp.type='email';inp.placeholder='tucorreo@ejemplo.com';inp.removeAttribute('maxlength');}
+  document.querySelectorAll('button').forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    if(oc.indexOf('enviarRecuperacion')>=0)b.textContent='ENVIAR LIGA A MI CORREO';
+  });
+  document.querySelectorAll('p,span,div,label,h1,h2,h3').forEach(function(el){
+    if(el.children.length)return;
+    var t=el.textContent.trim();
+    if(t==='Te enviaremos un código por SMS')el.textContent='Te enviaremos una liga a tu correo';
+    if(t.indexOf('ingresa el número de teléfono')>=0)el.textContent='Ingresa el correo con el que te registraste';
+    if(t==='¿Ya te llegó el código?'){var c=el.closest('div');if(c&&c.parentElement)c.parentElement.style.display='none';}
+  });
+  var cod=document.getElementById('codigoRecuperacion');
+  if(cod){var cc=cod.closest('div');if(cc)cc.style.display='none';}
+},600);
+
+enviarRecuperacion=async function(){
+  var correo=(document.getElementById('telefonoOlvido').value||'').trim().toLowerCase();
+  if(!correo||correo.indexOf('@')<0){alert('Por favor, ingresa tu correo');return;}
+  if(!supabaseClient){alert('Sin internet');return;}
+  var m=document.getElementById('msgOlvido');
+  try{
+    var res=await supabaseClient.from('empresas').select('correo,nombre_admin').eq('correo',correo).maybeSingle();
+    if(res.data){
+      var token=generarToken();
+      var expira=new Date(Date.now()+30*60*1000).toISOString();
+      await supabaseClient.from('empresas').update({reset_token:token,reset_expira:expira}).eq('correo',correo);
+      await fetch('/api/send-email',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({to:correo,nombre:res.data.nombre_admin||'',token:token,tipo:'reset'})});
+    }
+  }catch(e){}
+  if(m){m.classList.remove('hidden');m.innerHTML='✅ Si ese correo está registrado, te enviamos una liga pa restablecer tu contraseña. Revisa tu correo 📩';}
+};
+
+var _actualizarPassAnterior=actualizarPass;
+actualizarPass=async function(){
+  if(!window._resetToken)return _actualizarPassAnterior();
+  var n1=document.getElementById('nuevoPass1').value;
+  var n2=document.getElementById('nuevoPass2').value;
+  if(n1!==n2){alert('Las contraseñas no coinciden');return;}
+  if(!(n1.length>=8&&/[A-Z]/.test(n1)&&/[a-z]/.test(n1)&&/[@$#%&]/.test(n1))){
+    alert('Mínimo 8 caracteres, con mayúscula, minúscula y @$#%&');return;}
+  var salt=generarSalt();
+  var hash=await hashConSalt(n1,salt);
+  var res=await supabaseClient.from('empresas')
+    .update({pass:hash,pass_salt:salt,reset_token:null,reset_expira:null})
+    .eq('reset_token',window._resetToken).select();
+  if(res.error||!res.data||!res.data.length){alert('Esta liga ya no sirve. Pide otra en Recuperarla.');return;}
+  window._resetToken=null;
+  try{history.replaceState({},'',window.location.pathname);}catch(e){}
+  alert('¡Listo! Tu contraseña nueva ya quedó ✅');
+  show('p2-admin');
+};
+
+setTimeout(async function(){
+  var token=new URLSearchParams(window.location.search).get('reset');
+  if(!token)return;
+  if(!supabaseClient){alert('Sin internet');return;}
+  var res=await supabaseClient.from('empresas').select('correo,reset_expira').eq('reset_token',token).maybeSingle();
+  if(!res.data){alert('Esta liga ya no sirve. Pide otra en Recuperarla.');return;}
+  if(new Date(res.data.reset_expira)<new Date()){alert('Esta liga venció. Pide otra en Recuperarla.');return;}
+  window._resetToken=token;
+  var c=document.getElementById('nuevoPassCorreo');
+  if(c)c.value=res.data.correo;
+  show('p-nueva-pass');
+},700);
