@@ -2283,3 +2283,130 @@ setTimeout(async function(){
     setTimeout(mostrarFormulario, 600);
   }
 })();
+// ===== PARCHE 35: tickets sin fotos en la lista + pitido que sí suena =====
+(function(){
+  // Lista ligera: sin la columna fotos
+  abrirTickets = async function(){
+    try{ cerrarMenuAdmin(); }catch(e){}
+    var old = document.getElementById('pantallaTickets'); if(old) old.remove();
+    var d = document.createElement('div'); d.id = 'pantallaTickets';
+    d.style.cssText = 'position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+    d.innerHTML = '<div style="max-width:520px;margin:0 auto"><p style="font-weight:800">Cargando tickets…</p></div>';
+    document.body.appendChild(d);
+    var r = await supabaseClient.from('tickets_mantenimiento')
+      .select('id,empresa_correo,fecha,operador,turno,tipo,unidad,fallas,comentario,estado,creado_en')
+      .eq('empresa_correo', empresaActual.correo)
+      .order('creado_en', { ascending:false }).limit(50);
+    if(r.error){ alert('Error: ' + r.error.message); d.remove(); return; }
+    _ticketsLista = r.data || [];
+    pintarListaTickets();
+  };
+
+  // Fotos nomás del ticket que abras
+  var _abrirTicket35 = abrirTicket;
+  abrirTicket = async function(i){
+    var t = _ticketsLista[i];
+    if(t && !t.fotos){
+      var d = document.getElementById('pantallaTickets');
+      if(d) d.innerHTML = '<div style="max-width:520px;margin:0 auto"><p style="font-weight:800">Cargando ticket…</p></div>';
+      var r = await supabaseClient.from('tickets_mantenimiento')
+        .select('fotos').eq('id', t.id).maybeSingle();
+      t.fotos = (r.data && r.data.fotos) || [];
+    }
+    _abrirTicket35(i);
+  };
+
+  // Pitido: se desbloquea con el primer clic, tanda de 3, silencio de 5 min
+  var ctxAudio = null, ultimoPitido = 0;
+  document.addEventListener('click', function(){
+    try{
+      if(!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if(ctxAudio.state === 'suspended') ctxAudio.resume();
+    }catch(e){}
+  }, true);
+  pitarTickets = function(){
+    var ahora = Date.now();
+    if(ahora - ultimoPitido < 300000) return;
+    ultimoPitido = ahora;
+    try{
+      if(!ctxAudio) ctxAudio = new (window.AudioContext || window.webkitAudioContext)();
+      if(ctxAudio.state === 'suspended') ctxAudio.resume();
+      [0, 350, 700].forEach(function(espera){
+        var o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+        o.connect(g); g.connect(ctxAudio.destination);
+        o.frequency.value = 880; g.gain.value = 0.2;
+        o.start(ctxAudio.currentTime + espera / 1000);
+        o.stop(ctxAudio.currentTime + espera / 1000 + 0.25);
+      });
+    }catch(e){}
+    if(navigator.vibrate) navigator.vibrate([250,120,250,120,250]);
+  };
+})();
+// ===== PARCHE 36: comprimir fotos antes de guardar =====
+(function(){
+  function comprimirFoto(dataUrl){
+    return new Promise(function(resolve){
+      if(!dataUrl || dataUrl.indexOf('data:image') !== 0) return resolve(dataUrl);
+      var img = new Image();
+      img.onload = function(){
+        var max = 1280;
+        var escala = Math.min(1, max / Math.max(img.width, img.height));
+        var c = document.createElement('canvas');
+        c.width = Math.round(img.width * escala);
+        c.height = Math.round(img.height * escala);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', 0.7));
+      };
+      img.onerror = function(){ resolve(dataUrl); };
+      img.src = dataUrl;
+    });
+  }
+  var _guardar36 = guardarChecklist;
+  guardarChecklist = async function(){
+    try{
+      if(typeof fotosFinalesArr !== 'undefined' && fotosFinalesArr.length){
+        for(var i = 0; i < fotosFinalesArr.length; i++){
+          fotosFinalesArr[i] = await comprimirFoto(fotosFinalesArr[i]);
+        }
+      }
+      if(typeof fotoTableroData !== 'undefined' && fotoTableroData){
+        fotoTableroData = await comprimirFoto(fotoTableroData);
+      }
+    }catch(e){}
+    return _guardar36.apply(this, arguments);
+  };
+})();
+// ===== PARCHE 37: fuera 60 días + conteo ligero en descargas =====
+(function(){
+  setInterval(function(){
+    document.querySelectorAll('.desc-chip').forEach(function(c){
+      if(c.textContent.trim() === '60 días') c.style.display = 'none';
+    });
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var n;
+    while(n = walker.nextNode()){
+      if(n.nodeValue && /60 días/.test(n.nodeValue) && /borr|historial|guard/i.test(n.nodeValue)){
+        n.nodeValue = n.nodeValue.replace(/60 días/g, '30 días');
+      }
+    }
+  }, 1000);
+
+  // Conteo sin traerse las fotos
+  actualizarConteoDescargas = async function(){
+    var c = document.getElementById('descConteo');
+    if(!c) return;
+    c.textContent = 'Buscando registros…';
+    var tablas = { montacargas:'checklist_montacargas', vehiculos:'checklist_camiones', bitacora:'bitacora_rutas' };
+    var r = rangoDescargas();
+    var unidad = document.getElementById('descUnidad').value;
+    var q = supabaseClient.from(tablas[descTipo]).select('id')
+      .eq('empresa_correo', empresaActual.correo)
+      .gte('fecha', r.desde).lte('fecha', r.hasta);
+    if(unidad) q = q.eq(descTipo === 'vehiculos' ? 'num_economico' : 'unidad', unidad);
+    var res = await q;
+    if(res.error){ c.textContent = 'Error: ' + res.error.message; return; }
+    c.textContent = res.data.length
+      ? '✅ ' + res.data.length + ' registro(s) en este periodo'
+      : 'Sin registros en este periodo';
+  };
+})();
