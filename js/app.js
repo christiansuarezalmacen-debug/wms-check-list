@@ -1544,3 +1544,15 @@ setInterval(function(){
     b.style.boxSizing='border-box';
   }
 },500);
+// ===== PARCHE 2.3: LETRA MAS GRANDE EN TICKETS =====
+setInterval(function(){
+  var b=document.getElementById('btnTickets');
+  if(b){
+    b.style.fontSize='20px';
+    b.style.fontWeight='900';
+    b.style.padding='18px 12px';
+    b.style.lineHeight='1.25';
+    var s=b.querySelector('small');
+    if(s)s.style.fontSize='14px';
+  }
+},500);
