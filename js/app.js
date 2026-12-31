@@ -2203,3 +2203,170 @@ setTimeout(async function(){
   if(c)c.value=res.data.correo;
   show('p-nueva-pass');
 },700);
+// ===== PARCHE 30: arregla pantalla azul de reset + quita textos SMS =====
+(function(){
+  function limpiarSMS(){
+    var cambios = [
+      ['ENVIAR CÓDIGO POR SMS','ENVIAR LIGA A MI CORREO'],
+      ['ENVIAR CODIGO POR SMS','ENVIAR LIGA A MI CORREO'],
+      ['¿Ya te llegó el código?','¿Ya te llegó la liga?'],
+      ['Te llega por SMS a tu número registrado.','Te llega a tu correo registrado, revisa también spam.'],
+      ['1. Por favor, ingrrsa tu código de 6 dígitos','1. Pica el botón verde del correo'],
+      ['1. Por favor, ingresa tu código de 6 dígitos','1. Pica el botón verde del correo'],
+      ['2. Crear contraseña nueva y Actualizar','2. Crea tu contraseña nueva y guarda']
+    ];
+    var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    var n;
+    while(n = walker.nextNode()){
+      cambios.forEach(function(c){
+        if(n.nodeValue && n.nodeValue.indexOf(c[0]) !== -1){
+          n.nodeValue = n.nodeValue.split(c[0]).join(c[1]);
+        }
+      });
+    }
+  }
+  setInterval(limpiarSMS, 800);
+
+  var params = new URLSearchParams(location.search);
+  if(!params.get('reset')) return;
+
+  function mostrarFormulario(){
+    if(document.getElementById('p30-reset')) return;
+    var d = document.createElement('div');
+    d.id = 'p30-reset';
+    d.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0A1E3C;color:#fff;padding:28px 22px;overflow:auto;font-family:Arial,sans-serif';
+    d.innerHTML =
+      '<h2 style="text-align:center;margin:30px 0 8px">Nueva contraseña</h2>'
+      + '<p style="text-align:center;opacity:.85;margin:0 0 26px">Ingresa tu contraseña nueva pa tu cuenta</p>'
+      + '<label style="font-weight:bold">Ingresa tu contraseña</label>'
+      + '<input id="p30-pass1" type="password" placeholder="Mínimo 6 caracteres" style="width:100%;box-sizing:border-box;padding:15px;border-radius:12px;border:0;margin:8px 0 18px;font-size:16px">'
+      + '<label style="font-weight:bold">Confirma tu contraseña</label>'
+      + '<input id="p30-pass2" type="password" placeholder="Repítela igualita" style="width:100%;box-sizing:border-box;padding:15px;border-radius:12px;border:0;margin:8px 0 8px;font-size:16px">'
+      + '<p id="p30-msg" style="min-height:22px;color:#FBBF24;font-weight:bold"></p>'
+      + '<button id="p30-btn" style="width:100%;padding:16px;border:0;border-radius:14px;background:#22C55E;color:#fff;font-size:17px;font-weight:bold">RESTABLECER CONTRASEÑA</button>';
+    document.body.appendChild(d);
+
+    document.getElementById('p30-btn').onclick = function(){
+      var p1 = document.getElementById('p30-pass1').value;
+      var p2 = document.getElementById('p30-pass2').value;
+      var msg = document.getElementById('p30-msg');
+      if(p1.length < 6){ msg.textContent = 'La contraseña debe tener mínimo 6 caracteres.'; return; }
+      if(p1 !== p2){ msg.textContent = 'Las contraseñas no coinciden, revísalas.'; return; }
+      msg.style.color = '#fff';
+      msg.textContent = 'Guardando...';
+
+      // Busca el formulario original del parche 29 y lo usa por detrás
+      var inputs = Array.prototype.slice.call(document.querySelectorAll('input[type="password"]'))
+        .filter(function(i){ return !d.contains(i); });
+      inputs.slice(0,2).forEach(function(i){
+        i.value = p1;
+        i.dispatchEvent(new Event('input',{bubbles:true}));
+        i.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      var botones = Array.prototype.slice.call(document.querySelectorAll('button'))
+        .filter(function(b){ return !d.contains(b) && /restablecer|actualizar|guardar|cambiar/i.test(b.textContent); });
+      if(botones.length){
+        botones[0].click();
+        setTimeout(function(){
+          if(document.getElementById('p30-reset')){
+            msg.textContent = 'Si no avanzó, la liga pudo haber vencido. Pide una nueva.';
+          }
+        }, 4000);
+      } else {
+        msg.textContent = 'No se encontró el formulario original, avísame y lo conectamos directo.';
+      }
+    };
+  }
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(mostrarFormulario, 600); });
+  } else {
+    setTimeout(mostrarFormulario, 600);
+  }
+})();
+// ===== PARCHE 31: fluidez total + alerta sonora de mantenimiento =====
+(function(){
+  // 1. Clics sin desfase
+  var st = document.createElement('style');
+  st.textContent = '*{touch-action:manipulation;-webkit-tap-highlight-color:transparent}'
+    + 'img{content-visibility:auto}';
+  document.head.appendChild(st);
+
+  // 2. Caché + anti-duplicados de consultas a Supabase (20 segundos)
+  var cache = {}, enVuelo = {};
+  var fetchOriginal = window.fetch;
+  window.fetch = function(url, opts){
+    opts = opts || {};
+    var metodo = (opts.method || 'GET').toUpperCase();
+    var u = typeof url === 'string' ? url : url.url;
+    var esSupabase = u && u.indexOf('/rest/v1/') !== -1;
+    if(esSupabase && metodo !== 'GET'){
+      cache = {}; // si se guarda algo, se limpia la caché
+      return fetchOriginal.apply(this, arguments);
+    }
+    if(!esSupabase || metodo !== 'GET'){
+      return fetchOriginal.apply(this, arguments);
+    }
+    var ahora = Date.now();
+    if(cache[u] && ahora - cache[u].t < 20000){
+      return Promise.resolve(cache[u].r.clone());
+    }
+    if(enVuelo[u]){
+      return enVuelo[u].then(function(r){ return r.clone(); });
+    }
+    enVuelo[u] = fetchOriginal.apply(this, arguments).then(function(r){
+      if(r.ok) cache[u] = { t: Date.now(), r: r.clone() };
+      delete enVuelo[u];
+      return r;
+    }).catch(function(e){ delete enVuelo[u]; throw e; });
+    return enVuelo[u].then(function(r){ return r.clone(); });
+  };
+
+  // 3. Fotos flojas: solo cargan cuando se ven en pantalla
+  function fotosFlojas(){
+    document.querySelectorAll('img:not([data-p31])').forEach(function(img){
+      img.setAttribute('data-p31','1');
+      img.loading = 'lazy';
+      img.decoding = 'async';
+    });
+  }
+  setInterval(fotosFlojas, 1500);
+
+  // 4. Alerta de mantenimiento: pita, vibra y avisa cuando sube el contador
+  var ultimoConteo = null;
+  function pitar(){
+    try{
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.35, 0.7].forEach(function(espera){
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880;
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.25, ctx.currentTime + espera);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + espera + 0.3);
+        o.start(ctx.currentTime + espera);
+        o.stop(ctx.currentTime + espera + 0.3);
+      });
+    }catch(e){}
+    if(navigator.vibrate) navigator.vibrate([200,100,200,100,200]);
+  }
+  function revisarTickets(){
+    var total = 0;
+    document.querySelectorAll('[class*="badge"],[class*="dot"],[class*="notif"],[class*="contador"]')
+      .forEach(function(el){
+        var num = parseInt((el.textContent || '').trim(), 10);
+        if(!isNaN(num) && num > 0 && el.offsetParent !== null) total += num;
+      });
+    if(ultimoConteo !== null && total > ultimoConteo){
+      pitar();
+      if('Notification' in window && Notification.permission === 'granted'){
+        new Notification('WMS Check List', { body: 'Nuevo ticket de mantenimiento' });
+      }
+    }
+    ultimoConteo = total;
+  }
+  setInterval(revisarTickets, 3000);
+  document.addEventListener('click', function(){
+    if('Notification' in window && Notification.permission === 'default'){
+      Notification.requestPermission();
+    }
+  }, { once: true });
+})();
