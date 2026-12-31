@@ -2410,7 +2410,6 @@ setTimeout(async function(){
       : 'Sin registros en este periodo';
   };
 })();
-<script>
 // ===== PARCHE 38+39 CORREGIDO =====
 window.addEventListener('load', function(){
   try{
@@ -2515,4 +2514,3 @@ window.addEventListener('load', function(){
     }, true);
   }catch(e){ console.log('Parche 38/39:', e); }
 });
-</script>
