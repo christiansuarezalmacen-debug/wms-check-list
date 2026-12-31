@@ -2554,3 +2554,73 @@ window.addEventListener('load', function(){
   });
   window._limpiarTodo42 = limpiarTodo42;
 })();
+// ===== PARCHE 43: descargas sin timeout + Excel .xlsx =====
+(function(){
+  function tablaActual(){
+    return {montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'}[descTipo];
+  }
+  function limpiarValor(v){
+    if(typeof v === 'string' && (v.indexOf('data:image') === 0 || v.length > 600)) return 'Foto en la app';
+    if(v && typeof v === 'object'){
+      var s = JSON.stringify(v);
+      if(s.indexOf('data:image') > -1) return 'Foto en la app';
+      return s.length > 600 ? s.slice(0,600) : s;
+    }
+    return v == null ? '' : v;
+  }
+  window.addEventListener('load', function(){
+    window.actualizarConteoDescargas = async function(){
+      var c = document.getElementById('descConteo');
+      c.textContent = 'Buscando registros…';
+      var r = rangoDescargas(), unidad = document.getElementById('descUnidad').value;
+      var q = supabaseClient.from(tablaActual()).select('id', {count:'exact', head:true})
+        .eq('empresa_correo', empresaActual.correo).gte('fecha', r.desde).lte('fecha', r.hasta);
+      if(unidad) q = q.eq(descTipo === 'vehiculos' ? 'num_economico' : 'unidad', unidad);
+      var res = await q;
+      if(res.error){ c.textContent = 'Error: ' + res.error.message; return; }
+      c.textContent = res.count ? ('✅ ' + res.count + ' registro(s) en este periodo') : 'Sin registros en este periodo';
+    };
+
+    window.obtenerRegistrosDescarga = async function(){
+      var r = rangoDescargas(), unidad = document.getElementById('descUnidad').value;
+      var todos = [], desde = 0, lote = 10;
+      while(true){
+        var q = supabaseClient.from(tablaActual()).select('*')
+          .eq('empresa_correo', empresaActual.correo).gte('fecha', r.desde).lte('fecha', r.hasta)
+          .order('fecha', {ascending:false}).order('id', {ascending:false})
+          .range(desde, desde + lote - 1);
+        if(unidad) q = q.eq(descTipo === 'vehiculos' ? 'num_economico' : 'unidad', unidad);
+        var res = await q;
+        if(res.error){ alert('Error: ' + res.error.message); return todos; }
+        todos = todos.concat(res.data || []);
+        if(!res.data || res.data.length < lote) break;
+        desde += lote;
+      }
+      return todos;
+    };
+
+    var _descargar43 = descargarHistorial;
+    window.descargarHistorial = async function(formato){
+      if(formato !== 'excel') return _descargar43(formato);
+      var datos = await obtenerRegistrosDescarga();
+      if(!datos.length){ alert('No hay registros en ese periodo campeón'); return; }
+      var r = rangoDescargas(), nombre = 'historial_' + descTipo + '_' + r.desde + '_a_' + r.hasta;
+      var cols = Object.keys(datos[0]).filter(function(k){ return k !== 'id' && k !== 'empresa_correo'; });
+      var filas = [cols].concat(datos.map(function(d){
+        return cols.map(function(k){ return limpiarValor(d[k]); });
+      }));
+      function bajar(){
+        var hoja = XLSX.utils.aoa_to_sheet(filas);
+        var libro = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(libro, hoja, 'Historial');
+        XLSX.writeFile(libro, nombre + '.xlsx');
+      }
+      if(typeof XLSX !== 'undefined'){ bajar(); return; }
+      var s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      s.onload = bajar;
+      s.onerror = function(){ alert('No se pudo cargar el Excel, revisa tu internet'); };
+      document.head.appendChild(s);
+    };
+  });
+})();
