@@ -2798,3 +2798,118 @@ async function completarRegistro(i){
 var _abrirAnt48=abrirRegistroLinea;
 abrirRegistroLinea=async function(i){await completarRegistro(i);_abrirAnt48(i);};
 imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Checklist',htmlRegistroBonito(_datosVerLinea[i]));};
+// ===== PARCHE 49: MOTOR BUZON TEMPORAL =====
+(function(){
+  var TABLAS={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
+  var sincronizando=false;
+
+  function abrirDB(){
+    return new Promise(function(ok,mal){
+      var p=indexedDB.open('wms_buzon',1);
+      p.onupgradeneeded=function(){p.result.createObjectStore('registros',{keyPath:'key'});};
+      p.onsuccess=function(){ok(p.result);};
+      p.onerror=function(){mal(p.error);};
+    });
+  }
+  function tx(modo,fn){
+    return abrirDB().then(function(db){
+      return new Promise(function(ok,mal){
+        var t=db.transaction('registros',modo),st=t.objectStore('registros');
+        var req=fn(st);
+        t.oncomplete=function(){ok(req?req.result:undefined);};
+        t.onerror=function(){mal(t.error);};
+      });
+    });
+  }
+  function guardarLocal(tipo,r){
+    return tx('readwrite',function(st){
+      st.put({key:tipo+'_'+r.id,tipo:tipo,empresa:r.empresa_correo,fecha:r.fecha||'',
+        unidad:String(r.unidad||r.num_economico||''),guardado:Date.now(),datos:r});
+    });
+  }
+  function todosLocal(){
+    return tx('readonly',function(st){return st.getAll();}).then(function(x){return x||[];});
+  }
+  function borrarLocal(tipo,id){
+    return tx('readwrite',function(st){st.delete(tipo+'_'+id);});
+  }
+  async function limpiarLocalViejo(){
+    var corte=Date.now()-7*24*60*60*1000,lista=await todosLocal();
+    for(var i=0;i<lista.length;i++)
+      if(lista[i].guardado<corte)await borrarLocal(lista[i].tipo,lista[i].datos.id);
+  }
+
+  async function sincronizarTipo(tipo){
+    var lote=(tipo==='vehiculos'?2:5);
+    while(true){
+      var res=await supabaseClient.from(TABLAS[tipo]).select('*')
+        .eq('empresa_correo',empresaActual.correo)
+        .order('created_at',{ascending:true}).limit(lote);
+      if(res.error||!res.data||!res.data.length)break;
+      for(var i=0;i<res.data.length;i++){
+        await guardarLocal(tipo,res.data[i]); // primero al telefono
+        await supabaseClient.from(TABLAS[tipo]).delete().eq('id',res.data[i].id); // luego fuera del servidor
+      }
+      if(res.data.length<lote)break;
+    }
+  }
+  async function sincronizarBuzon(){
+    if(sincronizando)return;
+    if(typeof empresaActual==='undefined'||!empresaActual||!window.sesionActiva)return;
+    if(typeof operadorActual!=='undefined'&&operadorActual)return; // operador NO baja nada
+    if(typeof supabaseClient==='undefined'||!supabaseClient)return;
+    sincronizando=true;
+    try{
+      await limpiarLocalViejo();
+      await sincronizarTipo('montacargas');
+      await sincronizarTipo('vehiculos');
+      await sincronizarTipo('bitacora');
+    }catch(e){console.log('Buzon:',e);}
+    sincronizando=false;
+  }
+  window.sincronizarBuzon=sincronizarBuzon;
+  setInterval(sincronizarBuzon,60000);
+  setTimeout(sincronizarBuzon,5000);
+
+  async function registrosLocales(){
+    await sincronizarBuzon();
+    var r=rangoDescargas(),unidad=document.getElementById('descUnidad').value;
+    var lista=await todosLocal();
+    return lista.filter(function(x){
+      return x.tipo===descTipo&&x.empresa===empresaActual.correo
+        &&x.fecha>=r.desde&&x.fecha<=r.hasta
+        &&(!unidad||x.unidad===String(unidad));
+    }).sort(function(a,b){return b.fecha<a.fecha?-1:1;})
+      .map(function(x){
+        var d=x.datos;
+        d.unidad=d.unidad||d.num_economico||'';
+        d.tipo=d.tipo_unidad||d.tipo_vehiculo||'';
+        d.respuestas=d.items||[];
+        d._ligero=false;
+        return d;
+      });
+  }
+
+  // Se registra despues del parche 43, por eso va en load
+  window.addEventListener('load',function(){
+    window.obtenerRegistrosDescarga=registrosLocales;
+    window.actualizarConteoDescargas=async function(){
+      var c=document.getElementById('descConteo');
+      c.textContent='Sincronizando…';
+      var datos=await registrosLocales();
+      c.textContent=datos.length?('✅ '+datos.length+' registro(s) en este periodo'):'Sin registros en este periodo';
+    };
+    window.verHistorialEnLinea=async function(){
+      _datosVerLinea=await registrosLocales();
+      if(!_datosVerLinea.length){alert('No hay registros en ese periodo campeón');return;}
+      pintarListaVerLinea();
+    };
+  });
+
+  // El bote rojo tambien borra de la memoria local
+  var _borrarAnt49=borrarEnServidor;
+  borrarEnServidor=async function(tipo,id){
+    if(TABLAS[tipo])await borrarLocal(tipo,id);
+    return _borrarAnt49(tipo,id);
+  };
+})();
