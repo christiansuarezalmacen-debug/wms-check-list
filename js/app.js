@@ -44,7 +44,7 @@ function rangoDescargas(){
 async function obtenerRegistrosDescarga(){
   var tablas={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
   var r=rangoDescargas(),unidad=document.getElementById('descUnidad').value;
-  var q=supabaseClient.from(tablas[descTipo]).select('*').eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta).order('fecha',{ascending:false});
+  var q=supabaseClient.from(tablas[descTipo]).select('*').eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta).order('fecha',{ascending:false}).order('id',{ascending:false});
     if(unidad)q=q.eq(descTipo==='vehiculos'?'num_economico':'unidad',unidad);
   var res=await q;
   if(res.error){alert('Error: '+res.error.message);return[];}
@@ -2027,4 +2027,33 @@ htmlRegistroBonito=function(r){
     return _htmlBonito22(copia);
   }
   return _htmlBonito22(r);
+};
+// ===== PARCHE 23: LISTA CON FOLIO Y DATOS =====
+var _pintarLista23=pintarListaVerLinea;
+pintarListaVerLinea=function(){
+  _datosVerLinea.sort(function(a,b){return (b.id||0)-(a.id||0);});
+  _pintarLista23();
+  var tarjetas=document.querySelectorAll('#pantallaVerLinea div[onclick]');
+  tarjetas.forEach(function(t,i){
+    var r=_datosVerLinea[i];if(!r)return;
+    var hora=r.hora||(r.creado_en?new Date(r.creado_en).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}):'');
+    var titulo=descTipo==='bitacora'
+      ? 'Folio #'+r.id+' · '+(r.cliente||'Sin cliente')
+      : 'Folio #'+r.id+' · Unidad '+(r.unidad||r.num_economico||'');
+    var detalle=(r.operador||r.chofer||'')+'<br>'+(r.fecha||'')+(hora?' · 🕐 '+hora:'')+(descTipo==='bitacora'?' · Eco '+(r.num_economico||''):'');
+    var caja=t.querySelector('div');
+    if(caja)caja.innerHTML='<b>'+titulo+'</b><br><span style="opacity:.8">'+detalle+'</span>';
+  });
+};
+// ===== PARCHE 24: SI NO HAY EN EL PERIODO, BUSCAR SIN FECHA =====
+var _obtenerRegistros24=obtenerRegistrosDescarga;
+obtenerRegistrosDescarga=async function(){
+  var datos=await _obtenerRegistros24();
+  if(datos.length)return datos;
+  var tablas={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
+  var r=await supabaseClient.from(tablas[descTipo]).select('*')
+    .eq('empresa_correo',empresaActual.correo)
+    .order('id',{ascending:false}).limit(100);
+  if(r.error){alert('Error: '+r.error.message);return[];}
+  return r.data||[];
 };
