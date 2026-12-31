@@ -1899,3 +1899,18 @@ setInterval(function(){
     tarjeta.style.filter='grayscale(1)';
   }
 },500);
+// ===== PARCHE 16.1: DATOS GRIS (CORREGIDO) =====
+setInterval(function(){
+  var raiz=(typeof camposBitacora==='function')?camposBitacora():null;
+  if(!raiz||raiz.offsetParent===null)return;
+  var botones=botonesBloque(raiz);
+  if(!botones[0])return;
+  var salidaCerrada=botones[0].dataset.cerrado==='1'||raiz.textContent.indexOf('Salida guardada')>=0;
+  if(!salidaCerrada)return;
+  var todos=[...raiz.querySelectorAll('input,select,textarea,button')];
+  todos.slice(0,todos.indexOf(botones[0])).forEach(function(e){
+    e.disabled=true;
+    e.style.opacity='0.45';
+    e.style.filter='grayscale(1)';
+  });
+},500);
