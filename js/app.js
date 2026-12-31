@@ -2410,3 +2410,121 @@ setTimeout(async function(){
       : 'Sin registros en este periodo';
   };
 })();
+// ===== PARCHE 38: limpiar de verdad + borrar tickets + descargas 7 días =====
+(function(){
+  // 1. Que el borrador no se re-guarde mientras limpias
+  var _guardarBorrador38 = guardarBorrador;
+  guardarBorrador = function(){
+    if(window._noBorradorHasta && Date.now() < window._noBorradorHasta) return;
+    return _guardarBorrador38.apply(this, arguments);
+  };
+  function limpiarTodo(){
+    window._noBorradorHasta = Date.now() + 4000;
+    try{ localStorage.removeItem('wms_borrador'); }catch(e){}
+    document.querySelectorAll('#itemsChecklist input[type="radio"]').forEach(function(r){ r.checked = false; });
+    try{ fotosFinalesArr = []; }catch(e){}
+    try{ fotoTableroData = null; fotoTableroTemporal = null; }catch(e){}
+    try{ document.getElementById('previewFotos').innerHTML = ''; }catch(e){}
+    try{ document.getElementById('comentarioFinal').value = ''; }catch(e){}
+    ['dUnidad','vNumEconomico','dHorometro','vKilometraje'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.value = '';
+    });
+    document.querySelectorAll('canvas').forEach(function(c){
+      var ctx = c.getContext('2d'); if(ctx) ctx.clearRect(0,0,c.width,c.height);
+    });
+    try{ firmaData = null; }catch(e){}
+  }
+  limpiarChecklist = function(){
+    if(!confirm('¿Deseas limpiar todo y empezarlo de nuevo?')) return;
+    limpiarTodo();
+    alert('¡Listo! Ya quedó limpio, puedes empezarlo de nuevo.');
+  };
+  // Al cerrar sesión también se limpia, pa que el siguiente entre en blanco
+  document.addEventListener('click', function(e){
+    if(/cerrar sesi/i.test(e.target.textContent || '')) limpiarTodo();
+  }, true);
+
+  // 2. Botón de borrar en cada ticket
+  setInterval(function(){
+    document.querySelectorAll('#pantallaTickets button[onclick^="abrirTicket"]').forEach(function(card){
+      if(card.querySelector('.btn-borrar-ticket')) return;
+      var i = parseInt(card.getAttribute('onclick').match(/\d+/)[0], 10);
+      var b = document.createElement('span');
+      b.className = 'btn-borrar-ticket';
+      b.textContent = '🗑 Borrar';
+      b.style.cssText = 'float:right;background:#7F1D1D;color:#FCA5A5;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800';
+      b.onclick = async function(ev){
+        ev.stopPropagation(); ev.preventDefault();
+        var t = _ticketsLista[i];
+        if(!t || !confirm('¿Borrar este ticket? Se libera el espacio de sus fotos.')) return;
+        var r = await supabaseClient.from('tickets_mantenimiento').delete().eq('id', t.id);
+        if(r.error){ alert('No se pudo borrar: ' + r.error.message); return; }
+        card.remove();
+        try{ contarTickets(false); }catch(e){}
+      };
+      card.insertBefore(b, card.firstChild);
+    });
+  }, 800);
+
+  // 3. Descargas: nomás Hoy y 7 días, con PDF y Excel
+  setInterval(function(){
+    var chips = document.querySelectorAll('.desc-chip');
+    chips.forEach(function(c, idx){
+      if(idx === 0){ c.textContent = 'Hoy'; c.style.display = ''; c.onclick = function(){ selPeriodo(c, 0); }; }
+      else if(idx === 1){ c.textContent = '7 días'; c.style.display = ''; c.onclick = function(){ selPeriodo(c, 7); }; }
+      else c.style.display = 'none';
+    });
+    var pantalla = document.getElementById('p-descargas');
+    if(pantalla && !document.getElementById('btnsDescarga38')){
+      var div = document.createElement('div');
+      div.id = 'btnsDescarga38';
+      div.style.cssText = 'display:flex;gap:10px;margin:16px 0';
+      div.innerHTML = '<button style="flex:1;padding:15px;border:none;border-radius:14px;background:#DC2626;color:#fff;font-weight:900;font-size:15px" onclick="descargarHistorial(\'pdf\')">📄 Descargar PDF</button>'
+        + '<button style="flex:1;padding:15px;border:none;border-radius:14px;background:#15803D;color:#fff;font-weight:900;font-size:15px" onclick="descargarHistorial(\'excel\')">📊 Descargar Excel</button>';
+      pantalla.appendChild(div);
+    }
+  }, 1000);
+})();
+// ===== PARCHE 39: máximo 3 fotos en checklist + descargar foto al abrirla =====
+(function(){
+  // 1. Tope de 3 fotos en checklist
+  var avisoDado = false;
+  setInterval(function(){
+    try{
+      if(typeof fotosFinalesArr !== 'undefined' && fotosFinalesArr.length > 3){
+        fotosFinalesArr.length = 3;
+        if(typeof renderFotos === 'function') renderFotos();
+        if(!avisoDado){ avisoDado = true; alert('Máximo 3 fotos por checklist, campeón.'); }
+      }
+      if(typeof fotosCamaraAceptadas !== 'undefined' && fotosCamaraAceptadas.length > 3){
+        fotosCamaraAceptadas.length = 3;
+        if(typeof pintarHistorialCamara === 'function') pintarHistorialCamara();
+      }
+    }catch(e){}
+    // El contador ya no dice /10, dice /3
+    document.querySelectorAll('*').forEach(function(el){
+      if(el.children.length === 0 && /\/\s*10/.test(el.textContent) && /foto/i.test(el.parentElement ? el.parentElement.textContent : '')){
+        el.textContent = el.textContent.replace(/\/\s*10/, '/ 3');
+      }
+    });
+  }, 700);
+
+  // 2. Picar una foto la abre grande con botón de descargar
+  document.addEventListener('click', function(e){
+    var img = e.target.closest('img');
+    if(!img || !img.src || img.src.indexOf('data:image') !== 0) return;
+    if(img.closest('#visorFoto39')) return;
+    e.preventDefault(); e.stopPropagation();
+    var d = document.createElement('div');
+    d.id = 'visorFoto39';
+    d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.94);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px';
+    d.innerHTML = '<img src="' + img.src + '" style="max-width:100%;max-height:74vh;border-radius:14px">'
+      + '<div style="display:flex;gap:10px;margin-top:18px;width:100%;max-width:420px">'
+      + '<a href="' + img.src + '" download="foto-wms.jpg" style="flex:1;text-align:center;padding:15px;border-radius:14px;background:#22C55E;color:#fff;font-weight:900;text-decoration:none;font-family:Arial">⬇ Descargar</a>'
+      + '<button id="cerrarVisor39" style="flex:1;padding:15px;border:none;border-radius:14px;background:#334155;color:#fff;font-weight:900;font-size:15px">Cerrar</button>'
+      + '</div>';
+    document.body.appendChild(d);
+    document.getElementById('cerrarVisor39').onclick = function(){ d.remove(); };
+    d.onclick = function(ev){ if(ev.target === d) d.remove(); };
+  }, true);
+})();
