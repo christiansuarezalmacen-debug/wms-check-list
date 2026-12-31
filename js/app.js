@@ -8,12 +8,81 @@ function actualizarBadgePlan(){
   if(nombres[plan]) b.textContent=nombres[plan];
 }
 setInterval(actualizarBadgePlan,800);
+var descTipo='montacargas',descDias=30;
+function abrirDescargas(t){
+  descTipo=t; descDias=30;
+  var titulos={montacargas:'Historial de Montacargas',vehiculos:'Historial de Vehículos',bitacora:'Historial de Bitácora de Ruta'};
+  document.getElementById('descTitulo').textContent=titulos[t];
+  var sel=document.getElementById('descUnidad');
+  sel.innerHTML='<option value="">Todas las unidades</option>';
+  var lista=t==='montacargas'?(window.listaMontacargas||[]):t==='vehiculos'?(window.listaVehiculos||[]):[];
+  lista.forEach(function(u){var o=document.createElement('option');o.value=u.num;o.textContent='Unidad '+u.num;sel.appendChild(o);});
+  document.getElementById('descFechas').style.display='none';
+  document.querySelectorAll('.desc-chip').forEach(function(c){var es30=c.textContent.trim()==='30 días';c.style.background=es30?'#FEF3C7':'#fff';c.style.borderColor=es30?'#F59E0B':'#E2E8F0';c.style.fontWeight=es30?'800':'700';});
+  show('p-descargas');
+  actualizarConteoDescargas();
+}
+function selPeriodo(el,d){
+  descDias=d;
+  document.querySelectorAll('.desc-chip').forEach(function(c){c.style.background='#fff';c.style.borderColor='#E2E8F0';c.style.fontWeight='700';});
+  el.style.background='#FEF3C7'; el.style.borderColor='#F59E0B'; el.style.fontWeight='800';
+  var f=document.getElementById('descFechas');
+  if(d==='custom'){
+    f.style.display='flex';
+    var hoy=new Date(),ini=new Date(); ini.setDate(hoy.getDate()-60);
+    document.getElementById('descDesde').value=ini.toISOString().slice(0,10);
+    document.getElementById('descHasta').value=hoy.toISOString().slice(0,10);
+  }else f.style.display='none';
+  actualizarConteoDescargas();
+}
+function rangoDescargas(){
+  var hoy=new Date(),hasta=hoy.toISOString().slice(0,10),desde;
+  if(descDias==='custom'){desde=document.getElementById('descDesde').value;hasta=document.getElementById('descHasta').value;}
+  else{var ini=new Date();ini.setDate(hoy.getDate()-descDias);desde=ini.toISOString().slice(0,10);}
+  return{desde:desde,hasta:hasta};
+}
+async function obtenerRegistrosDescarga(){
+  var tablas={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
+  var r=rangoDescargas(),unidad=document.getElementById('descUnidad').value;
+  var q=supabaseClient.from(tablas[descTipo]).select('*').eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta).order('fecha',{ascending:false});
+  if(unidad)q=q.eq('unidad',unidad);
+  var res=await q;
+  if(res.error){alert('Error: '+res.error.message);return[];}
+  return res.data||[];
+}
+async function actualizarConteoDescargas(){
+  var c=document.getElementById('descConteo');c.textContent='Buscando registros…';
+  var datos=await obtenerRegistrosDescarga();
+  c.textContent=datos.length?('✅ '+datos.length+' registro(s) en este periodo'):'Sin registros en este periodo';
+}
+async function descargarHistorial(formato){
+  var datos=await obtenerRegistrosDescarga();
+  if(!datos.length){alert('No hay registros en ese periodo campeón');return;}
+  var r=rangoDescargas(),nombre='historial_'+descTipo+'_'+r.desde+'_a_'+r.hasta;
+  if(formato==='excel'){
+    var cols=Object.keys(datos[0]).filter(function(k){return k!=='id'&&k!=='empresa_correo';});
+    var csv='\ufeff'+cols.join(';')+'\n';
+    datos.forEach(function(d){csv+=cols.map(function(k){var v=d[k];if(v&&typeof v==='object')v=JSON.stringify(v);return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(';')+'\n';});
+    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download=nombre+'.csv';a.click();
+  }else{
+    var filas=datos.map(function(d){return '<tr><td>'+(d.fecha||'')+'</td><td>'+(d.operador||d.chofer||'')+'</td><td>'+(d.unidad||'')+'</td><td>'+(d.turno||'')+'</td><td>'+(d.comentario||d.observaciones||'')+'</td></tr>';}).join('');
+    var w=window.open('','_blank');
+    w.document.write('<html><head><title>'+nombre+'</title><style>body{font-family:Arial}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:8px;font-size:12px}th{background:#0A1E3C;color:#fff}</style></head><body><h2>'+document.getElementById('descTitulo').textContent+'</h2><p>'+r.desde+' a '+r.hasta+' · '+datos.length+' registro(s)</p><table><tr><th>Fecha</th><th>Operador</th><th>Unidad</th><th>Turno</th><th>Comentario</th></tr>'+filas+'</table></body></html>');
+    w.document.close();setTimeout(function(){w.print();},400);
+  }
+}
+setTimeout(function(){
+  var u=document.getElementById('descUnidad'),d1=document.getElementById('descDesde'),d2=document.getElementById('descHasta');
+  if(u)u.addEventListener('change',actualizarConteoDescargas);
+  if(d1)d1.addEventListener('change',actualizarConteoDescargas);
+  if(d2)d2.addEventListener('change',actualizarConteoDescargas);
+},500);
 function show(id, push){
   try{
     if(push===undefined) push=true;
-    var protegidas=['p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p4','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
+    var protegidas=['p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-descargas','p-reportes','p4','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
     if(protegidas.indexOf(id)>=0 && !window.sesionActiva && id!=='p-nueva-pass' && id!=='p-cambiar-pin'){alert('Por favor, inicia sesión primero');id='p1';}
-    var todos=['p1','p2-admin','p2-admin-registro','p-verificacion','p-felicidades','p-olvido','p-suscripcion','p2-operador','p4','p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-reportes','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
+    var todos=['p1','p2-admin','p2-admin-registro','p-verificacion','p-felicidades','p-olvido','p-suscripcion','p2-operador','p4','p-admin-menu','p-alta-empleado','p-consulta-usuarios','p-consulta-camiones','p-consulta-montacargas','p-consulta-bitacora','p-descargas','p-reportes','p-checklist','p-nueva-pass','p-cambiar-pin','p-alta-montacargas','p-alta-vehiculo'];
     for(var i=0;i<todos.length;i++){var el=document.getElementById(todos[i]);if(el)el.classList.add('hidden');}
     var dest=document.getElementById(id);if(dest)dest.classList.remove('hidden');
     window.scrollTo(0,0);
