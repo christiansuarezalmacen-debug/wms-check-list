@@ -1134,14 +1134,12 @@ async function guardarBitacora(){
   if(!d.numEconomico){ alert('Por favor, ingresa el Número económico. Ej. 05'); try{ document.getElementById('rNumEconomico').focus(); }catch(e){} return; }
   if(!d.cliente){ alert('Por favor, escribe el Cliente que visitas.'); try{ document.getElementById('rCliente').focus(); }catch(e){} return; }
   if(!d.fecha) d.fecha = hoyBitacora();
-  // 1) Guardar en Libro local (para que el admin lo vea aunque no haya tabla en Supabase)
   try{
     var libro = getLibro();
     if(!libro.bitacora) libro.bitacora = [];
     libro.bitacora.push(d);
     setLibro(libro);
   }catch(e){}
-  // 2) Intentar guardar en Supabase si existe la tabla bitacora_rutas
   try{
     if(supabaseClient){
       var res = await supabaseClient.from('bitacora_rutas').insert([{
@@ -1152,7 +1150,8 @@ async function guardarBitacora(){
         hora_salida_almacen: d.horaSalidaAlmacen, hora_llegada_cliente: d.horaLlegadaCliente,
         hora_salida_cliente: d.horaSalidaCliente, hora_llegada_almacen: d.horaLlegadaAlmacen,
         km_final: d.kmFinal, nivel_final: d.nivelFinal, comentarios: d.comentarios,
-               empresa_correo: (operadorActual && operadorActual.empresa_correo) || (empresaActual && empresaActual.correo) || null,
+        empresa_correo: (operadorActual && operadorActual.empresa_correo) || (empresaActual && empresaActual.correo) || null,
+        fotos: d.fotos,
         fotos_count: (d.fotos.salida.length + d.fotos.descarga.length + d.fotos.remisiones.length + d.fotos.final.length)
       }]);
       if(res && res.error){
