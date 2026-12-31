@@ -569,6 +569,7 @@ async function loginOperador(){
   operadorActual=res.data;document.getElementById('nombreEmpresa').innerText=res.data.nombre||usu;window.sesionActiva=true;
   try{localStorage.setItem('wms_sesion_operador', JSON.stringify({nombre:res.data.nombre||usu, usuario:usu, empresa:emp}));}catch(e){}
   await cargarMontacargasNube(res.data.empresa_correo);
+  await cargarVehiculosNube(res.data.empresa_correo);
   aplicarLogo();show('p4');
 }
 async function olvidoPinOperador(){
@@ -871,25 +872,38 @@ async function cargarMontacargasNube(correo){
   localStorage.setItem('wms_montacargas', JSON.stringify(window.listaMontacargas));
   try{actualizarContadoresEquipos();}catch(e){}
 }
-function guardarVehiculo(){
+async function guardarVehiculo(){
   if(window.listaVehiculos.length>=limiteEquipos()){ avisoLimite('vehículos'); return; }
   var num=document.getElementById('vehNum').value.trim();
   var placas=document.getElementById('vehPlacas').value.trim();
   if(!num){ alert('Por favor, ingresa el número económico'); return; }
   if(!placas){ alert('Por favor, ingresa las placas'); return; }
-  window.listaVehiculos.push({
+  var nuevo={
     num:num,
     placas:placas,
     fecha:document.getElementById('vehFecha').value || new Date().toISOString().slice(0,10),
     marca:document.getElementById('vehMarca').value,
     modelo:document.getElementById('vehModelo').value,
     tipo:document.getElementById('vehTipo').value,
-    km:document.getElementById('vehKm').value,
+    km:document.getElementById('vehKm').value || null,
     combustible:document.getElementById('vehCombustible').value
-  });
+  };
+  if(supabaseClient && empresaActual){
+    var r=await supabaseClient.from('vehiculos').insert([Object.assign({empresa_correo:empresaActual.correo}, nuevo)]);
+    if(r.error){ alert('No se pudo guardar en la nube: '+r.error.message); return; }
+  }
+  window.listaVehiculos.push(nuevo);
   localStorage.setItem('wms_vehiculos', JSON.stringify(window.listaVehiculos));
   document.getElementById('vehNum').value=''; document.getElementById('vehPlacas').value=''; document.getElementById('vehMarca').value=''; document.getElementById('vehModelo').value=''; document.getElementById('vehKm').value='';
   actualizarContadoresEquipos(); show('p-consulta-camiones');
+}
+async function cargarVehiculosNube(correo){
+  if(!supabaseClient || !correo) return;
+  var r=await supabaseClient.from('vehiculos').select('*').eq('empresa_correo',correo);
+  if(r.error){ console.log(r.error.message); return; }
+  window.listaVehiculos=r.data||[];
+  localStorage.setItem('wms_vehiculos', JSON.stringify(window.listaVehiculos));
+  try{actualizarContadoresEquipos();}catch(e){}
 }
 function renderListaMontacargas(){
   var c=document.getElementById('listaMontacargas'); if(!c) return;
