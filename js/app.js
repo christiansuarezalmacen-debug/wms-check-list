@@ -45,7 +45,7 @@ async function obtenerRegistrosDescarga(){
   var tablas={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
   var r=rangoDescargas(),unidad=document.getElementById('descUnidad').value;
   var q=supabaseClient.from(tablas[descTipo]).select('*').eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta).order('fecha',{ascending:false});
-  if(unidad)q=q.eq('unidad',unidad);
+    if(unidad)q=q.eq(descTipo==='vehiculos'?'num_economico':'unidad',unidad);
   var res=await q;
   if(res.error){alert('Error: '+res.error.message);return[];}
   return res.data||[];
