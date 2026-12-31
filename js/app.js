@@ -2624,3 +2624,52 @@ window.addEventListener('load', function(){
     };
   });
 })();
+// ===== PARCHE 45: BOTE ROJO + LIMPIEZA 7 DIAS =====
+var _tablasBuzon={montacargas:['checklist_montacargas'],vehiculos:['checklist_camiones','checklist_vehiculos'],bitacora:['bitacora_ruta','bitacoras_ruta','bitacora']};
+
+async function borrarEnServidor(tipo,id){
+  if(!id||typeof supabaseClient==='undefined')return;
+  var tablas=_tablasBuzon[tipo]||[];
+  for(var k=0;k<tablas.length;k++){
+    var r=await supabaseClient.from(tablas[k]).delete().eq('id',id);
+    if(!r.error)return true;
+  }
+  return false;
+}
+
+async function eliminarRegistroBuzon(i){
+  var esBit=(typeof descTipo!=='undefined'&&descTipo==='bitacora');
+  if(!confirm(esBit?'¿Deseas eliminar esta bitácora?':'¿Deseas eliminar este checklist?'))return;
+  var r=_datosVerLinea[i];
+  await borrarEnServidor(descTipo,r&&r.id);
+  _datosVerLinea.splice(i,1);
+  pintarListaVerLinea();
+}
+
+// Tarjetas con 🗑 rojo a un lado del 🖨
+pintarListaVerLinea=function(){
+  var old=document.getElementById('pantallaVerLinea');if(old)old.remove();
+  var nombres={montacargas:'👁 Ver Checklist de Montacargas',vehiculos:'👁 Ver Checklist de Vehículos',bitacora:'👁 Ver Bitácoras'};
+  var d=document.createElement('div');d.id='pantallaVerLinea';
+  d.style.cssText='position:fixed;inset:0;background:#fff;color:#0A1E3C;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_datosVerLinea.length?_datosVerLinea.map(function(r,i){
+    var malos=(r.respuestas||[]).filter(function(x){return x.estado==='Malo';}).length;
+    return '<div onclick="abrirRegistroLinea('+i+')" style="display:flex;justify-content:space-between;align-items:center;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer"><div><b>'+(r.tipo||'')+' · Unidad '+(r.unidad||'')+'</b><br><span style="opacity:.8">'+(r.fecha||'')+' '+(r.hora||'')+' · '+(r.operador||'')+'</span>'+(malos?'<br><span style="color:#DC2626;font-weight:800">❌ '+malos+' malo(s)</span>':'')+'</div><div style="display:flex;gap:8px"><button onclick="event.stopPropagation();eliminarRegistroBuzon('+i+')" style="background:#DC2626;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🗑</button><button onclick="event.stopPropagation();imprimirRegistro('+i+')" style="background:#0A1E3C;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🖨</button></div></div>';
+  }).join(''):'<div style="background:#F1F5F9;border-radius:16px;padding:18px">Sin registros en ese rango.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaVerLinea\').remove()" style="background:none;border:none;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 16px">'+nombres[descTipo]+'</h2>'+lista+'</div>';
+  document.body.appendChild(d);
+};
+
+// Limpieza automática: lo de más de 7 días se va del servidor
+async function limpieza7Dias(){
+  if(typeof supabaseClient==='undefined'||typeof empresaActual==='undefined'||!empresaActual)return;
+  var corte=new Date(Date.now()-7*24*60*60*1000).toISOString();
+  var tipos=Object.keys(_tablasBuzon);
+  for(var t=0;t<tipos.length;t++){
+    var tablas=_tablasBuzon[tipos[t]];
+    for(var k=0;k<tablas.length;k++){
+      await supabaseClient.from(tablas[k]).delete().eq('empresa_correo',empresaActual.correo).lt('created_at',corte);
+    }
+  }
+}
+setTimeout(limpieza7Dias,4000);
