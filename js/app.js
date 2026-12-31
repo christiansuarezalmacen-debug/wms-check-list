@@ -2514,3 +2514,43 @@ window.addEventListener('load', function(){
     }, true);
   }catch(e){ console.log('Parche 38/39:', e); }
 });
+// ===== PARCHE 42: limpiar TODO y que no se restaure el borrador =====
+(function(){
+  var setOriginal = localStorage.setItem.bind(localStorage);
+  localStorage.setItem = function(k, v){
+    if(window._noBorradorHasta && Date.now() < window._noBorradorHasta && /borrador|draft/i.test(k)) return;
+    return setOriginal(k, v);
+  };
+  function limpiarTodo42(){
+    window._noBorradorHasta = Date.now() + 8000;
+    Object.keys(localStorage).forEach(function(k){
+      if(/borrador|draft/i.test(k)) localStorage.removeItem(k);
+    });
+    document.querySelectorAll('input, textarea, select').forEach(function(el){
+      if(el.type === 'password' || el.type === 'file') return;
+      if(el.closest('#pantallaLogin, .login, #login')) return;
+      if(el.type === 'radio' || el.type === 'checkbox') el.checked = false;
+      else el.value = '';
+      el.dispatchEvent(new Event('input', {bubbles:true}));
+      el.dispatchEvent(new Event('change', {bubbles:true}));
+    });
+    try{ fotosFinalesArr = []; }catch(e){}
+    try{ fotosCamaraAceptadas = []; }catch(e){}
+    try{ fotoTableroData = null; fotoTableroTemporal = null; firmaData = null; }catch(e){}
+    ['previewFotos','previewFoto','fotosPreview','historialCamara'].forEach(function(id){
+      var el = document.getElementById(id); if(el) el.innerHTML = '';
+    });
+    document.querySelectorAll('canvas').forEach(function(c){
+      var ctx = c.getContext('2d'); if(ctx) ctx.clearRect(0,0,c.width,c.height);
+    });
+    try{ if(typeof renderFotos === 'function') renderFotos(); }catch(e){}
+  }
+  window.addEventListener('load', function(){
+    window.limpiarChecklist = function(){
+      if(!confirm('¿Deseas limpiar todo y empezarlo de nuevo?')) return;
+      limpiarTodo42();
+      alert('¡Listo! Ya quedó limpio, puedes empezarlo de nuevo.');
+    };
+  });
+  window._limpiarTodo42 = limpiarTodo42;
+})();
