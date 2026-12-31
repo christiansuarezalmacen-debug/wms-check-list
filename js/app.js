@@ -1854,3 +1854,48 @@ document.addEventListener('click',function(ev){
   document.querySelectorAll('input,select,textarea').forEach(function(e){e.value='';});
   location.reload();
 },true);
+// ===== PARCHE 15.1: RENOMBRAR Y BLOQUEAR DATOS (CORREGIDO) =====
+setInterval(function(){
+  var walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+  var nodos=[];
+  while(walker.nextNode())nodos.push(walker.currentNode);
+  nodos.forEach(function(n){
+    if(n.nodeValue.indexOf('Regreso al Almacén')>=0)n.nodeValue=n.nodeValue.replace('Regreso al Almacén','Fin de Ruta');
+    if(n.nodeValue.indexOf('GUARDAR REGRESO')>=0)n.nodeValue=n.nodeValue.replace('GUARDAR REGRESO','GUARDAR FIN DE RUTA');
+  });
+  var raiz=(typeof camposBitacora==='function')?camposBitacora():null;
+  if(!raiz||raiz.offsetParent===null)return;
+  var botones=botonesBloque(raiz);
+  if(!botones[0]||botones[0].dataset.cerrado!=='1')return;
+  var titulo=nodos.find(function(n){return n.nodeValue.indexOf('DATOS DE LA RUTA')>=0;});
+  if(!titulo)return;
+  var tarjeta=titulo.parentElement;
+  for(var i=0;i<4&&tarjeta.parentElement;i++){
+    if(tarjeta.querySelectorAll('input,select').length>=3)break;
+    tarjeta=tarjeta.parentElement;
+  }
+  tarjeta.style.opacity='0.45';
+  tarjeta.style.filter='grayscale(1)';
+  tarjeta.querySelectorAll('input,select,textarea,button').forEach(function(e){e.disabled=true;});
+},500);
+// ===== PARCHE 16: DATOS Y REMISIONES GRIS AL GUARDAR SALIDA =====
+setInterval(function(){
+  var raiz=(typeof camposBitacora==='function')?camposBitacora():null;
+  if(!raiz||raiz.offsetParent===null)return;
+  if(raiz.textContent.indexOf('Salida guardada')<0)return;
+  var btnSalida=[...raiz.querySelectorAll('button')].find(function(b){return b.textContent.indexOf('GUARDAR SALIDA')>=0;});
+  if(!btnSalida)return;
+  var todos=[...raiz.querySelectorAll('input,select,textarea,button')];
+  todos.slice(0,todos.indexOf(btnSalida)).forEach(function(e){
+    e.disabled=true;
+    e.style.opacity='0.45';
+    e.style.filter='grayscale(1)';
+  });
+  var agregar=[...raiz.querySelectorAll('button')].find(function(b){return b.textContent.indexOf('Agregar Remisión')>=0;});
+  if(agregar){
+    var tarjeta=agregar;
+    for(var i=0;i<4&&tarjeta.parentElement;i++)tarjeta=tarjeta.parentElement;
+    tarjeta.style.opacity='0.55';
+    tarjeta.style.filter='grayscale(1)';
+  }
+},500);
