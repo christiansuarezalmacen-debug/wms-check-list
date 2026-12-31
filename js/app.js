@@ -1775,7 +1775,7 @@ setInterval(function(){
     if(!el)_pantallasAbiertas[id]=false;
     if(el)el.querySelectorAll('button').forEach(function(b){
       if(b.textContent.indexOf('Volver')>=0){
-        b.style.cssText='position:sticky;top:0;z-index:5;background:#F97316;color:#fff;border:none;border-radius:999px;padding:14px 22px;font-size:18px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.25);margin-bottom:8px';
+        b.style.cssText='position:sticky;top:0;z-index:5;background:#F97316;color:#fff;border:none;border-radius:999px;padding:8px 16px;font-size:15px;font-weight:900;box-shadow:0 4px 14px rgba(0,0,0,.25);margin-bottom:8px';
       }
     });
   });
