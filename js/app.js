@@ -1618,3 +1618,45 @@ setInterval(function(){
     }
   }
 },1000);
+// ===== PARCHE 5: VER EN LINEA ORDENADO, UNO POR UNO =====
+var _datosVerLinea=[];
+async function verHistorialEnLinea(){
+  _datosVerLinea=await obtenerRegistrosDescarga();
+  if(!_datosVerLinea.length){alert('No hay registros en ese periodo campeón');return;}
+  pintarListaVerLinea();
+}
+function pintarListaVerLinea(){
+  var old=document.getElementById('pantallaVerLinea');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaVerLinea';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_datosVerLinea.map(function(r,i){
+    var unidad=r.unidad||r.num_economico||'';
+    var fallas=(r.items||[]).filter(function(f){return f.estado==='MAL ESTADO';}).length;
+    return '<button onclick="abrirRegistroLinea('+i+')" style="width:100%;text-align:left;background:#132A4D;color:#fff;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-bottom:10px;font-size:15px"><b>'+(r.fecha||'')+' · Unidad '+unidad+'</b><br><span style="opacity:.85">'+(r.operador||r.chofer||'')+' · Turno '+(r.turno||'')+'</span>'+(fallas?'<br><span style="color:#FCA5A5;font-weight:800">❌ '+fallas+' falla(s)</span>':'<br><span style="color:#6EE7B7;font-weight:800">✅ Sin fallas</span>')+'</button>';
+  }).join('');
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaVerLinea\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 4px">👁 Ver en línea</h2><p style="opacity:.85;margin-bottom:16px">Elige un registro pa verlo</p>'+lista+'</div>';
+  document.body.appendChild(d);
+}
+function abrirRegistroLinea(i){
+  var d=document.getElementById('pantallaVerLinea');
+  d.style.background='#fff';d.style.color='#0A1E3C';
+  d.innerHTML='<div style="max-width:560px;margin:0 auto"><button onclick="pintarListaVerLinea()" style="background:none;border:none;font-size:16px;font-weight:800;color:#0A1E3C">← Volver a la lista</button><div style="margin-top:14px">'+htmlRegistroBonito(_datosVerLinea[i])+'</div></div>';
+  d.scrollTop=0;
+}
+// El boton SOLO adentro del historial, nunca en el menu
+setInterval(function(){
+  var pantalla=document.getElementById('p-descargas');
+  var b=document.getElementById('btnVerLinea');
+  var adentro=pantalla&&!pantalla.classList.contains('hidden')&&pantalla.offsetParent!==null;
+  if(!adentro){if(b)b.remove();return;}
+  var btns=pantalla.querySelectorAll('button'),pdf=null;
+  btns.forEach(function(x){if(x.textContent.indexOf('DESCARGAR PDF')>=0)pdf=x;});
+  if(!pdf)return;
+  if(!b){
+    b=document.createElement('button');
+    b.id='btnVerLinea';b.textContent='👁 Ver en línea';
+    b.onclick=verHistorialEnLinea;
+  }
+  b.style.cssText='width:100%;margin-top:10px;display:block;background:#2563EB;color:#fff;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:16px;box-sizing:border-box';
+  if(b.previousSibling!==pdf)pdf.parentNode.insertBefore(b,pdf.nextSibling);
+},700);
