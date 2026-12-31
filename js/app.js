@@ -1535,3 +1535,12 @@ try{
     }
   };
 }catch(e){}
+// ===== PARCHE 2.2: TICKETS ABARCA LAS 2 COLUMNAS =====
+setInterval(function(){
+  var b=document.getElementById('btnTickets');
+  if(b){
+    b.style.gridColumn='1 / -1';
+    b.style.width='100%';
+    b.style.boxSizing='border-box';
+  }
+},500);
