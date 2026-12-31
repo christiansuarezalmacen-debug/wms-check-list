@@ -1789,3 +1789,36 @@ window.addEventListener('popstate',function(){
   if(t){t.remove();return;}
   if(v){v.remove();return;}
 });
+// ===== PARCHE 14: BLOQUE CERRADO GRIS + PENDIENTE + REINICIAR =====
+setInterval(function(){
+  var raiz=(typeof camposBitacora==='function')?camposBitacora():null;
+  if(!raiz||raiz.offsetParent===null)return;
+  var botones=botonesBloque(raiz);
+  botones.forEach(function(b,i){
+    var cerrado=b.dataset.cerrado==='1';
+    elementosBloque(raiz,botones,i).forEach(function(e){
+      e.style.opacity=cerrado?'0.4':'';
+      e.style.filter=cerrado?'grayscale(1)':'';
+    });
+  });
+  var borrador=null;
+  try{borrador=JSON.parse(localStorage.getItem('borradorBitacora')||'null');}catch(e){}
+  if(borrador&&(borrador.cerrados>0||borrador.valores.some(function(v){return v;}))&&!document.getElementById('avisoPendiente')){
+    var aviso=document.createElement('div');
+    aviso.id='avisoPendiente';
+    aviso.textContent='⚠️ Tienes una bitácora pendiente, sigue donde ibas';
+    aviso.style.cssText='background:#FEF3C7;color:#92400E;border-radius:14px;padding:14px;font-weight:800;margin:12px 0;text-align:center';
+    raiz.insertBefore(aviso,raiz.firstChild);
+  }
+  [...raiz.querySelectorAll('button')].forEach(function(b){
+    if(b.textContent.indexOf('REINICIAR BITÁCORA')>=0&&!b.dataset.listo){
+      b.dataset.listo='1';
+      b.addEventListener('click',function(){
+        if(confirm('¿Reiniciar la bitácora? Se borra la pendiente y empiezas de cero.')){
+          localStorage.removeItem('borradorBitacora');
+          location.reload();
+        }
+      });
+    }
+  });
+},600);
