@@ -1689,3 +1689,71 @@ function abrirTicket(i){
   d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="pintarListaTickets()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver a la lista</button><div style="background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-top:14px"><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><div style="opacity:.85;font-size:14px;margin-top:6px">'+(t.fecha||'')+' · '+(t.operador||'')+' · Turno '+(t.turno||'')+'</div><ul style="margin:10px 0 0 18px">'+fallas+'</ul>'+(t.comentario?'<p style="margin-top:10px">💬 '+t.comentario+'</p>':'')+fotos+'<div style="display:flex;gap:8px;margin-top:14px"><button onclick="cambiarEstadoTicket('+t.id+',\'En proceso\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#FBBF24;font-weight:800">En proceso</button><button onclick="cambiarEstadoTicket('+t.id+',\'Resuelto\')" style="flex:1;padding:12px;border:none;border-radius:999px;background:#10B981;color:#fff;font-weight:800">Resuelto ✅</button></div></div></div>';
   d.scrollTop=0;
 }
+// ===== PARCHE 9 FINAL: NOMBRES + IMPRIMIR DE UNO EN UNO =====
+setInterval(function(){
+  var p=document.getElementById('p-descargas');
+  if(p)p.querySelectorAll('button').forEach(function(b){
+    if(b.textContent.indexOf('DESCARGAR EXCEL')>=0||b.textContent.indexOf('DESCARGAR PDF')>=0)b.style.display='none';
+  });
+  var nombres={montacargas:'👁 Ver Checklist de Montacargas',vehiculos:'👁 Ver Checklist de Vehículos',bitacora:'👁 Ver Bitácoras'};
+  var nombre=nombres[typeof descTipo!=='undefined'?descTipo:'montacargas'];
+  var b=document.getElementById('btnVerLinea');
+  if(b&&b.textContent!==nombre)b.textContent=nombre;
+},500);
+
+function imprimirHTML(titulo,html){
+  var w=window.open('','_blank');
+  w.document.write('<html><head><title>'+titulo+'</title><style>body{font-family:Arial;padding:20px}</style></head><body>'+html+'</body></html>');
+  w.document.close();setTimeout(function(){w.print();},600);
+}
+function imprimirRegistro(i){imprimirHTML('Checklist',htmlRegistroBonito(_datosVerLinea[i]));}
+function htmlTicketBonito(t){
+  var fallas=(t.fallas||[]).map(function(f){return '<li>❌ '+(f.punto||f)+'</li>';}).join('');
+  var fotos=(t.fotos||[]).map(function(f){return '<img src="'+f+'" style="width:100%;max-width:420px;border-radius:12px;margin:8px 0">';}).join('');
+  return '<h2>🔔 Ticket de Mantenimiento</h2><h3>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+' · '+t.estado+'</h3><p>'+(t.fecha||'')+' · '+(t.operador||'')+' · Turno '+(t.turno||'')+'</p><ul>'+fallas+'</ul>'+(t.comentario?'<p><b>Comentario:</b> '+t.comentario+'</p>':'')+fotos;
+}
+function imprimirTicket(i){imprimirHTML('Ticket',htmlTicketBonito(_ticketsLista[i]));}
+
+// Lista de registros con 🖨 en cada cuadrito
+pintarListaVerLinea=function(){
+  var old=document.getElementById('pantallaVerLinea');if(old)old.remove();
+  var nombres={montacargas:'👁 Ver Checklist de Montacargas',vehiculos:'👁 Ver Checklist de Vehículos',bitacora:'👁 Ver Bitácoras'};
+  var d=document.createElement('div');d.id='pantallaVerLinea';
+  d.style.cssText='position:fixed;inset:0;background:#fff;color:#0A1E3C;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_datosVerLinea.length?_datosVerLinea.map(function(r,i){
+    var malos=(r.respuestas||[]).filter(function(x){return x.estado==='Malo';}).length;
+    return '<div onclick="abrirRegistroLinea('+i+')" style="display:flex;justify-content:space-between;align-items:center;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer"><div><b>'+(r.tipo||'')+' · Unidad '+(r.unidad||'')+'</b><br><span style="opacity:.8">'+(r.fecha||'')+' '+(r.hora||'')+' · '+(r.operador||'')+'</span>'+(malos?'<br><span style="color:#DC2626;font-weight:800">❌ '+malos+' malo(s)</span>':'')+'</div><button onclick="event.stopPropagation();imprimirRegistro('+i+')" style="background:#0A1E3C;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🖨</button></div>';
+  }).join(''):'<div style="background:#F1F5F9;border-radius:16px;padding:18px">Sin registros en ese rango.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaVerLinea\').remove()" style="background:none;border:none;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 16px">'+nombres[descTipo]+'</h2>'+lista+'</div>';
+  document.body.appendChild(d);
+};
+var _abrirRegistroAnt=abrirRegistroLinea;
+abrirRegistroLinea=function(i){
+  _abrirRegistroAnt(i);
+  var b=document.createElement('button');
+  b.textContent='🖨 Imprimir / Guardar PDF';
+  b.style.cssText='width:100%;margin:14px 0;padding:15px;border:none;border-radius:14px;background:#0A1E3C;color:#fff;font-weight:900;font-size:16px';
+  b.onclick=function(){imprimirRegistro(i);};
+  document.querySelector('#pantallaVerLinea div').appendChild(b);
+};
+
+// Lista de tickets con 🖨 en cada cuadrito
+pintarListaTickets=function(){
+  var old=document.getElementById('pantallaTickets');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaTickets';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var lista=_ticketsLista.length?_ticketsLista.map(function(t,i){
+    return '<div onclick="abrirTicket('+i+')" style="display:flex;justify-content:space-between;align-items:center;background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:16px;margin-bottom:10px;cursor:pointer"><div><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800">'+t.estado+'</span><br><span style="opacity:.85">'+(t.fecha||'')+' · '+(t.operador||'')+'</span><br><span style="color:#FCA5A5;font-weight:800">❌ '+(t.fallas||[]).length+' falla(s)</span></div><button onclick="event.stopPropagation();imprimirTicket('+i+')" style="background:#fff;border:none;border-radius:12px;padding:12px 14px;font-size:20px">🖨</button></div>';
+  }).join(''):'<div style="background:#132A4D;border-radius:16px;padding:18px">✅ Sin tickets.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 16px">🔔 Tickets de Mantenimiento</h2>'+lista+'</div>';
+  document.body.appendChild(d);
+};
+var _abrirTicketAnt=abrirTicket;
+abrirTicket=function(i){
+  _abrirTicketAnt(i);
+  var b=document.createElement('button');
+  b.textContent='🖨 Imprimir / Guardar PDF';
+  b.style.cssText='width:100%;margin-top:12px;padding:15px;border:none;border-radius:14px;background:#fff;color:#0A1E3C;font-weight:900;font-size:16px';
+  b.onclick=function(){imprimirTicket(i);};
+  document.querySelector('#pantallaTickets div').appendChild(b);
+};
