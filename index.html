@@ -246,9 +246,9 @@
 <div class="menu-panel-titulo"><b>Menú</b><button class="menu-cerrar" onclick="cerrarMenuAdmin()">✖</button></div>
 <button class="menu-opcion" onclick="irMenuAdmin('p-alta-empleado')">+ Dar de Alta Usuario</button>
 <button class="menu-opcion" onclick="irMenuAdmin('p-consulta-usuarios')">Ver Usuarios</button>
-<button class="menu-opcion" onclick="abrirDescargas('montacargas')">📥 Historial de Montacargas<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
-<button class="menu-opcion" onclick="abrirDescargas('vehiculos')">📥 Historial de Vehículos<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
-<button class="menu-opcion" onclick="abrirDescargas('bitacora')">📥 Historial de Bitácora de Ruta<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
+<button class="menu-opcion" onclick="abrirDescargas('montacargas')">📥 Historial de Montacargas<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 7 días</small></button>
+<button class="menu-opcion" onclick="abrirDescargas('vehiculos')">📥 Historial de Vehículos<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 7 días</small></button>
+<button class="menu-opcion" onclick="abrirDescargas('bitacora')">📥 Historial de Bitácora de Ruta<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 7 días</small></button>
 <button class="menu-opcion" onclick="cerrarMenuAdmin();cerrarSesion()" style="margin-top:auto;border-color:#EF4444">Cerrar Sesión</button>
 </div>
 <div class="container hidden" id="p-alta-empleado" style="background:#0A1E3C">
@@ -279,7 +279,7 @@
   <div style="background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)">
     <div style="font-size:34px">📥</div>
     <h2 id="descTitulo" style="margin:6px 0 4px;color:#0A1E3C">Historial de Montacargas</h2>
-    <p style="margin:0 0 18px;color:#64748B;font-size:13px">Descarga lo que llenaron tus operadores. Tu historial se guarda <b>60 días</b>.</p>
+    <p style="margin:0 0 18px;color:#64748B;font-size:13px">Descarga lo que llenaron tus operadores. Tu historial se guarda <b>7 días</b>.</p>
     <div style="font-weight:800;color:#0A1E3C;font-size:13px;margin-bottom:8px">PERIODO</div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
       <button class="desc-chip" onclick="selPeriodo(this,0)" style="border:2px solid #E2E8F0;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700">Hoy</button>
