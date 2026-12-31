@@ -2057,3 +2057,39 @@ obtenerRegistrosDescarga=async function(){
   if(r.error){alert('Error: '+r.error.message);return[];}
   return r.data||[];
 };
+// ===== PARCHE 25: FOLIO CORTO + AVISO DE ERROR AL ABRIR =====
+var _pintarLista25=pintarListaVerLinea;
+pintarListaVerLinea=function(){
+  _pintarLista25();
+  var tarjetas=document.querySelectorAll('#pantallaVerLinea div[onclick]');
+  tarjetas.forEach(function(t,i){
+    var b=t.querySelector('b');if(!b)return;
+    var folio='F-'+String(_datosVerLinea.length-i).padStart(3,'0');
+    b.textContent=b.textContent.replace(/Folio #\S+/,folio);
+  });
+};
+var _abrirRegistro25=abrirRegistroLinea;
+abrirRegistroLinea=function(i){
+  try{_abrirRegistro25(i);}
+  catch(e){alert('Error al abrir: '+e.message);}
+};
+// ===== PARCHE 26: FOTOS DIRECTAS EN BITACORA =====
+var _htmlBonito26=htmlRegistroBonito;
+htmlRegistroBonito=function(r){
+  var html=_htmlBonito26(r);
+  if(descTipo==='bitacora'&&r&&r.fotos&&html.indexOf('<img')<0){
+    var orden=['salida','descarga','remisiones','final'];
+    var nombres={salida:'Salida',descarga:'Descarga',remisiones:'Remisiones',final:'Final'};
+    orden.forEach(function(g){
+      var arr=r.fotos[g]||[];
+      if(arr.length){
+        html+='<div style="margin:12px 0"><b>'+nombres[g]+'</b><br>';
+        arr.forEach(function(f){
+          html+='<img src="'+f+'" onclick="ampliarFoto(this.src)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:4px;cursor:pointer">';
+        });
+        html+='</div>';
+      }
+    });
+  }
+  return html;
+};
