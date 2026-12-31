@@ -2093,3 +2093,44 @@ htmlRegistroBonito=function(r){
   }
   return html;
 };
+// ===== PARCHE 27: DETALLE LIMPIO, SIN CADENA =====
+htmlRegistroBonito=function(r){
+  function horaDe(v){return v?new Date(v).toLocaleTimeString('es-MX',{hour:'numeric',minute:'2-digit',hour12:true}):'';}
+  function fila(etiqueta,valor){
+    if(valor===null||valor===undefined||valor==='')return '';
+    return '<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #E2E8F0"><span style="opacity:.75">'+etiqueta+'</span><b style="text-align:right">'+valor+'</b></div>';
+  }
+  function mini(f){return '<img src="'+f+'" onclick="ampliarFoto(this.src)" style="width:64px;height:64px;object-fit:cover;border-radius:10px;margin:4px;cursor:pointer">';}
+  var html='';
+  if(descTipo==='bitacora'){
+    html+='<h2 style="margin-bottom:6px">📋 Bitácora de Ruta</h2>';
+    html+=fila('Fecha',r.fecha)+fila('Hora',horaDe(r.creado_en))+fila('Operador',r.operador)+fila('Turno',r.turno)
+      +fila('Num Economico',r.num_economico)+fila('Placas',r.placas)+fila('Cliente',r.cliente)+fila('Remisiones',r.remisiones)
+      +fila('Km Salida',r.km_salida)+fila('Tipo Combustible',r.tipo_combustible)+fila('Nivel Salida',r.nivel_salida)
+      +fila('Hora Salida Almacen',r.hora_salida_almacen)+fila('Hora Llegada Cliente',r.hora_llegada_cliente)
+      +fila('Hora Salida Cliente',r.hora_salida_cliente)+fila('Hora Llegada Almacen',r.hora_llegada_almacen)
+      +fila('Km Final',r.km_final)+fila('Nivel Final',r.nivel_final)+fila('Comentarios',r.comentarios);
+    if(r.fotos){
+      var nombres={salida:'Salida',descarga:'Descarga',remisiones:'Remisiones',final:'Final'};
+      ['salida','descarga','remisiones','final'].forEach(function(g){
+        var arr=r.fotos[g]||[];
+        if(arr.length)html+='<div style="margin:12px 0"><b>'+nombres[g]+'</b><br>'+arr.map(mini).join('')+'</div>';
+      });
+    }
+    return html;
+  }
+  var unidad=r.unidad||r.num_economico||'';
+  html+='<h2 style="margin-bottom:6px">'+(descTipo==='vehiculos'?'🚚 Checklist de Vehículos':'🏗️ Checklist de Montacargas')+'</h2>';
+  html+=fila('Fecha',r.fecha)+fila('Hora',r.hora||horaDe(r.creado_en))+fila('Unidad',unidad)+fila('Operador',r.operador||r.chofer)+fila('Turno',r.turno);
+  var items=r.items||r.respuestas||[];
+  if(items.length){
+    html+='<table style="width:100%;border-collapse:collapse;margin-top:12px">'+items.map(function(f){
+      var e=f.estado==='MAL ESTADO'||f.estado==='Malo'?'❌ MAL ESTADO':f.estado==='BUEN ESTADO'||f.estado==='Bueno'?'✅ BUEN ESTADO':(f.estado||'—');
+      return '<tr><td style="border:1px solid #ccc;padding:6px;font-size:13px">'+(f.punto||f.nombre||'')+'</td><td style="border:1px solid #ccc;padding:6px;font-size:12px;font-weight:700;white-space:nowrap">'+e+'</td></tr>';
+    }).join('')+'</table>';
+  }
+  html+=fila('Comentario',r.comentario||r.observaciones);
+  if(Array.isArray(r.fotos)&&r.fotos.length)html+='<div style="margin:12px 0"><b>Fotos</b><br>'+r.fotos.map(mini).join('')+'</div>';
+  if(r.firma)html+='<p style="margin-top:12px"><b>Firma:</b></p><img src="'+r.firma+'" style="width:220px;background:#fff;border-radius:8px">';
+  return html;
+};
