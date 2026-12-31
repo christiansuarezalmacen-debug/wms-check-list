@@ -1635,3 +1635,29 @@ setInterval(function(){
   b.style.cssText='width:100%;margin-top:10px;display:block;background:#2563EB;color:#fff;border:none;padding:16px;border-radius:14px;font-weight:900;font-size:16px;box-sizing:border-box';
   if(b.previousSibling!==pdf)pdf.parentNode.insertBefore(b,pdf.nextSibling);
 },700);
+// ===== PARCHE 6+7: FIRMA Y HORA A SUPABASE + HORA EN ENCABEZADO =====
+var _htmlRegistroAnterior=htmlRegistroBonito;
+htmlRegistroBonito=function(d){
+  var html=_htmlRegistroAnterior(d);
+  if(d.hora)html=html.replace('</h3>',' · 🕐 '+d.hora+'</h3>');
+  return html;
+};
+try{
+  var _guardarAnterior2=guardarChecklist;
+  guardarChecklist=async function(){
+    var esCamion=(typeof tipoChecklistActual!=='undefined'&&tipoChecklistActual==='camiones');
+    var firma=(typeof firmaData!=='undefined'?firmaData:null);
+    var correo=(typeof operadorActual!=='undefined'&&operadorActual&&operadorActual.empresa_correo)||(empresaActual&&empresaActual.correo)||null;
+    var fecha=esCamion?document.getElementById('vFecha').value:document.getElementById('dFecha').value;
+    var unidad=esCamion?document.getElementById('vNumEconomico').value:document.getElementById('dUnidad').value;
+    var operador=esCamion?document.getElementById('vOperador').value:document.getElementById('dOperador').value;
+    var hora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+    await _guardarAnterior2();
+    if(supabaseClient){
+      var tabla=esCamion?'checklist_camiones':'checklist_montacargas';
+      var campoUnidad=esCamion?'num_economico':'unidad';
+      var r=await supabaseClient.from(tabla).update({firma:firma,hora:hora}).eq('empresa_correo',correo).eq('fecha',fecha).eq(campoUnidad,unidad).eq('operador',operador);
+      if(r.error)alert('Guardado, pero firma/hora no se subieron: '+r.error.message);
+    }
+  };
+}catch(e){}
