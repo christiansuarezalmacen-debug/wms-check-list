@@ -2694,3 +2694,57 @@ pintarListaTickets=function(){
   d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 16px">🔔 Tickets de Mantenimiento</h2>'+lista+'</div>';
   document.body.appendChild(d);
 };
+// ===== PARCHE 47: ICONOS CHICOS + SELECCIONAR Y BORRAR =====
+var _modoSelT=false,_selT={},_modoSelR=false,_selR={};
+function btnChico(bg,fn,icono){return '<button onclick="event.stopPropagation();'+fn+'" style="background:'+bg+';border:none;border-radius:10px;padding:9px 10px;font-size:16px;flex-shrink:0">'+icono+'</button>';}
+function barraSel(modo,total,fnModo,fnTodos,fnBorrar){
+  if(!modo)return '<button onclick="'+fnModo+'" style="background:#F59E0B;border:none;border-radius:10px;padding:9px 12px;font-weight:900;font-size:13px;margin-bottom:12px">☑ Seleccionar</button>';
+  return '<div style="display:flex;gap:8px;margin-bottom:12px"><button onclick="'+fnTodos+'" style="background:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:900;font-size:13px">Seleccionar todos</button><button onclick="'+fnBorrar+'" style="background:#DC2626;color:#fff;border:none;border-radius:10px;padding:9px 12px;font-weight:900;font-size:13px">🗑 Eliminar ('+total+')</button><button onclick="'+fnModo+'" style="background:none;border:none;font-weight:900;font-size:13px;color:inherit">Cancelar</button></div>';
+}
+
+// --- TICKETS ---
+pintarListaTickets=function(){
+  var old=document.getElementById('pantallaTickets');if(old)old.remove();
+  var d=document.createElement('div');d.id='pantallaTickets';
+  d.style.cssText='position:fixed;inset:0;background:#0A1E3C;color:#fff;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var nSel=Object.keys(_selT).length;
+  var lista=_ticketsLista.length?_ticketsLista.map(function(t,i){
+    var check=_modoSelT?'<input type="checkbox" '+(_selT[i]?'checked':'')+' onclick="event.stopPropagation();_selT['+i+']?delete _selT['+i+']:_selT['+i+']=1;pintarListaTickets()" style="width:22px;height:22px;flex-shrink:0">':'';
+    return '<div onclick="abrirTicket('+i+')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#132A4D;border:1px solid #1E3A5F;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer">'+check+'<div style="min-width:0;flex:1"><b>'+(t.tipo||'')+' · Unidad '+(t.unidad||'')+'</b> <span style="background:'+colorEstadoTicket(t.estado)+';border-radius:999px;padding:2px 8px;font-size:11px;font-weight:800;white-space:nowrap">'+t.estado+'</span><br><span style="opacity:.85">'+(t.fecha||'')+' · '+(t.operador||'')+'</span><br><span style="color:#FCA5A5;font-weight:800">❌ '+(t.fallas||[]).length+' falla(s)</span></div><div style="display:flex;gap:6px">'+btnChico('#DC2626','eliminarTicketBuzon('+i+')','🗑')+btnChico('#fff','imprimirTicket('+i+')','🖨')+'</div></div>';
+  }).join(''):'<div style="background:#132A4D;border-radius:16px;padding:18px">✅ Sin tickets.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaTickets\').remove()" style="background:none;border:none;color:#fff;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 12px">🔔 Tickets de Mantenimiento</h2>'+barraSel(_modoSelT,nSel,'_modoSelT=!_modoSelT;_selT={};pintarListaTickets()','_ticketsLista.forEach(function(_,i){_selT[i]=1});pintarListaTickets()','borrarSelTickets()')+lista+'</div>';
+  document.body.appendChild(d);
+};
+async function borrarSelTickets(){
+  var idx=Object.keys(_selT).map(Number);
+  if(!idx.length)return;
+  if(!confirm('¿Deseas eliminar '+idx.length+' ticket(s)?'))return;
+  for(var k=0;k<idx.length;k++)await borrarEnServidor('tickets',_ticketsLista[idx[k]]&&_ticketsLista[idx[k]].id);
+  _ticketsLista=_ticketsLista.filter(function(_,i){return !_selT[i];});
+  _selT={};_modoSelT=false;pintarListaTickets();
+}
+
+// --- CHECKLIST / BITACORA ---
+pintarListaVerLinea=function(){
+  var old=document.getElementById('pantallaVerLinea');if(old)old.remove();
+  var nombres={montacargas:'👁 Ver Checklist de Montacargas',vehiculos:'👁 Ver Checklist de Vehículos',bitacora:'👁 Ver Bitácoras'};
+  var d=document.createElement('div');d.id='pantallaVerLinea';
+  d.style.cssText='position:fixed;inset:0;background:#fff;color:#0A1E3C;z-index:9999;overflow-y:auto;padding:20px 16px 40px';
+  var nSel=Object.keys(_selR).length;
+  var lista=_datosVerLinea.length?_datosVerLinea.map(function(r,i){
+    var malos=(r.respuestas||[]).filter(function(x){return x.estado==='Malo';}).length;
+    var check=_modoSelR?'<input type="checkbox" '+(_selR[i]?'checked':'')+' onclick="event.stopPropagation();_selR['+i+']?delete _selR['+i+']:_selR['+i+']=1;pintarListaVerLinea()" style="width:22px;height:22px;flex-shrink:0">':'';
+    return '<div onclick="abrirRegistroLinea('+i+')" style="display:flex;justify-content:space-between;align-items:center;gap:8px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:16px;padding:14px;margin-bottom:10px;cursor:pointer">'+check+'<div style="min-width:0;flex:1"><b>'+(r.tipo||'')+' · Unidad '+(r.unidad||'')+'</b><br><span style="opacity:.8">'+(r.fecha||'')+' '+(r.hora||'')+' · '+(r.operador||'')+'</span>'+(malos?'<br><span style="color:#DC2626;font-weight:800">❌ '+malos+' malo(s)</span>':'')+'</div><div style="display:flex;gap:6px">'+btnChico('#DC2626','eliminarRegistroBuzon('+i+')','🗑')+btnChico('#0A1E3C','imprimirRegistro('+i+')','🖨')+'</div></div>';
+  }).join(''):'<div style="background:#F1F5F9;border-radius:16px;padding:18px">Sin registros en ese rango.</div>';
+  d.innerHTML='<div style="max-width:520px;margin:0 auto"><button onclick="document.getElementById(\'pantallaVerLinea\').remove()" style="background:none;border:none;font-size:16px;font-weight:800">← Volver</button><h2 style="margin:12px 0 12px">'+nombres[descTipo]+'</h2>'+barraSel(_modoSelR,nSel,'_modoSelR=!_modoSelR;_selR={};pintarListaVerLinea()','_datosVerLinea.forEach(function(_,i){_selR[i]=1});pintarListaVerLinea()','borrarSelRegistros()')+lista+'</div>';
+  document.body.appendChild(d);
+};
+async function borrarSelRegistros(){
+  var idx=Object.keys(_selR).map(Number);
+  if(!idx.length)return;
+  var esBit=(typeof descTipo!=='undefined'&&descTipo==='bitacora');
+  if(!confirm('¿Deseas eliminar '+idx.length+(esBit?' bitácora(s)?':' checklist(s)?')))return;
+  for(var k=0;k<idx.length;k++)await borrarEnServidor(descTipo,_datosVerLinea[idx[k]]&&_datosVerLinea[idx[k]].id);
+  _datosVerLinea=_datosVerLinea.filter(function(_,i){return !_selR[i];});
+  _selR={};_modoSelR=false;pintarListaVerLinea();
+}
