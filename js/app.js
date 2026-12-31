@@ -2748,3 +2748,53 @@ async function borrarSelRegistros(){
   _datosVerLinea=_datosVerLinea.filter(function(_,i){return !_selR[i];});
   _selR={};_modoSelR=false;pintarListaVerLinea();
 }
+// ===== PARCHE 48: LISTA LIGERA SIN FOTOS (BUZON) =====
+_tablasBuzon={montacargas:['checklist_montacargas'],vehiculos:['checklist_camiones'],bitacora:['bitacora_rutas'],tickets:['tickets_mantenimiento','tickets']};
+var _tablaDe={montacargas:'checklist_montacargas',vehiculos:'checklist_camiones',bitacora:'bitacora_rutas'};
+var _colsLigeras={
+  montacargas:'id,created_at,empresa_correo,fecha,operador,turno,unidad,tipo_unidad,horometro,combustible,bateria,items,comentario,hora',
+  vehiculos:'id,created_at,empresa_correo,fecha,operador,turno,num_economico,kilometraje,tipo_vehiculo,tipo_combustible,nivel_combustible,items,comentario,hora',
+  bitacora:'id,created_at,empresa_correo,fecha,operador,unidad,items,comentario,hora'
+};
+
+verHistorialEnLinea=async function(){
+  var r=rangoDescargas(),unidad=document.getElementById('descUnidad').value;
+  var q=supabaseClient.from(_tablaDe[descTipo]).select(_colsLigeras[descTipo])
+    .eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta)
+    .order('fecha',{ascending:false}).order('created_at',{ascending:false});
+  if(unidad)q=q.eq(descTipo==='vehiculos'?'num_economico':'unidad',unidad);
+  var res=await q;
+  if(res.error){ // si una columna no existe en bitacora, cae a lo seguro
+    var q2=supabaseClient.from(_tablaDe[descTipo]).select('id,created_at,empresa_correo,fecha,operador')
+      .eq('empresa_correo',empresaActual.correo).gte('fecha',r.desde).lte('fecha',r.hasta)
+      .order('fecha',{ascending:false});
+    res=await q2;
+    if(res.error){alert('Error: '+res.error.message);return;}
+  }
+  _datosVerLinea=(res.data||[]).map(function(x){
+    x.unidad=x.unidad||x.num_economico||'';
+    x.tipo=x.tipo_unidad||x.tipo_vehiculo||'';
+    x.respuestas=x.items||[];
+    x._ligero=true;
+    return x;
+  });
+  if(!_datosVerLinea.length){alert('No hay registros en ese periodo campeón');return;}
+  pintarListaVerLinea();
+};
+
+// Al abrir o imprimir uno, baja SOLO ese completo con fotos
+async function completarRegistro(i){
+  var r=_datosVerLinea[i];
+  if(!r||!r._ligero)return r;
+  var res=await supabaseClient.from(_tablaDe[descTipo]).select('*').eq('id',r.id).single();
+  if(res.error){alert('Error: '+res.error.message);return r;}
+  var full=res.data;
+  full.unidad=full.unidad||full.num_economico||'';
+  full.tipo=full.tipo_unidad||full.tipo_vehiculo||'';
+  full.respuestas=full.items||[];
+  _datosVerLinea[i]=full;
+  return full;
+}
+var _abrirAnt48=abrirRegistroLinea;
+abrirRegistroLinea=async function(i){await completarRegistro(i);_abrirAnt48(i);};
+imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Checklist',htmlRegistroBonito(_datosVerLinea[i]));};
