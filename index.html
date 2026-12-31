@@ -246,9 +246,9 @@
 <div class="menu-panel-titulo"><b>Menú</b><button class="menu-cerrar" onclick="cerrarMenuAdmin()">✖</button></div>
 <button class="menu-opcion" onclick="irMenuAdmin('p-alta-empleado')">+ Dar de Alta Usuario</button>
 <button class="menu-opcion" onclick="irMenuAdmin('p-consulta-usuarios')">Ver Usuarios</button>
-<button class="menu-opcion" onclick="irMenuAdmin('p-consulta-montacargas')">Check List de Montacargas</button>
-<button class="menu-opcion" onclick="irMenuAdmin('p-consulta-camiones')">Check List de Vehiculos</button>
-<button class="menu-opcion" onclick="irMenuAdmin('p-consulta-bitacora')">Bitácora de Ruta</button>
+<button class="menu-opcion" onclick="abrirDescargas('montacargas')">📥 Historial de Montacargas<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
+<button class="menu-opcion" onclick="abrirDescargas('vehiculos')">📥 Historial de Vehículos<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
+<button class="menu-opcion" onclick="abrirDescargas('bitacora')">📥 Historial de Bitácora de Ruta<br><small style="font-weight:600;opacity:.65">Excel y PDF · últimos 60 días</small></button>
 <button class="menu-opcion" onclick="cerrarMenuAdmin();cerrarSesion()" style="margin-top:auto;border-color:#EF4444">Cerrar Sesión</button>
 </div>
 <div class="container hidden" id="p-alta-empleado" style="background:#0A1E3C">
@@ -273,6 +273,31 @@
 <div id="listaUsuarios"></div><div id="sinUsuarios" class="card"><p>Aún no tienes usuarios.</p></div>
 <button class="btn btn-yellow" onclick="show('p-alta-empleado')">+ AGREGAR OTRO USUARIO</button>
 <button class="btn btn-outline" onclick="show('p-admin-menu')">Regresar</button>
+</div>
+  <div class="container hidden" id="p-descargas" style="background:#0A1E3C">
+  <button onclick="show('p-admin-menu')" style="background:none;border:none;color:#fff;font-size:15px;font-weight:700;padding:14px 4px">← Volver</button>
+  <div style="background:#fff;border-radius:22px;padding:22px 18px;box-shadow:0 12px 30px rgba(0,0,0,.35)">
+    <div style="font-size:34px">📥</div>
+    <h2 id="descTitulo" style="margin:6px 0 4px;color:#0A1E3C">Historial de Montacargas</h2>
+    <p style="margin:0 0 18px;color:#64748B;font-size:13px">Descarga lo que llenaron tus operadores. Tu historial se guarda <b>60 días</b>.</p>
+    <div style="font-weight:800;color:#0A1E3C;font-size:13px;margin-bottom:8px">PERIODO</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <button class="desc-chip" onclick="selPeriodo(this,0)" style="border:2px solid #E2E8F0;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700">Hoy</button>
+      <button class="desc-chip" onclick="selPeriodo(this,7)" style="border:2px solid #E2E8F0;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700">7 días</button>
+      <button class="desc-chip" onclick="selPeriodo(this,30)" style="border:2px solid #F59E0B;background:#FEF3C7;border-radius:999px;padding:9px 14px;font-weight:800">30 días</button>
+      <button class="desc-chip" onclick="selPeriodo(this,60)" style="border:2px solid #E2E8F0;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700">60 días</button>
+      <button class="desc-chip" onclick="selPeriodo(this,'custom')" style="border:2px solid #E2E8F0;background:#fff;border-radius:999px;padding:9px 14px;font-weight:700">Personalizada</button>
+    </div>
+    <div id="descFechas" style="display:none;gap:10px;margin-bottom:14px">
+      <label style="flex:1;font-size:12px;font-weight:700;color:#475569">Desde<input type="date" id="descDesde" style="width:100%;padding:11px;border:2px solid #E2E8F0;border-radius:12px;margin-top:5px"></label>
+      <label style="flex:1;font-size:12px;font-weight:700;color:#475569">Hasta<input type="date" id="descHasta" style="width:100%;padding:11px;border:2px solid #E2E8F0;border-radius:12px;margin-top:5px"></label>
+    </div>
+    <div style="font-weight:800;color:#0A1E3C;font-size:13px;margin-bottom:8px">UNIDAD</div>
+    <select id="descUnidad" style="width:100%;padding:13px;border:2px solid #E2E8F0;border-radius:12px;font-weight:700;margin-bottom:14px"><option value="">Todas las unidades</option></select>
+    <div id="descConteo" style="background:#F1F5F9;border-radius:12px;padding:12px;text-align:center;font-weight:700;color:#334155;margin-bottom:16px">Selecciona el periodo</div>
+    <button onclick="descargarHistorial('excel')" style="width:100%;background:linear-gradient(180deg,#22C55E,#15803D);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:900;margin-bottom:10px">📊 DESCARGAR EXCEL</button>
+    <button onclick="descargarHistorial('pdf')" style="width:100%;background:linear-gradient(180deg,#EF4444,#B91C1C);color:#fff;border:none;border-radius:14px;padding:16px;font-size:16px;font-weight:900">📄 DESCARGAR PDF</button>
+  </div>
 </div>
 <div class="container hidden" id="p-consulta-montacargas" style="background:#0A1E3C">
 <div class="top"><span onclick="show('p-admin-menu')" style="cursor:pointer">←</span><b>Montacargas</b><span></span></div>
