@@ -2012,3 +2012,19 @@ window.fetch=function(url,opciones){
   }
   return _fetchOriginal21(url,opciones);
 };
+// ===== PARCHE 22: FOTOS EN ORDEN =====
+var _htmlBonito22=htmlRegistroBonito;
+htmlRegistroBonito=function(r){
+  if(r&&r.fotos&&typeof r.fotos==='object'){
+    var copia=Object.assign({},r);
+    delete copia.fotos_count;
+    copia.fotos={
+      salida:r.fotos.salida||[],
+      descarga:r.fotos.descarga||[],
+      remisiones:r.fotos.remisiones||[],
+      final:r.fotos.final||[]
+    };
+    return _htmlBonito22(copia);
+  }
+  return _htmlBonito22(r);
+};
