@@ -1517,11 +1517,11 @@ try{
     var esCamion=(typeof tipoChecklistActual!=='undefined'&&tipoChecklistActual==='camiones');
     var datos={
       empresa_correo:(typeof operadorActual!=='undefined'&&operadorActual&&operadorActual.empresa_correo)||(empresaActual&&empresaActual.correo)||null,
-      fecha:esCamion?document.getElementById('vFecha').value:document.getElementById('mFecha').value,
-      operador:esCamion?document.getElementById('vOperador').value:document.getElementById('mOperador').value,
-      turno:esCamion?document.getElementById('vTurno').value:document.getElementById('mTurno').value,
+      fecha:esCamion?document.getElementById('vFecha').value:document.getElementById('dFecha').value,
+      operador:esCamion?document.getElementById('vOperador').value:document.getElementById('dOperador').value,
+      turno:esCamion?document.getElementById('vTurno').value:document.getElementById('dTurno').value,
       tipo:esCamion?'Vehículo':'Montacargas',
-      unidad:esCamion?document.getElementById('vNumEconomico').value:document.getElementById('mUnidad').value,
+      unidad:esCamion?document.getElementById('vNumEconomico').value:document.getElementById('dUnidad').value,
       fallas:fallas,
       comentario:document.getElementById('comentarioFinal').value||'',
       fotos:(typeof fotosFinalesArr!=='undefined'?fotosFinalesArr.slice():[]),
