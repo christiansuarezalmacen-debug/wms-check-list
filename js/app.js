@@ -2988,3 +2988,78 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
   }
   setTimeout(mostrar,900);
 })();
+0// ===== PARCHE 52: RESTABLECER IGUAL AL REGISTRO =====
+(function(){
+  var intentos=0;
+  var t=setInterval(function(){
+    intentos++;
+    var d=document.getElementById('p50-reset');
+    if(!d){ if(intentos>40)clearInterval(t); return; }
+    clearInterval(t);
+    if(document.getElementById('p52-ver'))return;
+
+    d.style.cssText='position:fixed;inset:0;z-index:9999999;background:#0A1E3C;color:#fff;padding:28px 22px;overflow:auto;font-family:Arial,sans-serif';
+
+    var i1=document.getElementById('p50-pass1');
+    var i2=document.getElementById('p50-pass2');
+
+    // Etiquetas igual al registro
+    var labels=d.querySelectorAll('label');
+    if(labels[0])labels[0].textContent='Contraseña';
+    if(labels[1])labels[1].textContent='Confirma tu contraseña';
+    labels.forEach(function(l){l.style.cssText='font-weight:bold;font-size:16px;display:block;margin-top:6px'});
+
+    // Cuadros azul claro, letra blanca, sin ojito
+    [i1,i2].forEach(function(i){
+      if(!i)return;
+      i.style.cssText='width:100%;box-sizing:border-box;padding:16px;border-radius:14px;border:2px solid #1E3A5F;font-size:17px;background:#122E52;color:#fff;outline:none';
+      var ojo=i.parentElement.querySelector('button');
+      if(ojo)ojo.remove();
+    });
+
+    // Requisitos sin cuadritos, gris a verde
+    var reqs=document.getElementById('p50-reqs');
+    if(reqs)reqs.style.cssText='margin:2px 0 18px;font-size:15px;line-height:1.75';
+    var coinciden=document.getElementById('req-coinciden');
+    if(coinciden)coinciden.style.display='none';
+
+    // Casilla Ver contraseña, igual al registro
+    var ver=document.createElement('label');
+    ver.id='p52-ver';
+    ver.style.cssText='display:flex;align-items:center;gap:12px;font-weight:bold;font-size:16px;margin:4px 0 20px;cursor:pointer';
+    ver.innerHTML='<input type="checkbox" id="p52-check" style="width:26px;height:26px;accent-color:#22C55E"> Ver contraseña';
+    var msg=document.getElementById('p50-msg');
+    d.insertBefore(ver,msg);
+    document.getElementById('p52-check').onchange=function(){
+      var tipo=this.checked?'text':'password';
+      i1.type=tipo;i2.type=tipo;
+    };
+
+    var TEXTOS={'req-largo':'8 caracteres','req-mayus':'1 Mayúscula','req-minus':'1 Minúscula','req-simbolo':'1 Caracter especial @$#%&'};
+    function repintar(){
+      var p1=i1.value,p2=i2.value;
+      var checks={
+        'req-largo':p1.length>=8,
+        'req-mayus':/[A-Z]/.test(p1),
+        'req-minus':/[a-z]/.test(p1),
+        'req-simbolo':/[@$#%&]/.test(p1)
+      };
+      var todoOk=true;
+      for(var id in checks){
+        var el=document.getElementById(id);
+        if(el){
+          el.textContent=TEXTOS[id];
+          el.style.color=checks[id]?'#22C55E':'#94A3B8';
+          el.style.fontWeight=checks[id]?'bold':'normal';
+        }
+        if(!checks[id])todoOk=false;
+      }
+      i1.style.borderColor=!p1.length?'#1E3A5F':(todoOk?'#22C55E':'#DC2626');
+      i2.style.borderColor=!p2.length?'#1E3A5F':(p1===p2?'#22C55E':'#DC2626');
+    }
+    // Corre después del validar del parche 50 y lo deja como el registro
+    i1.addEventListener('input',function(){setTimeout(repintar,0)});
+    i2.addEventListener('input',function(){setTimeout(repintar,0)});
+    repintar();
+  },200);
+})();
