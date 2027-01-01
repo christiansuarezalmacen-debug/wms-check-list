@@ -684,5 +684,33 @@ actualizarPrecioPlan=function(){
   });
 })();
 </script>
+  <script>
+/* PARCHE CERRAR SESION + BOTON LOGIN */
+(function(){
+  document.querySelectorAll('button').forEach(function(b){
+    if(/iniciar sesi|google/i.test(b.textContent)){
+      b.style.fontSize='18px';
+      b.style.fontWeight='700';
+      b.style.padding='16px 20px';
+      b.style.letterSpacing='.3px';
+    }
+  });
+  var cerrarOriginal=window.cerrarSesion;
+  window.cerrarSesion=function(){
+    try{ if(cerrarOriginal) cerrarOriginal(); }catch(e){}
+    try{ localStorage.clear(); sessionStorage.clear(); }catch(e){}
+    if(window.caches){ caches.keys().then(function(k){ k.forEach(function(x){ caches.delete(x); }); }); }
+    history.replaceState(null,'','index.html');
+    location.replace('index.html?salio='+Date.now());
+  };
+  if(new URLSearchParams(location.search).has('salio')){
+    history.pushState(null,'',location.href);
+    window.addEventListener('popstate',function(){
+      history.pushState(null,'',location.href);
+      show('p1');
+    });
+  }
+})();
+</script>
 </body>
 </html>
