@@ -3216,3 +3216,39 @@ document.getElementById('pass2').required=false;
 var intentosGoogle=0;
 var relojGoogle=setInterval(function(){intentosGoogle++;revisarSesionGoogle();if(intentosGoogle>=6)clearInterval(relojGoogle)},1000);
 if(supabaseClient)supabaseClient.auth.onAuthStateChange(function(ev,sesion){if(sesion)revisarSesionGoogle()});
+/* PARCHE GOOGLE */
+var parcheGoogleHecho=false;
+async function parcheGoogle(){
+  if(parcheGoogleHecho||!supabaseClient)return;
+  var hash=window.location.hash||'';
+  if(hash.indexOf('access_token=')===-1)return;
+  parcheGoogleHecho=true;
+  var params=new URLSearchParams(hash.substring(1));
+  var at=params.get('access_token'), rt=params.get('refresh_token');
+  if(!at)return;
+  var s=await supabaseClient.auth.setSession({access_token:at,refresh_token:rt});
+  var user=s.data&&s.data.user?s.data.user:null;
+  if(!user){var g=await supabaseClient.auth.getUser();user=g.data?g.data.user:null}
+  if(!user){alert('Google regresó pero no se pudo leer tu sesión');return}
+  history.replaceState(null,'',window.location.pathname);
+  var correo=(user.email||'').toLowerCase();
+  var nombre=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'';
+  var res=await supabaseClient.from('empresas').select('*').eq('correo',correo).maybeSingle();
+  if(res.data&&res.data.estado!=='pendiente'){
+    var fin=new Date(res.data.fin_prueba);
+    if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;show('p-suscripcion');return}
+    empresaActual=res.data;window.sesionActiva=true;
+    ponerNombreAdmin(res.data.nombre_admin||nombre,res.data.nombre_empresa);
+    mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu');
+    return;
+  }
+  try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
+  show('p2-admin-registro');
+  document.getElementById('regCorreo').value=correo;
+  document.getElementById('regNombre').value=nombre;
+  document.getElementById('pass1').required=false;
+  document.getElementById('pass2').required=false;
+  alert('Hola '+nombre+', ya casi. Elige tu plan y completa empresa y celular pa activar tus 7 días gratis.');
+}
+setTimeout(parcheGoogle,300);
+setTimeout(parcheGoogle,1200);
