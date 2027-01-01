@@ -1,3 +1,4 @@
+try{if(window.location.hash.indexOf('access_token=')>-1)sessionStorage.setItem('wms_hash_google',window.location.hash)}catch(e){}
 // ===== WMS - LOGICA =====
 var SMS_ACTIVO = false;
 var navStack=['p1'];
@@ -3221,7 +3222,7 @@ alert('Parche cargado: '+(window.location.hash||'sin hash').substring(0,25));
 var parcheGoogleHecho=false;
 async function parcheGoogle(){
   if(parcheGoogleHecho||!supabaseClient)return;
-  var hash=window.location.hash||'';
+  var hash=sessionStorage.getItem('wms_hash_google')||window.location.hash||'';
   if(hash.indexOf('access_token=')===-1)return;
   parcheGoogleHecho=true;
   var params=new URLSearchParams(hash.substring(1));
