@@ -115,11 +115,11 @@
 </button>
 <div style="display:none">
 <select id="planElegido" onchange="actualizarPrecioPlan()">
-  <option value="basico_20">Básico — 5 y 5 — $99/mes</option>
-<option value="crecimiento_40">Crecimiento — 10 y 10 — $169/mes</option>
-<option value="empresa_60">Empresa — 20 y 20 — $229/mes</option>
-<option value="flotilla_100">Flotilla — 40 y 40 — $349/mes</option>
-<option value="empresarial_ilimitado">Empresarial — Ilimitados — $999/mes</option>
+  <option value="basico_5">Básico — 5 y 5 — $99/mes</option>
+  <option value="crecimiento_10">Crecimiento — 10 y 10 — $169/mes</option>
+  <option value="empresa_20">Empresa — 20 y 20 — $229/mes</option>
+  <option value="flotilla_40">Flotilla — 40 y 40 — $349/mes</option>
+  <option value="empresarial_ilimitado">Empresarial — Ilimitados — $999/mes</option>
 </select>
 </div><form onsubmit="event.preventDefault();registrar()">
 <label>Nombre de la Empresa</label><input id="empresa" required autocomplete="organization" placeholder="" onblur="verificarEmpresaDisponible()" oninput="ocultarMsgEmpresa()">
