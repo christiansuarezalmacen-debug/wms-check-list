@@ -3121,3 +3121,25 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
 btn.onclick=function(){location.href='index.html';};
   },500);
 })();
+// ===== PARCHE: LIMPIAR EQUIPOS AL CAMBIAR DE EMPRESA =====
+(function(){
+  var ultimoCorreo = null;
+  setInterval(function(){
+    var correo = (typeof empresaActual!=='undefined' && empresaActual && empresaActual.correo)
+      || (typeof operadorActual!=='undefined' && operadorActual && operadorActual.empresa_correo)
+      || null;
+    if(!correo || correo === ultimoCorreo) return;
+    ultimoCorreo = correo;
+    window.listaMontacargas = [];
+    window.listaVehiculos = [];
+    try{
+      localStorage.setItem('wms_montacargas','[]');
+      localStorage.setItem('wms_vehiculos','[]');
+      actualizarContadoresEquipos();
+      renderListaMontacargas();
+      renderListaVehiculos();
+    }catch(e){}
+    try{ cargarMontacargasNube(correo); }catch(e){}
+    try{ cargarVehiculosNube(correo); }catch(e){}
+  }, 800);
+})();
