@@ -536,18 +536,18 @@
 </div>
 </div>
 </div>
-  <div class="container hidden" id="p-google-completar">
+ <div class="container hidden" id="p-google-completar">
 <div class="card">
 <h2 id="saludoGoogle" style="text-align:center">¡Hola!</h2>
-<p style="text-align:center;opacity:.85">Estás por terminar el registro de tu cuenta. Solo completa empresa y celular para activar tus <b>7 días gratis</b>.</p>
-<label>Nombre de tu Empresa</label>
-<input id="gEmpresa" type="text" placeholder="Ej. Abarrotes La Esquina" autocomplete="organization">
-<label>Tu Celular (10 dígitos)</label>
-<input id="gTelefono" type="tel" inputmode="numeric" placeholder="Ej. 3312345678" autocomplete="tel">
+<p style="text-align:center;opacity:.85">Ya casi terminas. Solo completa empresa y celular para activar tus <b>7 días gratis</b>.</p>
+<label style="display:block;text-align:center">Nombre de tu Empresa</label>
+<input id="gEmpresa" type="text" autocomplete="organization">
+<label style="display:block;text-align:center">Tu Celular (10 dígitos)</label>
+<input id="gTelefono" type="tel" inputmode="numeric" autocomplete="tel">
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:14px"><input id="gAceptoTerminos" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto los Términos y Condiciones</span></label>
 <label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px"><input id="gAceptoPrivacidad" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto el Aviso de Privacidad</span></label>
 <button class="btn btn-yellow" type="button" onclick="activarGoogle()" style="margin-top:16px">ACTIVAR MI PRUEBA GRATIS</button>
-<div class="link">¿Quieres otro plan? <b onclick="show('p-planes')">Ver planes</b></div>
+<div class="link">¿Quieres otro plan? <b onclick="location.href='planes.html'">Ver planes</b></div>
 </div>
 </div>
 <script src="js/app.js"></script>
