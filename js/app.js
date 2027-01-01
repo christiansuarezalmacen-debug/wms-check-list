@@ -3191,6 +3191,7 @@ async function entrarConGoogle(){
   if(res.error)alert('No se pudo con Google: '+res.error.message);
 }
 async function revisarSesionGoogle(){
+  return;
   if(!supabaseClient)return;
   var s=await supabaseClient.auth.getSession();
   var user=s.data&&s.data.session?s.data.session.user:null;
@@ -3218,7 +3219,6 @@ var intentosGoogle=0;
 var relojGoogle=setInterval(function(){intentosGoogle++;revisarSesionGoogle();if(intentosGoogle>=6)clearInterval(relojGoogle)},1000);
 if(supabaseClient)supabaseClient.auth.onAuthStateChange(function(ev,sesion){if(sesion)revisarSesionGoogle()});
 /* PARCHE GOOGLE */
-alert('Parche cargado: '+(window.location.hash||'sin hash').substring(0,25));
 var parcheGoogleHecho=false;
 async function parcheGoogle(){
   if(parcheGoogleHecho||!supabaseClient)return;
@@ -3244,13 +3244,29 @@ async function parcheGoogle(){
     mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu');
     return;
   }
-  try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
-  show('p2-admin-registro');
-  document.getElementById('regCorreo').value=correo;
-  document.getElementById('regNombre').value=nombre;
-  document.getElementById('pass1').required=false;
-  document.getElementById('pass2').required=false;
-  alert('Hola '+nombre+', ya casi. Elige tu plan y completa empresa y celular pa activar tus 7 días gratis.');
+try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
+  document.getElementById('saludoGoogle').innerText='¡Hola '+(nombre.split(' ')[0]||'')+'!';
+  show('p-google-completar');
 }
 setTimeout(parcheGoogle,300);
 setTimeout(parcheGoogle,1200);
+async function activarGoogle(){
+  var pend=null;try{pend=JSON.parse(localStorage.getItem('wms_google_pendiente')||'null')}catch(e){}
+  if(!pend){alert('Se perdió tu sesión de Google, vuelve a tocar Continuar con Google');show('p2-admin');return}
+  var emp=document.getElementById('gEmpresa').value.trim();
+  var telefono=soloDigitos(document.getElementById('gTelefono').value);
+  if(!emp){alert('Por favor, ingresa el nombre de tu empresa');return}
+  if(telefono.length<10){alert('Por favor, ingresa tu celular de 10 dígitos');return}
+  if(!document.getElementById('gAceptoTerminos').checked||!document.getElementById('gAceptoPrivacidad').checked){alert('Por favor, acepta Términos y Aviso de Privacidad para continuar.');return}
+  var ya=await supabaseClient.from('empresas').select('*').eq('correo',pend.correo).maybeSingle();
+  if(ya.data&&ya.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta, entra con Google');show('p2-admin');return}
+  var salt=generarSalt();var hash=await hashConSalt(generarToken(),salt);
+  var datos={nombre_empresa:emp,nombre_admin:pend.nombre,correo:pend.correo,telefono:telefono.slice(-10),pass:hash,pass_salt:salt,plan:localStorage.getItem('plan_elegido')||'basico_5',estado:'prueba',fin_prueba:new Date(Date.now()+7*24*60*60*1000).toISOString()};
+  var res=ya.data?await supabaseClient.from('empresas').update(datos).eq('correo',pend.correo).select().single():await supabaseClient.from('empresas').insert(datos).select().single();
+  if(res.error){alert('No se pudo activar: '+res.error.message);return}
+  try{localStorage.removeItem('wms_google_pendiente');sessionStorage.removeItem('wms_hash_google')}catch(e){}
+  empresaActual=res.data;window.sesionActiva=true;
+  ponerNombreAdmin(pend.nombre,emp);mostrarPrueba();aplicarLogo();await cargarUsuarios();
+  alert('¡Listo! Tu prueba de 7 días quedó activada.');
+  show('p-admin-menu');
+}
