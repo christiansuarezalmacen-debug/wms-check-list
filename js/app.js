@@ -3143,3 +3143,23 @@ btn.onclick=function(){location.href='index.html';};
     try{ cargarVehiculosNube(correo); }catch(e){}
   }, 800);
 })();
+// ===== PARCHE: PLANES NUEVOS 5/10/15/25 =====
+(function(){
+  var limites = {basico_5:5, crecimiento_10:10, empresa_15:15, flotilla_25:25,
+                 basico_20:5, crecimiento_40:10, empresa_60:15, flotilla_100:25,
+                 empresarial_ilimitado:Infinity};
+  var nombres = {basico_5:'⭐ PLAN BÁSICO · 5', crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',
+                 empresa_15:'⭐ PLAN EMPRESA · 15', flotilla_25:'⭐ PLAN FLOTILLA · 25',
+                 basico_20:'⭐ PLAN BÁSICO · 5', crecimiento_40:'⭐ PLAN CRECIMIENTO · 10',
+                 empresa_60:'⭐ PLAN EMPRESA · 15', flotilla_100:'⭐ PLAN FLOTILLA · 25',
+                 empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
+  function planActual(){
+    return (typeof empresaActual!=='undefined' && empresaActual && empresaActual.plan)
+      || localStorage.getItem('plan_elegido') || 'basico_5';
+  }
+  window.limiteEquipos = function(){ return limites[planActual()] || 5; };
+  setInterval(function(){
+    var b = document.getElementById('badgePlan');
+    if(b && nombres[planActual()]) b.textContent = nombres[planActual()];
+  }, 800);
+})();
