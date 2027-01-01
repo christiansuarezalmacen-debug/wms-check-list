@@ -3149,9 +3149,9 @@ btn.onclick=function(){location.href='index.html';};
                  basico_5:5, crecimiento_10:10, empresa_20:20, flotilla_40:40,
                  empresarial_ilimitado:Infinity};
   var nombres = {basico_5:'⭐ PLAN BÁSICO · 5', crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',
-                 empresa_15:'⭐ PLAN EMPRESA · 20', flotilla_25:'⭐PLAN FLOTILLA · 40',
+                 empresa_15:'⭐ PLAN EMPRESA · 20', flotilla_25:'⭐ PLAN FLOTILLA · 40',
                  basico_5:'⭐ PLAN BÁSICO · 5', crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',
-                 empresa_20:'⭐ PLAN EMPRESA · 20', flotilla_40:'⭐PLAN FLOTILLA · 40',
+                 empresa_20:'⭐ PLAN EMPRESA · 20', flotilla_40:'⭐ PLAN FLOTILLA · 40',
                  empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
   function planActual(){
     return (typeof empresaActual!=='undefined' && empresaActual && empresaActual.plan)
