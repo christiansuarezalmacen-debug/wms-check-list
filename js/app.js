@@ -4,7 +4,7 @@ var navStack=['p1'];
 function actualizarBadgePlan(){
   var b=document.getElementById('badgePlan'); if(!b) return;
   var plan=(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'';
-  var nombres={basico_20:'⭐ PLAN BÁSICO · 5',crecimiento_40:'⭐ PLAN CRECIMIENTO · 10',empresa_60:'⭐ PLAN EMPRESA · 20',flotilla_100:'⭐ PLAN FLOTILLA · 40',empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
+  var nombres={basico_5:'⭐ PLAN BÁSICO · 5',crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',empresa_20:'⭐ PLAN EMPRESA · 20',flotilla_40:'⭐ PLAN FLOTILLA · 40',empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
   if(nombres[plan]) b.textContent=nombres[plan];
 }
 setInterval(actualizarBadgePlan,800);
@@ -335,7 +335,7 @@ async function reenviarCorreoVerificacion(){
   var m=document.getElementById('msgVerif');m.classList.remove('hidden');m.innerHTML='✅ Te reenviamos la liga a <b>'+datosPendientes.correo+'</b>. La liga anterior ya no sirve.';
 }
 async function crearEmpresaEnSupabase(datos){
-  var fila={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'pendiente',fin_prueba:null,correo_verificado:false,verificacion_token:datos.token,verificacion_expira:datos.expira,nombre_admin:datos.nombre||'',plan:datos.plan||localStorage.getItem('plan_elegido')||'basico_20'};
+  var fila={nombre_empresa:datos.empresa,correo:datos.correo,telefono:datos.telefono,pass:datos.pass_hash,pass_salt:datos.pass_salt,estado:'pendiente',fin_prueba:null,correo_verificado:false,verificacion_token:datos.token,verificacion_expira:datos.expira,nombre_admin:datos.nombre||'',plan:datos.plan||localStorage.getItem('plan_elegido')||'basico_5'};
   return await supabaseClient.from('empresas').insert([fila]).select().single();
 }
 async function verificarLigaCorreo(){
@@ -478,7 +478,7 @@ async function registrar(){
   if(!supabaseClient){alert('Sin internet');return}
   var salt=generarSalt(); var pass_hash=await hashConSalt(p1, salt);
   var token=generarToken(); var expira=new Date(Date.now()+30*60*1000).toISOString();
-  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira,plan:localStorage.getItem('plan_elegido')||'basico_20'};
+  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira,plan:localStorage.getItem('plan_elegido')||'basico_5'};
   var ya=await supabaseClient.from('empresas').select('correo,estado').eq('correo',correo).maybeSingle();
   if(ya.data && ya.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta. Por favor, inicia sesión.');show('p2-admin');return;}
   var res;
@@ -504,7 +504,7 @@ async function iniciarSesion(){
   if(hashIntento!==res.data.pass){alert('Correo o contraseña incorrectos.');return}
     if(res.data.estado==='pendiente'){datosPendientes={correo:res.data.correo,nombre:res.data.nombre_admin||''};try{localStorage.setItem('wms_pendiente',JSON.stringify(datosPendientes));}catch(e){}document.getElementById('textoVerificacion').innerText='Tu cuenta sigue pendiente. Te enviamos una liga a '+res.data.correo;show('p-verificacion');return;}
   var fin=new Date(res.data.fin_prueba);
-  if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $'+((PLANES[empresaActual.plan]||PLANES.crecimiento_40).precio)+' / mes.');show('p-suscripcion');return}
+  if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;alert('Se acabaron tus 7 días gratis. Por favor, activa tu suscripción de $'+((PLANES[empresaActual.plan]||PLANES.crecimiento_10).precio)+' / mes.');show('p-suscripcion');return}
   try{localStorage.setItem('wms_admin_login',JSON.stringify({correo:correo}))}catch(e){}
   empresaActual=res.data;window.sesionActiva=true;
   var nomAdmin = res.data.nombre_admin || '';
@@ -515,7 +515,7 @@ async function iniciarSesion(){
   ponerNombreAdmin(nomAdmin, res.data.nombre_empresa);
   mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu')
 }
-function activarSuscripcionGoogle(){alert('Aquí Google Play va a abrir su ventana de pago. Suscripción: $'+((PLANES[(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)]||PLANES.crecimiento_40).precio)+' / mes. Escríbenos a '+CORREO_SOPORTE)}
+function activarSuscripcionGoogle(){alert('Aquí Google Play va a abrir su ventana de pago. Suscripción: $'+((PLANES[(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)]||PLANES.crecimiento_10).precio)+' / mes. Escríbenos a '+CORREO_SOPORTE)}
 async function enviarRecuperacion(){
   var telefono=soloDigitos(document.getElementById('telefonoOlvido').value);
   if(telefono.length<10){alert('Por favor, ingresa tu número de 10 dígitos');return}
@@ -811,8 +811,8 @@ function exportarCSVPorMes(mes,tipo){var libro=getLibro(),hojas=(libro[mes]&&lib
 function exportarCSV(){var mes=document.getElementById('mesReporte').value||'2026-11';exportarCSVPorMes(mes,'montacargas')}
 window.listaMontacargas = JSON.parse(localStorage.getItem('wms_montacargas')||'[]');
 window.listaVehiculos = JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');
-function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:5,crecimiento_40:10,empresa_60:20,flotilla_100:40,empresarial_ilimitado:Infinity};return m[p]||5;}
-function precioPlan(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:99,crecimiento_40:169,empresa_60:229,flotilla_100:349,empresarial_ilimitado:499};return m[p]||99;} function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
+function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_5');var m={basico_5:5,crecimiento_10:10,empresa_20:20,flotilla_40:40,empresarial_ilimitado:Infinity};return m[p]||5;}
+function precioPlan(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_5');var m={basico_5:99,crecimiento_10:169,empresa_20:229,flotilla_40:349,empresarial_ilimitado:999};return m[p]||99;} function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
 function avisoLimite(t){alert('Llegaste al límite de tu plan ('+limiteTxt()+' '+t+'). Te sugerimos ampliar tu plan.');location.href='planes.html';}
 function actualizarContadoresEquipos(){
   var totalM = window.listaMontacargas.length;
@@ -820,7 +820,7 @@ function actualizarContadoresEquipos(){
   var lim = limiteEquipos();
   var ids = {'contadorMontacargas':totalM+' / '+limiteTxt(),'contadorVehiculos':totalV+' / '+limiteTxt(),'totalMontacargas':totalM,'totalVehiculos':totalV,'totalAltaMontacargas':totalM,'totalAltaVehiculos':totalV};
   for(var id in ids){ var el=document.getElementById(id); if(el) el.innerText=ids[id]; }
-  document.querySelectorAll('#p-consulta-montacargas p,#p-consulta-camiones p,#p-alta-montacargas p,#p-alta-vehiculo p').forEach(function(p){p.innerHTML=p.innerHTML.replace(/\/ (20|40|60|100|Ilimitado)/g,'/ '+limiteTxt());});
+  document.querySelectorAll('#p-consulta-montacargas p,#p-consulta-camiones p,#p-alta-montacargas p,#p-alta-vehiculo p').forEach(function(p){p.innerHTML=p.innerHTML.replace(/\/ (5|10|20|40|Ilimitado)/g,'/ '+limiteTxt());});
   var bM=document.getElementById('btnAgregarMontacargas');
   var bV=document.getElementById('btnAgregarVehiculo');
   if(bM){ bM.disabled = totalM>=lim; bM.style.opacity = totalM>=lim?'0.5':'1'; bM.innerText = totalM>=lim?'LÍMITE ALCANZADO ('+limiteTxt()+' / '+limiteTxt()+')':'+ AGREGAR MONTACARGAS'; }
@@ -3082,9 +3082,9 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
 })();
 // ===== PARCHE 57: PRECIO DINÁMICO SEGÚN PLAN =====
 (function(){
-  var VALIDOS=['basico_20','crecimiento_40','empresa_60','flotilla_100','empresarial_ilimitado'];
+  var VALIDOS=['basico_5','crecimiento_10','empresa_20','flotilla_40','empresarial_ilimitado'];
 
-  // 1) Si viene el plan en la liga (?plan=empresa_60), guardarlo
+  // 1) Si viene el plan en la liga (?plan=empresa_20), guardarlo
   var planLiga=new URLSearchParams(location.search).get('plan');
   if(planLiga&&VALIDOS.indexOf(planLiga)!==-1){
     try{localStorage.setItem('plan_elegido',planLiga);}catch(e){}
@@ -3146,12 +3146,12 @@ btn.onclick=function(){location.href='index.html';};
 // ===== PARCHE: PLANES NUEVOS 5/10/15/25 =====
 (function(){
   var limites = {basico_5:5, crecimiento_10:10, empresa_15:15, flotilla_25:25,
-                 basico_20:5, crecimiento_40:10, empresa_60:15, flotilla_100:25,
+                 basico_5:5, crecimiento_10:10, empresa_20:15, flotilla_40:25,
                  empresarial_ilimitado:Infinity};
   var nombres = {basico_5:'⭐ PLAN BÁSICO · 5', crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',
                  empresa_15:'⭐ PLAN EMPRESA · 15', flotilla_25:'⭐ PLAN FLOTILLA · 25',
-                 basico_20:'⭐ PLAN BÁSICO · 5', crecimiento_40:'⭐ PLAN CRECIMIENTO · 10',
-                 empresa_60:'⭐ PLAN EMPRESA · 15', flotilla_100:'⭐ PLAN FLOTILLA · 25',
+                 basico_5:'⭐ PLAN BÁSICO · 5', crecimiento_10:'⭐ PLAN CRECIMIENTO · 10',
+                 empresa_20:'⭐ PLAN EMPRESA · 15', flotilla_40:'⭐ PLAN FLOTILLA · 25',
                  empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
   function planActual(){
     return (typeof empresaActual!=='undefined' && empresaActual && empresaActual.plan)
