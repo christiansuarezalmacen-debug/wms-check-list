@@ -3063,3 +3063,20 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
     repintar();
   },200);
 })();
+// ===== PARCHE 55: VENTANA DE REGRESO A LA APP =====
+(function(){
+  var alertOriginal=window.alert;
+  window.alert=function(msg){
+    if(msg&&String(msg).indexOf('Contraseña actualizada')!==-1){
+      var d=document.createElement('div');
+      d.style.cssText='position:fixed;inset:0;z-index:99999999;background:#0A1E3C;color:#fff;padding:40px 28px;text-align:center;font-family:Arial,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center';
+      d.innerHTML='<div style="font-size:72px">✅</div>'
+        +'<h2 style="margin:18px 0 12px;font-size:28px">¡Contraseña actualizada!</h2>'
+        +'<p style="font-size:20px;line-height:1.6;opacity:.95;max-width:340px;font-weight:bold">Cierra esta ventana y entra directo en la app</p>'
+        +'<p style="font-size:15px;line-height:1.6;opacity:.7;max-width:340px;margin-top:14px">Inicia sesión con tu contraseña nueva.</p>';
+      document.body.appendChild(d);
+      return;
+    }
+    return alertOriginal(msg);
+  };
+})();
