@@ -3209,6 +3209,8 @@ async function revisarSesionGoogle(){
   show('p2-admin-registro');
   document.getElementById('regCorreo').value=correo;
   document.getElementById('regNombre').value=nombre;
+  document.getElementById('pass1').required=false;
+document.getElementById('pass2').required=false;
   alert('Hola '+nombre+', ya casi. Elige tu plan y completa empresa y celular pa activar tus 7 días gratis.');
 }
 var intentosGoogle=0;
