@@ -2211,8 +2211,8 @@ setTimeout(async function(){
       ['ENVIAR CODIGO POR SMS','ENVIAR LIGA A MI CORREO'],
       ['¿Ya te llegó el código?','¿Ya te llegó la liga?'],
       ['Te llega por SMS a tu número registrado.','Te llega a tu correo registrado, revisa también spam.'],
-      ['1. Por favor, ingrrsa tu código de 6 dígitos','1. Pica el botón verde del correo'],
-      ['1. Por favor, ingresa tu código de 6 dígitos','1. Pica el botón verde del correo'],
+      ['1. Por favor, ingrrsa tu código de 6 dígitos','1. Presiona el botón verde del correo'],
+      ['1. Por favor, ingresa tu código de 6 dígitos','1. Presiona el botón verde del correo'],
       ['2. Crear contraseña nueva y Actualizar','2. Crea tu contraseña nueva y guarda']
     ];
     var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
