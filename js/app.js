@@ -3080,3 +3080,31 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
     return alertOriginal(msg);
   };
 })();
+// ===== PARCHE 57: PRECIO DINÁMICO SEGÚN PLAN =====
+(function(){
+  var VALIDOS=['basico_20','crecimiento_40','empresa_60','flotilla_100','empresarial_ilimitado'];
+
+  // 1) Si viene el plan en la liga (?plan=empresa_60), guardarlo
+  var planLiga=new URLSearchParams(location.search).get('plan');
+  if(planLiga&&VALIDOS.indexOf(planLiga)!==-1){
+    try{localStorage.setItem('plan_elegido',planLiga);}catch(e){}
+  }
+
+  // 2) En Felicidades, poner el precio del plan real de la cuenta
+  setInterval(function(){
+    var p=document.getElementById('p-felicidades');
+    if(!p||p.classList.contains('hidden'))return;
+    if(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan){
+      try{localStorage.setItem('plan_elegido',empresaActual.plan);}catch(e){}
+    }
+    var precio=(typeof precioPlan==='function')?precioPlan():null;
+    if(!precio)return;
+    var walker=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+    var nodo;
+    while(nodo=walker.nextNode()){
+      if(/\$\d+/.test(nodo.nodeValue)){
+        nodo.nodeValue=nodo.nodeValue.replace(/\$\d+/g,'$'+precio);
+      }
+    }
+  },500);
+})();
