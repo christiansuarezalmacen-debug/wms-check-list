@@ -83,7 +83,21 @@
 </style>
 </head>
 <body>
-<div class="container" id="p1">
+<div class="container hidden" id="p-google-completar">
+<div class="card">
+<h2 id="saludoGoogle" style="text-align:center">¡Hola!</h2>
+<p style="text-align:center;opacity:.85">Ya casi terminas. Solo completa empresa y celular para activar tus <b>7 días gratis</b>.</p>
+<label style="display:block;text-align:center">Nombre de tu Empresa</label>
+<input id="gEmpresa" type="text" autocomplete="organization">
+<label style="display:block;text-align:center">Tu Celular (10 dígitos)</label>
+<input id="gTelefono" type="tel" inputmode="numeric" autocomplete="tel">
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:14px"><input id="gAceptoTerminos" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto los Términos y Condiciones</span></label>
+<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px"><input id="gAceptoPrivacidad" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto el Aviso de Privacidad</span></label>
+<button class="btn btn-yellow" type="button" onclick="activarGoogle()" style="margin-top:16px">ACTIVAR MI PRUEBA GRATIS</button>
+<div class="link">¿Quieres otro plan? <b onclick="location.href='planes.html'">Ver planes</b></div>
+</div>
+</div>
+  <div class="container" id="p1">
 <img class="img-bg" src="https://images.unsplash.com/photo-1553413077-190dd305871c?w=800&q=80"><div class="overlay"></div>
 <div class="content"><div><div class="logo"><b>WMS CHECK LIST</b><span>Revisiones diarias con Calidad.<br>Tus Equipos Siempre Listos.</span></div><img class="logo-principal" src="./icon-512.png"></div>
 <div class="bottom"><h1>Bienvenido</h1><p>¿Cuál es tu rol?</p><button class="btn btn-yellow" id="btnAdmin" onclick="show('p2-admin')">SOY ADMINISTRADOR</button><button class="btn" id="btnOperador" onclick="show('p2-operador')">SOY OPERADOR</button></div></div>
@@ -534,20 +548,6 @@
 <div style="display:grid;grid-template-columns:1fr;gap:8px">
 <button class="btn btn-outline" style="margin:0;padding:11px 16px;font-size:13px" onclick="cerrarCamaraHD()">Guardar</button>
 </div>
-</div>
-</div>
- <div class="container hidden" id="p-google-completar">
-<div class="card">
-<h2 id="saludoGoogle" style="text-align:center">¡Hola!</h2>
-<p style="text-align:center;opacity:.85">Ya casi terminas. Solo completa empresa y celular para activar tus <b>7 días gratis</b>.</p>
-<label style="display:block;text-align:center">Nombre de tu Empresa</label>
-<input id="gEmpresa" type="text" autocomplete="organization">
-<label style="display:block;text-align:center">Tu Celular (10 dígitos)</label>
-<input id="gTelefono" type="tel" inputmode="numeric" autocomplete="tel">
-<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:14px"><input id="gAceptoTerminos" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto los Términos y Condiciones</span></label>
-<label style="display:flex;gap:8px;align-items:flex-start;font-size:13px;margin-top:8px"><input id="gAceptoPrivacidad" type="checkbox" style="width:auto;margin-top:2px"><span>Acepto el Aviso de Privacidad</span></label>
-<button class="btn btn-yellow" type="button" onclick="activarGoogle()" style="margin-top:16px">ACTIVAR MI PRUEBA GRATIS</button>
-<div class="link">¿Quieres otro plan? <b onclick="location.href='planes.html'">Ver planes</b></div>
 </div>
 </div>
 <script src="js/app.js"></script>
