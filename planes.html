@@ -35,11 +35,11 @@
 
 <script>
 const PLANES = [
-  {id:'basico_20',           nombre:'Básico',      camiones:'20',         montacargas:'20',         precio:99},
-  {id:'crecimiento_40',      nombre:'Crecimiento', camiones:'40',         montacargas:'40',         precio:169, destacado:true},
-  {id:'empresa_60',          nombre:'Empresa',     camiones:'60',         montacargas:'60',         precio:229},
-  {id:'flotilla_100',        nombre:'Flotilla',    camiones:'100',        montacargas:'100',        precio:349},
-  {id:'empresarial_ilimitado',nombre:'Empresarial',camiones:'Ilimitados', montacargas:'Ilimitados', precio:499},
+  {id:'basico_5',            nombre:'Básico',      camiones:'5',          montacargas:'5',          precio:99},
+  {id:'crecimiento_10',      nombre:'Crecimiento', camiones:'10',         montacargas:'10',         precio:169, destacado:true},
+  {id:'empresa_20',          nombre:'Empresa',     camiones:'20',         montacargas:'20',         precio:229},
+  {id:'flotilla_40',         nombre:'Flotilla',    camiones:'40',         montacargas:'40',         precio:349},
+  {id:'empresarial_ilimitado',nombre:'Empresarial',camiones:'Ilimitados', montacargas:'Ilimitados', precio:999},
 ];
 
 document.getElementById('planes').innerHTML = PLANES.map(p => `
@@ -50,6 +50,7 @@ document.getElementById('planes').innerHTML = PLANES.map(p => `
     <div class="detalle">
       🚛 ${p.camiones} camiones<br>
       🏗️ ${p.montacargas} montacargas<br>
+      🗺️ Bitácoras de ruta ilimitadas<br>
       📋 Formatos e historial por 7 días<br>
       📄 Descarga en PDF y Excel
     </div>
