@@ -3247,7 +3247,7 @@ async function parcheGoogle(){
 try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
     if(sessionStorage.getItem('wms_ya_eligio_plan')==='1'){
     sessionStorage.removeItem('wms_ya_eligio_plan');
-    document.getElementById('saludoGoogle').innerText='¡Hola '+(nombre.split(' ')[0]||'')+'!';
+   document.getElementById('saludoGoogle').innerText='¡Hola '+nombre+'!';
     show('p-google-completar');
   }else{
     location.href='planes.html';
@@ -3282,7 +3282,7 @@ async function activarGoogle(){
   var pend=null;try{pend=JSON.parse(localStorage.getItem('wms_google_pendiente')||'null')}catch(e){}
   setTimeout(function(){
     if(pend){
-      document.getElementById('saludoGoogle').innerText='¡Hola '+(pend.nombre.split(' ')[0]||'')+'!';
+      document.getElementById('saludoGoogle').innerText='¡Hola '+pend.nombre+'!';
       show('p-google-completar');
     }else{
       show('p2-admin-registro');
