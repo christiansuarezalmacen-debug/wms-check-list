@@ -467,18 +467,39 @@ function soloDigitos(t){return (t||'').replace(/\D/g,'');}
 function enmascararTelefono(tel){var d=soloDigitos(tel);if(d.length>=10) d=d.slice(-10);if(d.length<2) return '+52 *******--';return '+52 *******' + d.slice(-2);}
 function esPinValido(pin){if(!/^\d{4}$/.test(pin)) return false;if(['0000','1111','1234','4321','9999','0001'].indexOf(pin)>=0) return false;return true;}
 async function registrar(){
+  var googlePend=null;
+  try{googlePend=JSON.parse(localStorage.getItem('wms_google_pendiente')||'null')}catch(e){}
+  var correoPre=(document.getElementById('regCorreo').value||'').trim().toLowerCase();
+  var esGoogle=!!(googlePend&&googlePend.correo===correoPre);
   var p1=document.getElementById('pass1').value,p2=document.getElementById('pass2').value;
-  if(!passEsValida()){alert('Tu contraseña debe tener 8 caracteres, 1 mayúscula, 1 minúscula y 1 caracter especial @$#%&');return}
-  if(p1!==p2){alert('Las contraseñas no coinciden');return}
+  if(!esGoogle){
+    if(!passEsValida()){alert('Tu contraseña debe tener 8 caracteres, 1 mayúscula, 1 minúscula y 1 caracter especial @$#%&');return}
+    if(p1!==p2){alert('Las contraseñas no coinciden');return}
+  }
   if(!document.getElementById('aceptoTerminos').checked || !document.getElementById('aceptoPrivacidad').checked){alert('Por favor, acepta Términos y Aviso de Privacidad para continuar.');return}
-  var emp=document.getElementById('empresa').value||'', nombre=document.getElementById('regNombre').value||'', correo=(document.getElementById('regCorreo').value||'').trim().toLowerCase(), telefono=soloDigitos(document.getElementById('regTelefono').value);
+  var emp=document.getElementById('empresa').value||'', nombre=document.getElementById('regNombre').value||'', correo=correoPre, telefono=soloDigitos(document.getElementById('regTelefono').value);
   if(!emp||!nombre){alert('Por favor, ingresa nombre de empresa y tu nombre');return}
   if(!correo){alert('Por favor, ingresa tu correo');return}
   if(telefono.length<10){alert('Por favor, ingresa tu teléfono de 10 dígitos');return}
   if(!supabaseClient){alert('Sin internet');return}
+  var planElegido=localStorage.getItem('plan_elegido')||'basico_5';
+  if(esGoogle){
+    var yaG=await supabaseClient.from('empresas').select('*').eq('correo',correo).maybeSingle();
+    if(yaG.data && yaG.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta. Por favor, inicia sesión con Google.');show('p2-admin');return;}
+    var saltG=generarSalt(); var hashG=await hashConSalt(generarToken(),saltG);
+    var finG=new Date(Date.now()+7*24*60*60*1000).toISOString();
+    var datosG={nombre_empresa:emp,nombre_admin:nombre,correo:correo,telefono:telefono.slice(-10),pass:hashG,pass_salt:saltG,plan:planElegido,estado:'prueba',fin_prueba:finG};
+    var resG=yaG.data?await supabaseClient.from('empresas').update(datosG).eq('correo',correo).select().single():await supabaseClient.from('empresas').insert(datosG).select().single();
+    if(resG.error){alert('No se pudo activar: '+resG.error.message);return;}
+    try{localStorage.removeItem('wms_google_pendiente')}catch(e){}
+    empresaActual=resG.data;window.sesionActiva=true;
+    ponerNombreAdmin(nombre,emp);mostrarPrueba();aplicarLogo();await cargarUsuarios();
+    alert('¡Listo '+nombre+'! Tu prueba de 7 días quedó activada.');
+    show('p-admin-menu');return;
+  }
   var salt=generarSalt(); var pass_hash=await hashConSalt(p1, salt);
   var token=generarToken(); var expira=new Date(Date.now()+30*60*1000).toISOString();
-  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira,plan:localStorage.getItem('plan_elegido')||'basico_5'};
+  datosPendientes={empresa:emp,nombre:nombre,correo:correo,telefono:telefono.slice(-10),pass_hash:pass_hash,pass_salt:salt,token:token,expira:expira,plan:planElegido};
   var ya=await supabaseClient.from('empresas').select('correo,estado').eq('correo',correo).maybeSingle();
   if(ya.data && ya.data.estado!=='pendiente'){alert('Ese correo ya tiene cuenta. Por favor, inicia sesión.');show('p2-admin');return;}
   var res;
