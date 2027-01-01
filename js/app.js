@@ -2237,7 +2237,7 @@ setTimeout(async function(){
     d.style.cssText = 'position:fixed;inset:0;z-index:999999;background:#0A1E3C;color:#fff;padding:28px 22px;overflow:auto;font-family:Arial,sans-serif';
     d.innerHTML =
       '<h2 style="text-align:center;margin:30px 0 8px">Nueva contraseña</h2>'
-      + '<p style="text-align:center;opacity:.85;margin:0 0 26px">Ingresa tu contraseña nueva pa tu cuenta</p>'
+      + '<p style="text-align:center;opacity:.85;margin:0 0 26px">Ingresa tu contraseña nueva para tucuenta</p>'
       + '<label style="font-weight:bold">Ingresa tu contraseña</label>'
       + '<input id="p30-pass1" type="password" placeholder="Mínimo 6 caracteres" style="width:100%;box-sizing:border-box;padding:15px;border-radius:12px;border:0;margin:8px 0 18px;font-size:16px">'
       + '<label style="font-weight:bold">Confirma tu contraseña</label>'
@@ -2930,7 +2930,7 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
         +'</div>';
     }
     d.innerHTML='<h2 style="text-align:center;margin:30px 0 8px">Nueva contraseña</h2>'
-      +'<p style="text-align:center;opacity:.85;margin:0 0 22px">Crea tu contraseña nueva pa tu cuenta</p>'
+      +'<p style="text-align:center;opacity:.85;margin:0 0 22px">Crea tu contraseña nueva para tucuenta</p>'
       +campo('p50-pass1','Ingresa tu contraseña')
       +'<div id="p50-reqs" style="margin:0 0 16px;font-size:15px;line-height:1.9">'
       +'<div id="req-largo">⬜ Mínimo 8 caracteres</div>'
