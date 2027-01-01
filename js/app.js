@@ -2988,7 +2988,7 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
   }
   setTimeout(mostrar,900);
 })();
-0// ===== PARCHE 52: RESTABLECER IGUAL AL REGISTRO =====
+// ===== PARCHE 52: RESTABLECER IGUAL AL REGISTRO =====
 (function(){
   var intentos=0;
   var t=setInterval(function(){
