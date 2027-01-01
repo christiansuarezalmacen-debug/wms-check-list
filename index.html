@@ -99,6 +99,8 @@
 <button type="button" class="btn-ver-pass" onclick="verOjito('loginPass', this)">Ver</button>
 </div>
 <button class="btn btn-yellow" type="submit">INICIAR SESIÓN</button></form>
+<div style="display:flex;align-items:center;gap:10px;margin:16px 0 4px"><hr style="flex:1;border:none;border-top:1px solid rgba(255,255,255,.25)"><span style="opacity:.7;font-size:13px">o</span><hr style="flex:1;border:none;border-top:1px solid rgba(255,255,255,.25)"></div>
+<button type="button" onclick="entrarConGoogle()" style="width:100%;padding:14px;border-radius:999px;border:none;background:#fff;color:#1f2937;font-size:15px;font-weight:800;cursor:pointer;margin-top:10px"><span style="font-weight:900;color:#4285F4">G</span>&nbsp;&nbsp;Continuar con Google</button>
 <div class="link">¿No tienes cuenta? <b onclick="show('p2-admin-registro')">Activar Suscripción</b></div>
 <div class="link">¿Olvidaste tu contraseña? <b onclick="show('p-olvido')">Recuperarla</b></div>
 </div>
@@ -113,6 +115,8 @@
   style="width:100%;max-width:430px;display:block;margin:14px auto;padding:15px;border-radius:999px;border:none;background:linear-gradient(180deg,#FDE68A,#F59E0B);color:#451A03;font-size:15px;font-weight:900;letter-spacing:1px;cursor:pointer;box-shadow:0 6px 16px rgba(245,158,11,.35)">
   VER PLANES&nbsp;&nbsp;›
 </button>
+  <button type="button" onclick="entrarConGoogle()" style="width:100%;max-width:430px;display:block;margin:6px auto;padding:15px;border-radius:999px;border:none;background:#fff;color:#1f2937;font-size:15px;font-weight:800;cursor:pointer"><span style="font-weight:900;color:#4285F4">G</span>&nbsp;&nbsp;Continuar con Google</button>
+<div style="display:flex;align-items:center;gap:10px;margin:14px 0 2px"><hr style="flex:1;border:none;border-top:1px solid rgba(255,255,255,.25)"><span style="opacity:.7;font-size:13px">o completa tus datos</span><hr style="flex:1;border:none;border-top:1px solid rgba(255,255,255,.25)"></div>
 <div style="display:none">
 <select id="planElegido" onchange="actualizarPrecioPlan()">
   <option value="basico_5">Básico — 5 y 5 — $99/mes</option>
