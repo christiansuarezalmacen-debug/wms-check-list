@@ -3163,3 +3163,31 @@ btn.onclick=function(){location.href='index.html';};
     if(b && nombres[planActual()]) b.textContent = nombres[planActual()];
   }, 800);
 })();
+async function entrarConGoogle(){
+  if(!supabaseClient){alert('Sin internet');return}
+  var res=await supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:window.location.origin+window.location.pathname}});
+  if(res.error)alert('No se pudo con Google: '+res.error.message);
+}
+async function revisarSesionGoogle(){
+  if(!supabaseClient)return;
+  var s=await supabaseClient.auth.getSession();
+  var user=s.data&&s.data.session?s.data.session.user:null;
+  if(!user)return;
+  var correo=(user.email||'').toLowerCase();
+  var nombre=(user.user_metadata&&(user.user_metadata.full_name||user.user_metadata.name))||'';
+  var res=await supabaseClient.from('empresas').select('*').eq('correo',correo).maybeSingle();
+  if(res.data&&res.data.estado!=='pendiente'){
+    var fin=new Date(res.data.fin_prueba);
+    if(res.data.estado==='bloqueado'||(res.data.estado==='prueba'&&fin<new Date())){empresaActual=res.data;show('p-suscripcion');return}
+    empresaActual=res.data;window.sesionActiva=true;
+    ponerNombreAdmin(res.data.nombre_admin||nombre,res.data.nombre_empresa);
+    mostrarPrueba();aplicarLogo();await cargarUsuarios();show('p-admin-menu');
+    return;
+  }
+  try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
+  show('p2-admin-registro');
+  document.getElementById('regCorreo').value=correo;
+  document.getElementById('regNombre').value=nombre;
+  alert('Hola '+nombre+', ya casi. Elige tu plan y completa empresa y celular pa activar tus 7 días gratis.');
+}
+setTimeout(revisarSesionGoogle,800);
