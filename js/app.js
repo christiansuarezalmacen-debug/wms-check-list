@@ -3117,7 +3117,7 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
     var btn=p.querySelector('button');
     if(!btn)return;
     p.dataset.ligaCorreo='1';
-    btn.textContent='Cierra esta ventana y entra directo en la app';
-    btn.onclick=function(){window.close();};
+    btn.textContent='Entrar a la app';
+btn.onclick=function(){location.href='index.html';};
   },500);
 })();
