@@ -4,7 +4,7 @@ var navStack=['p1'];
 function actualizarBadgePlan(){
   var b=document.getElementById('badgePlan'); if(!b) return;
   var plan=(typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'';
-  var nombres={basico_20:'⭐ PLAN BÁSICO · 20',crecimiento_40:'⭐ PLAN CRECIMIENTO · 40',empresa_60:'⭐ PLAN EMPRESA · 60',flotilla_100:'⭐ PLAN FLOTILLA · 100',empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
+  var nombres={basico_20:'⭐ PLAN BÁSICO · 5',crecimiento_40:'⭐ PLAN CRECIMIENTO · 10',empresa_60:'⭐ PLAN EMPRESA · 20',flotilla_100:'⭐ PLAN FLOTILLA · 40',empresarial_ilimitado:'⭐ PLAN EMPRESARIAL · ILIMITADO'};
   if(nombres[plan]) b.textContent=nombres[plan];
 }
 setInterval(actualizarBadgePlan,800);
@@ -811,7 +811,7 @@ function exportarCSVPorMes(mes,tipo){var libro=getLibro(),hojas=(libro[mes]&&lib
 function exportarCSV(){var mes=document.getElementById('mesReporte').value||'2026-11';exportarCSVPorMes(mes,'montacargas')}
 window.listaMontacargas = JSON.parse(localStorage.getItem('wms_montacargas')||'[]');
 window.listaVehiculos = JSON.parse(localStorage.getItem('wms_vehiculos')||'[]');
-function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:20,crecimiento_40:40,empresa_60:60,flotilla_100:100,empresarial_ilimitado:Infinity};return m[p]||20;}
+function limiteEquipos(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:5,crecimiento_40:10,empresa_60:20,flotilla_100:40,empresarial_ilimitado:Infinity};return m[p]||5;}
 function precioPlan(){var p=((typeof empresaActual!=='undefined'&&empresaActual&&empresaActual.plan)||localStorage.getItem('plan_elegido')||'basico_20');var m={basico_20:99,crecimiento_40:169,empresa_60:229,flotilla_100:349,empresarial_ilimitado:499};return m[p]||99;} function limiteTxt(){var l=limiteEquipos();return l===Infinity?'Ilimitado':l;}
 function avisoLimite(t){alert('Llegaste al límite de tu plan ('+limiteTxt()+' '+t+'). Te sugerimos ampliar tu plan.');location.href='planes.html';}
 function actualizarContadoresEquipos(){
