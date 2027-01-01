@@ -3217,6 +3217,7 @@ var intentosGoogle=0;
 var relojGoogle=setInterval(function(){intentosGoogle++;revisarSesionGoogle();if(intentosGoogle>=6)clearInterval(relojGoogle)},1000);
 if(supabaseClient)supabaseClient.auth.onAuthStateChange(function(ev,sesion){if(sesion)revisarSesionGoogle()});
 /* PARCHE GOOGLE */
+alert('Parche cargado: '+(window.location.hash||'sin hash').substring(0,25));
 var parcheGoogleHecho=false;
 async function parcheGoogle(){
   if(parcheGoogleHecho||!supabaseClient)return;
