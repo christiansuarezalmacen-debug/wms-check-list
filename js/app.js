@@ -3108,3 +3108,16 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
     }
   },500);
 })();
+// ===== PARCHE 56: FELICIDADES POR LIGA DE CORREO =====
+(function(){
+  setInterval(function(){
+    var p=document.getElementById('p-felicidades');
+    if(!p||p.classList.contains('hidden'))return;
+    if(p.dataset.ligaCorreo)return;
+    var btn=p.querySelector('button');
+    if(!btn)return;
+    p.dataset.ligaCorreo='1';
+    btn.textContent='Cierra esta ventana y entra directo en la app';
+    btn.onclick=function(){window.close();};
+  },500);
+})();
