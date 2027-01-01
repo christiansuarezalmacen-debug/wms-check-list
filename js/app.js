@@ -3190,4 +3190,6 @@ async function revisarSesionGoogle(){
   document.getElementById('regNombre').value=nombre;
   alert('Hola '+nombre+', ya casi. Elige tu plan y completa empresa y celular pa activar tus 7 días gratis.');
 }
-setTimeout(revisarSesionGoogle,800);
+var intentosGoogle=0;
+var relojGoogle=setInterval(function(){intentosGoogle++;revisarSesionGoogle();if(intentosGoogle>=6)clearInterval(relojGoogle)},1000);
+if(supabaseClient)supabaseClient.auth.onAuthStateChange(function(ev,sesion){if(sesion)revisarSesionGoogle()});
