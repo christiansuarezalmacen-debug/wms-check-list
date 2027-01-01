@@ -646,5 +646,43 @@ function actualizarPrecioPlan(){
   }
 })();
 </script>
+  <script>
+/* PARCHE PLANES NUEVOS + PANTALLA EN BLANCO */
+PLANES.basico_5={precio:99,detalle:'5 camiones • 5 montacargas'};
+PLANES.crecimiento_10={precio:169,detalle:'10 camiones • 10 montacargas'};
+PLANES.empresa_20={precio:229,detalle:'20 camiones • 20 montacargas'};
+PLANES.flotilla_40={precio:349,detalle:'40 camiones • 40 montacargas'};
+PLANES.empresarial_ilimitado={precio:999,detalle:'Camiones y montacargas ilimitados'};
+actualizarPrecioPlan=function(){
+  var s=document.getElementById('planElegido');
+  var p=PLANES[s.value]||PLANES.crecimiento_10;
+  document.getElementById('precioPlan').innerText='Después $'+p.precio+' / mes • Cancela cuando quieras';
+  document.getElementById('detallePlan').innerText=p.detalle;
+  var t=document.querySelector('#p2-admin-registro .terminos');
+  if(t)t.innerText='Al activar tu suscripción aceptas que después de tus 7 días gratis se cobrarán $'+p.precio+' MXN al mes en automático hasta que canceles. Tu teléfono solo se usa para verificar tu cuenta por SMS.';
+};
+(function(){
+  var s=document.getElementById('planElegido');
+  var g=localStorage.getItem('plan_elegido');
+  if(s&&g&&PLANES[g])s.value=g;
+  try{actualizarPrecioPlan();}catch(e){}
+  var r=document.getElementById('planResumen');
+  if(r&&s&&s.selectedIndex>=0)r.textContent=s.options[s.selectedIndex].textContent;
+  var pend=null;
+  try{pend=JSON.parse(localStorage.getItem('wms_google_pendiente')||'null');}catch(e){}
+  var veniaDePlanes=sessionStorage.getItem('wms_ya_eligio_plan')==='1'||document.documentElement.style.visibility==='hidden';
+  [700,1400].forEach(function(t){
+    setTimeout(function(){
+      document.documentElement.style.visibility='visible';
+      if(veniaDePlanes&&pend){
+        document.getElementById('saludoGoogle').innerText='¡Hola '+pend.nombre+'!';
+        show('p-google-completar');
+      }else if(veniaDePlanes){
+        show('p2-admin-registro');
+      }
+    },t);
+  });
+})();
+</script>
 </body>
 </html>
