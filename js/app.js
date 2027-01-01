@@ -3245,7 +3245,13 @@ async function parcheGoogle(){
     return;
   }
 try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
-  location.href='planes.html';
+    if(sessionStorage.getItem('wms_ya_eligio_plan')==='1'){
+    sessionStorage.removeItem('wms_ya_eligio_plan');
+    document.getElementById('saludoGoogle').innerText='¡Hola '+(nombre.split(' ')[0]||'')+'!';
+    show('p-google-completar');
+  }else{
+    location.href='planes.html';
+  }
 }
 setTimeout(parcheGoogle,300);
 setTimeout(parcheGoogle,1200);
