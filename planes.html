@@ -61,6 +61,7 @@ document.getElementById('planes').innerHTML = PLANES.map(p => `
 function elegirPlan(id){
   localStorage.setItem('plan_elegido', id);
   localStorage.setItem('volver_registro', '1');
+  sessionStorage.setItem('wms_ya_eligio_plan','1');
   location.href = 'index.html';
 }
 </script>
