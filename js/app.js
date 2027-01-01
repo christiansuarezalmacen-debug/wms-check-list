@@ -2913,3 +2913,78 @@ imprimirRegistro=async function(i){await completarRegistro(i);imprimirHTML('Chec
     return _borrarAnt49(tipo,id);
   };
 })();
+// ===== PARCHE 50: LIGA DE RESTABLECER DIRECTA =====
+(function(){
+  var token=new URLSearchParams(location.search).get('reset');
+  if(!token)return;
+  function mostrar(){
+    var viejo=document.getElementById('p30-reset');if(viejo)viejo.remove();
+    if(document.getElementById('p50-reset'))return;
+    var d=document.createElement('div');d.id='p50-reset';
+    d.style.cssText='position:fixed;inset:0;z-index:9999999;background:#0A1E3C;color:#fff;padding:28px 22px;overflow:auto;font-family:Arial,sans-serif';
+    function campo(id,label){
+      return '<label style="font-weight:bold">'+label+'</label>'
+        +'<div style="position:relative;margin:8px 0 14px">'
+        +'<input id="'+id+'" type="password" style="width:100%;box-sizing:border-box;padding:15px 52px 15px 15px;border-radius:12px;border:3px solid transparent;font-size:16px">'
+        +'<button type="button" onclick="var i=document.getElementById(\''+id+'\');i.type=i.type===\'password\'?\'text\':\'password\';this.textContent=i.type===\'password\'?\'👁\':\'🙈\'" style="position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:22px;padding:8px">👁</button>'
+        +'</div>';
+    }
+    d.innerHTML='<h2 style="text-align:center;margin:30px 0 8px">Nueva contraseña</h2>'
+      +'<p style="text-align:center;opacity:.85;margin:0 0 22px">Crea tu contraseña nueva pa tu cuenta</p>'
+      +campo('p50-pass1','Ingresa tu contraseña')
+      +'<div id="p50-reqs" style="margin:0 0 16px;font-size:15px;line-height:1.9">'
+      +'<div id="req-largo">⬜ Mínimo 8 caracteres</div>'
+      +'<div id="req-mayus">⬜ Una mayúscula</div>'
+      +'<div id="req-minus">⬜ Una minúscula</div>'
+      +'<div id="req-simbolo">⬜ Un símbolo: @$#%&</div>'
+      +'</div>'
+      +campo('p50-pass2','Confirma tu contraseña')
+      +'<div id="req-coinciden" style="margin:0 0 14px;font-size:15px">⬜ Las contraseñas coinciden</div>'
+      +'<p id="p50-msg" style="min-height:22px;color:#FBBF24;font-weight:bold"></p>'
+      +'<button id="p50-btn" style="width:100%;padding:16px;border:0;border-radius:14px;background:#22C55E;color:#fff;font-size:17px;font-weight:bold">RESTABLECER CONTRASEÑA</button>';
+    document.body.appendChild(d);
+
+    var i1=document.getElementById('p50-pass1'),i2=document.getElementById('p50-pass2');
+    function pintar(id,ok,texto){
+      var el=document.getElementById(id);
+      el.textContent=(ok?'✅ ':'⬜ ')+texto;
+      el.style.color=ok?'#4ADE80':'#fff';
+      el.style.fontWeight=ok?'bold':'normal';
+      return ok;
+    }
+    function validar(){
+      var p1=i1.value,p2=i2.value;
+      var ok=true;
+      ok=pintar('req-largo',p1.length>=8,'Mínimo 8 caracteres')&&ok;
+      ok=pintar('req-mayus',/[A-Z]/.test(p1),'Una mayúscula')&&ok;
+      ok=pintar('req-minus',/[a-z]/.test(p1),'Una minúscula')&&ok;
+      ok=pintar('req-simbolo',/[@$#%&]/.test(p1),'Un símbolo: @$#%&')&&ok;
+      var coinciden=p1.length>0&&p1===p2;
+      pintar('req-coinciden',coinciden,'Las contraseñas coinciden');
+      i1.style.borderColor=ok?'#22C55E':'transparent';
+      i2.style.borderColor=coinciden?'#22C55E':(p2.length?'#DC2626':'transparent');
+      return ok&&coinciden;
+    }
+    i1.addEventListener('input',validar);
+    i2.addEventListener('input',validar);
+
+    document.getElementById('p50-btn').onclick=async function(){
+      var msg=document.getElementById('p50-msg');
+      if(!validar()){msg.textContent='Revisa los requisitos de arriba, te falta alguno.';return;}
+      msg.style.color='#fff';msg.textContent='Actualizando...';
+      var chk=await supabaseClient.from('empresas').select('correo,reset_expira').eq('reset_token',token).maybeSingle();
+      if(!chk.data){msg.textContent='Esta liga ya no sirve. Pide otra en Recuperarla.';return;}
+      if(new Date(chk.data.reset_expira)<new Date()){msg.textContent='Esta liga venció. Pide otra en Recuperarla.';return;}
+      var salt=generarSalt(),hash=await hashConSalt(i1.value,salt);
+      var res=await supabaseClient.from('empresas')
+        .update({pass:hash,pass_salt:salt,reset_token:null,reset_expira:null})
+        .eq('reset_token',token).select();
+      if(res.error||!res.data||!res.data.length){msg.textContent='No se pudo actualizar, intenta otra vez.';return;}
+      try{history.replaceState({},'',location.pathname);}catch(e){}
+      d.remove();
+      alert('Contraseña actualizada ✅');
+      show('p2-admin');
+    };
+  }
+  setTimeout(mostrar,900);
+})();
