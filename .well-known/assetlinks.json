@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.algorikacontrol.wms",
+        "sha256_cert_fingerprints": ["BA:18:39:90:D9:26:90:E2:B4:54:BE:3F:A2:18:9C:A8:D9:0F:AA:0C:9E:6F:0B:05:2C:D2:56:31:3B:8D:A4:18"]
+      }
+    }]
