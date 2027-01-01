@@ -3245,8 +3245,7 @@ async function parcheGoogle(){
     return;
   }
 try{localStorage.setItem('wms_google_pendiente',JSON.stringify({correo:correo,nombre:nombre}))}catch(e){}
-  document.getElementById('saludoGoogle').innerText='¡Hola '+(nombre.split(' ')[0]||'')+'!';
-  show('p-google-completar');
+  location.href='planes.html';
 }
 setTimeout(parcheGoogle,300);
 setTimeout(parcheGoogle,1200);
@@ -3270,3 +3269,17 @@ async function activarGoogle(){
   alert('¡Listo! Tu prueba de 7 días quedó activada.');
   show('p-admin-menu');
 }
+/* VOLVER DE PLANES */
+(function(){
+  if(localStorage.getItem('volver_registro')!=='1')return;
+  localStorage.removeItem('volver_registro');
+  var pend=null;try{pend=JSON.parse(localStorage.getItem('wms_google_pendiente')||'null')}catch(e){}
+  setTimeout(function(){
+    if(pend){
+      document.getElementById('saludoGoogle').innerText='¡Hola '+(pend.nombre.split(' ')[0]||'')+'!';
+      show('p-google-completar');
+    }else{
+      show('p2-admin-registro');
+    }
+  },400);
+})();
